@@ -70,6 +70,8 @@ namespace ColorGateBlast
         private int dragging = -1;
         private Vector2 grabGrid;
         private Int2 startPos;
+        /// <summary>Where the current drag measures from: the block's start cell, re-based after a portal warp so the block keeps following the finger from its new spot.</summary>
+        private Int2 dragBase;
         private Int2 lastDragDir = new Int2(0, 1);
         private bool dragExited;
         private readonly LineRenderer[] preview = new LineRenderer[4];
@@ -1023,6 +1025,7 @@ namespace ColorGateBlast
             dragging = idx;
             grabGrid = g;
             startPos = board.Pos[idx];
+            dragBase = startPos;
             dragExited = false;
             views[idx].SetLifted(true);
             if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.BlockPick);
@@ -1036,8 +1039,8 @@ namespace ColorGateBlast
             Vector2 now = ScreenToGrid(screen);
             if (now.x < -900f) return;
             Vector2 delta = now - grabGrid;
-            int tx = Mathf.RoundToInt(startPos.x + delta.x);
-            int ty = Mathf.RoundToInt(startPos.y + delta.y);
+            int tx = Mathf.RoundToInt(dragBase.x + delta.x);
+            int ty = Mathf.RoundToInt(dragBase.y + delta.y);
             Int2 cur = board.Pos[dragging];
 
             // rail blocks resist sideways drags with a tactile spring nudge
@@ -1077,7 +1080,7 @@ namespace ColorGateBlast
                         cur = landing;
                         board.Commit(dragging, cur);
                         lastDragDir = dir;
-                        if (warped) WarpEffect(dragging, before + dir, cur);
+                        if (warped) { WarpEffect(dragging, before + dir, cur); dragBase = cur; grabGrid = now; tx = cur.x; ty = cur.y; }
                         else { views[dragging].SetTarget(CellWorld(cur)); SyncLinked(dragging); }
                         stepped = true;
                         if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.BlockSnap, UnityEngine.Random.Range(0.95f, 1.1f), 0.5f);
