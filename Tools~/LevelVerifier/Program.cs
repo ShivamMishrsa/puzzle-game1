@@ -189,6 +189,41 @@ class Program
         Console.WriteLine("Total moves: " + best.moves + " (limit " + d.moveLimit + ")");
     }
 
+    // Debug: replay the first N moves of a stored/env path, then list every legal move of one block and the step probes in all four directions.
+    static void ProbeCmd(int id, int n, int blk)
+    {
+        LevelDefinition d = LevelLibrary.Build(id);
+        string env = Environment.GetEnvironmentVariable("PATH_INTS");
+        int[] sol = d.solution;
+        if (!string.IsNullOrEmpty(env)) { string[] parts = env.Split(','); sol = new int[parts.Length]; for (int i = 0; i < parts.Length; i++) sol[i] = int.Parse(parts[i]); }
+        PuzzleState st = new PuzzleState(d);
+        for (int i = 0; i < n && i < sol.Length; i++) st.Apply(LevelSolver.Unpack(sol[i]));
+        BoardModel b = st.Board;
+        Console.WriteLine("block " + blk + " color=" + b.ColorOf(blk) + " pos=" + b.Pos[blk] + " linked=" + b.Linked[blk] + " exited=" + b.Exited[blk] + " ice=" + b.Ice[blk] + " tiles=" + b.Blocks[blk].Tiles);
+        for (int dd = 0; dd < 4; dd++)
+        {
+            GateDirection gd = Dirs.All[dd]; Int2 v = Dirs.Of(gd);
+            StepResult r = b.Probe(blk, b.Pos[blk], v);
+            Console.WriteLine("  probe " + gd + " -> " + r + (r == StepResult.Moved ? " land " + b.Land(blk, b.Pos[blk], v) : ""));
+        }
+        List<Move> ms = new List<Move>(); st.GenerateMoves(ms);
+        foreach (Move m in ms) if (m.block == blk) Console.WriteLine("  legal move: " + m.dir + " to " + m.to + (m.exit ? " EXIT" : ""));
+    }
+
+    // Prints the position of every block after every move of the stored solution (for comparing the live game against the model).
+    static void Trace(int id)
+    {
+        LevelDefinition d = LevelLibrary.Build(id);
+        PuzzleState st = new PuzzleState(d);
+        for (int n = 0; n <= d.solution.Length; n++)
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder("T " + n + " ");
+            for (int i = 0; i < st.Board.BlockCount; i++) sb.Append(i + ":" + (st.Board.Exited[i] ? "X" : st.Board.Pos[i].x + "," + st.Board.Pos[i].y) + ";");
+            Console.WriteLine(sb.ToString());
+            if (n < d.solution.Length) st.Apply(LevelSolver.Unpack(d.solution[n]));
+        }
+    }
+
     // Hill-climb the layout of an already-placed level: relocate / swap blocks and keep any change that does not shorten the solver's solution (harder = longer).
     static void Climb(int id, double seconds)
     {
@@ -539,6 +574,8 @@ class Program
     static void Main(string[] args)
     {
         if (args.Length >= 3 && args[0] == "opt") { Opt(int.Parse(args[1]), int.Parse(args[2])); return; }
+        if (args.Length >= 4 && args[0] == "probe") { ProbeCmd(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3])); return; }
+        if (args.Length >= 2 && args[0] == "trace") { Trace(int.Parse(args[1])); return; }
         if (args.Length >= 2 && args[0] == "steps") { Steps(int.Parse(args[1])); return; }
         if (args.Length >= 3 && args[0] == "climb") { Climb(int.Parse(args[1]), double.Parse(args[2])); return; }
         if (args.Length >= 1 && args[0] == "selftest") { SelfTest(); return; }
@@ -547,7 +584,20 @@ class Program
             foreach (LevelDefinition d in LevelLibrary.Range(int.Parse(args[1]), int.Parse(args[2])))
             {
                 LevelSolver.SolveResult r = LevelSolver.Replay(d, d.solution);
-                Console.WriteLine("L" + d.levelID + " REPLAY " + (r.solved ? "WON in " + r.moves + " (limit " + d.moveLimit + (r.moves <= d.moveLimit ? ")" : ") TOO LONG") : "FAIL (no solution stored or not winning)"));
+                string stamp = "";
+                if (d.solution != null)
+                {
+                    PuzzleState chk = new PuzzleState(d);
+                    string bad0 = chk.Board.CheckStamps();
+                    if (bad0 != null) stamp = " STAMP-PROBLEM at start: " + bad0;
+                    for (int si = 0; si < d.solution.Length && stamp == ""; si++)
+                    {
+                        chk.Apply(LevelSolver.Unpack(d.solution[si]));
+                        string bad = chk.Board.CheckStamps();
+                        if (bad != null) stamp = " STAMP-PROBLEM after move " + (si + 1) + ": " + bad;
+                    }
+                }
+                Console.WriteLine("L" + d.levelID + " REPLAY " + (r.solved ? "WON in " + r.moves + " (limit " + d.moveLimit + (r.moves <= d.moveLimit ? ")" : ") TOO LONG") : "FAIL (no solution stored or not winning)") + stamp);
             }
             return;
         }
