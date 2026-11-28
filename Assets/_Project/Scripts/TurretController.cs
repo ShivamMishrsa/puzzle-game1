@@ -27,6 +27,9 @@ namespace ColorGateBlast
         private Transform badgeT;
         private LineRenderer laser, laserCore;
         private float armTimer = 0.7f;
+        private float idleT;
+        private bool idleReported;
+        private bool pullTargetActive() { return pullTarget != null; }
         private float fireTimer;
         private float spawnT;
         private Vector3 flyFrom;
@@ -210,6 +213,18 @@ namespace ColorGateBlast
             if (fireTimer > 0f) { if (laser != null && fireTimer < 0.05f) { laser.enabled = false; if (laserCore != null) laserCore.enabled = false; } return; }
 
             int part = monument != null ? monument.FindTarget((int)Color) : -1;
+            if (part < 0 && Ammo > 0 && monument != null && monument.AliveOfColor((int)Color) > 0 && !pullTargetActive())
+            {
+                // waiting turret: its colour's part is still hidden behind other parts. Dim the badge and tell the player once.
+                idleT += 0.12f;
+                if (idleT > 1.2f && badge != null) badge.color = new UnityEngine.Color(1f, 1f, 1f, 0.5f);
+                if (idleT > 1.6f && !idleReported) { idleReported = true; track.ReportIdle(Color); }
+            }
+            else if (part >= 0 && idleT > 0f)
+            {
+                idleT = 0f; idleReported = false;
+                if (badge != null) badge.color = UnityEngine.Color.white;
+            }
             if (part < 0 || Ammo <= 0)
             {
                 if (laser != null) laser.enabled = false;

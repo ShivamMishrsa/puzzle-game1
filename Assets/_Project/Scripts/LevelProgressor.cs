@@ -121,6 +121,7 @@ namespace ColorGateBlast
             grid.DragStarted += StartClock;
             grid.Message += ui.ShowToast;
             track.SlotsChanged += RefreshTrackUi;
+            track.TurretIdle += OnTurretIdle;
             monument.PartDestroyed += delegate (int p) { ui.SetTargets(monument.AliveCount); };
             ui.RestartClicked += delegate { StartLevel(levelIndex); };
             ui.NextClicked += OnNextClicked;
@@ -234,10 +235,59 @@ namespace ColorGateBlast
             for (int i = 0; i < levels.Length; i++) if (levels[i].LevelNumber == n) { StartLevel(i); return; }
         }
 
+        private float nextIdleToast;
+
+        private void OnTurretIdle(BlockColor c)
+        {
+            if (state != GameState.Playing || Time.time < nextIdleToast || ui == null) return;
+            nextIdleToast = Time.time + 9f;
+            if (monument != null && monument.FindDeflectedPlate((int)c) >= 0)
+                ui.ShowToast("The " + c + " turret is waiting: its part is pinned by brass screws. Unscrew them first (rotate the monument to find them)!");
+            else
+                ui.ShowToast("The " + c + " turret is waiting: its part is hidden behind others. Break the outer parts first!");
+        }
+
         /// <summary>QA hook: ask for a hint without the rewarded ad (unityInstance.SendMessage("LevelProgressor", "QaHint", "")).</summary>
         public void QaHint(string unused)
         {
             if (hint != null && state == GameState.Playing) hint.RequestHint();
+        }
+
+        private static string CellsJson(Int2[] cells)
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder("[");
+            for (int k = 0; k < cells.Length; k++) sb.Append((k > 0 ? "," : "") + "[" + cells[k].x + "," + cells[k].y + "]");
+            return sb.Append(']').ToString();
+        }
+
+        /// <summary>QA hook: stops the countdown clock (slow automated browser tests).</summary>
+        public void QaNoClock(string unused) { ClockDisabled = true; }
+
+        /// <summary>QA hook: prints the whole board state (cells' screen positions, blocks, turrets, monument) as one JSON line for the real-input test driver.</summary>
+        public void QaDump(string unused)
+        {
+            if (grid == null || grid.Board == null || cam == null) return;
+            BoardModel b = grid.Board;
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            sb.Append("QADUMP {\"level\":" + def.levelID + ",\"state\":\"" + state + "\",\"movesLeft\":" + movesLeft + ",\"w\":" + def.GridWidth + ",\"h\":" + def.GridHeight + ",\"sh\":" + Screen.height + ",\"cells\":[");
+            for (int y = 0; y < def.GridHeight; y++)
+                for (int x = 0; x < def.GridWidth; x++)
+                {
+                    Vector3 sp = cam.WorldToScreenPoint(grid.CellWorld(x, y));
+                    sb.Append((x + y > 0 ? "," : "") + "[" + Mathf.RoundToInt(sp.x) + "," + Mathf.RoundToInt(Screen.height - sp.y) + "]");
+                }
+            sb.Append("],\"blocks\":[");
+            bool first = true;
+            for (int i = 0; i < b.BlockCount; i++)
+            {
+                if (!first) sb.Append(',');
+                first = false;
+                sb.Append("{\"i\":" + i + ",\"c\":\"" + b.ColorOf(i) + "\",\"ex\":" + (b.Exited[i] ? "true" : "false") + ",\"x\":" + b.Pos[i].x + ",\"y\":" + b.Pos[i].y + ",\"t\":" + b.Blocks[i].Tiles + ",\"linked\":" + (b.Linked[i] ? "true" : "false") + ",\"ice\":" + b.Ice[i] + ",\"cl\":" + CellsJson(b.Blocks[i].cells) + "}");
+            }
+            int hp = 0;
+            for (int i = 0; i < monument.Model.Hp.Length; i++) hp += monument.Model.Hp[i];
+            sb.Append("],\"turrets\":" + track.DebugTurrets() + ",\"monHp\":" + hp + ",\"alive\":" + monument.AliveCount + ",\"settled\":" + (track.IsSettled() ? "true" : "false") + ",\"inflight\":" + monument.InFlight + ",\"stamp\":\"" + (b.CheckStamps() ?? "") + "\"}");
+            Debug.Log(sb.ToString());
         }
 
         public void StartLevel(int index)

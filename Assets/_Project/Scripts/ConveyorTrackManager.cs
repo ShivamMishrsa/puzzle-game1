@@ -14,6 +14,9 @@ namespace ColorGateBlast
         public float BaseSpeed = 2.6f; // belt units per second
 
         public event Action SlotsChanged;
+        /// <summary>A parked turret has ammo but nothing of its colour is exposed yet (the part is hidden behind others).</summary>
+        public event Action<BlockColor> TurretIdle;
+        public void ReportIdle(BlockColor c) { if (TurretIdle != null) TurretIdle(c); }
 
         private readonly List<TurretController> turrets = new List<TurretController>();
         private readonly List<Vector3> pts = new List<Vector3>();
@@ -304,6 +307,23 @@ namespace ColorGateBlast
         }
 
         /// <summary>True when no turret can ever hit anything again: the belt can no longer change by itself.</summary>
+        /// <summary>QA: one JSON object per live turret.</summary>
+        public string DebugTurrets()
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder("[");
+            bool first = true;
+            for (int i = 0; i < turrets.Count; i++)
+            {
+                TurretController t = turrets[i];
+                if (t == null || t.Finished) continue;
+                if (!first) sb.Append(',');
+                first = false;
+                sb.Append("{\"c\":\"" + t.Color + "\",\"ammo\":" + t.Ammo + ",\"mega\":" + (t.IsMega ? "true" : "false") + ",\"pull\":" + (t.Pulling ? "true" : "false") + ",\"canHit\":" + (t.CanStillHit() ? "true" : "false") + "}");
+            }
+            sb.Append(']');
+            return sb.ToString();
+        }
+
         public bool IsSettled()
         {
             for (int i = 0; i < turrets.Count; i++)
