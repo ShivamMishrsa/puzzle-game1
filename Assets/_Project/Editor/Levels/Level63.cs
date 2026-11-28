@@ -40,6 +40,7 @@ namespace ColorGateBlast.EditorTools
             d.parts.Add(Part(PartType.Spring, 0, G, 2, 2));
             d.parts.Add(Part(PartType.Tnt, 0, R, 2, 2));
             ResolveHidden(d, false);
+            d.solution = new int[] { 67108868, 134284038, 201327624, 151322633, 218105354, 134545419, 134545923, 83886854, 83886599, 83887112, 218105092, 67109379, 150994947, 17171714, 218367493, 83886091 };
             return d;
         }
     }

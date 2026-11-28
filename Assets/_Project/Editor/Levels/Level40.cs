@@ -44,6 +44,7 @@ namespace ColorGateBlast.EditorTools
             d.parts.Add(Part(PartType.Ruby, 0, R, 2, 2));
             d.parts.Add(Part(PartType.Ruby, 1, G, 2, 2));
             ResolveHidden(d, false);
+            d.solution = new int[] { 67371781, 218170888, 17170698, 218236419, 50726155, 83886348, 83887110, 201393412, 151060487, 394505, 134611977, 218367237, 263428, 134480900, 50725897, 50660356 };
             return d;
         }
     }

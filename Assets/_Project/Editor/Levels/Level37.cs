@@ -30,6 +30,7 @@ namespace ColorGateBlast.EditorTools
             d.parts.Add(Part(PartType.Dial, 0, B, 3, 1));
             d.parts.Add(Part(PartType.Glass, 0, G, 2, 1));
             ResolveHidden(d, false);
+            d.solution = new int[] { 151322625, 83886850, 197891, 83886086, 218301699, 151060485, 151126020, 218367495, 218170888 };
             return d;
         }
     }
