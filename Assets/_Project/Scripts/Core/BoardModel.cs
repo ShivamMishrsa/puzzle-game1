@@ -258,6 +258,29 @@ namespace ColorGateBlast
 
         public bool IsGateOpen(int gateIndex) { return IsGateOpen(Def.gates[gateIndex]); }
 
+        /// <summary>Debug: verifies the occupancy grid matches every block's position. Returns null when consistent, otherwise a description of the first mismatch.</summary>
+        public string CheckStamps()
+        {
+            int[] exp = new int[occ.Length];
+            for (int k = 0; k < exp.Length; k++) exp[k] = -1;
+            for (int i = 0; i < Blocks.Length; i++)
+            {
+                if (Exited[i] || Dormant[i]) continue;
+                Int2[] cells = Blocks[i].cells;
+                for (int c = 0; c < cells.Length; c++)
+                {
+                    Int2 p = Pos[i] + cells[c];
+                    if (p.x < 0 || p.y < 0 || p.x >= Width || p.y >= Height) return "block " + i + " outside the grid at " + p;
+                    int idx = p.y * Width + p.x;
+                    if (exp[idx] >= 0) return "blocks " + exp[idx] + " and " + i + " overlap at " + p;
+                    exp[idx] = i;
+                }
+            }
+            for (int k = 0; k < exp.Length; k++)
+                if (exp[k] != occ[k]) return "grid cell (" + (k % Width) + "," + (k / Width) + ") says " + occ[k] + " but should be " + exp[k];
+            return null;
+        }
+
         private void Stamp(int i, Int2 origin, int value)
         {
             Int2[] cells = Blocks[i].cells;
@@ -466,7 +489,9 @@ namespace ColorGateBlast
                 if (exitGate >= 0 && SteamPressurized(Def.gates[exitGate])) fx.bonusAmmo = 2;
             }
 
-            // a welded partner steps forward with the leaving half and is freed
+            // a welded partner steps forward with the leaving half and is freed (its new cells are stamped AFTER the leaving half's cells are cleared below)
+            int stepPartner = -1;
+            Int2 stepDisp = new Int2(0, 0);
             if (Linked[i])
             {
                 int j = b.partner;
@@ -474,10 +499,8 @@ namespace ColorGateBlast
                 Linked[j] = false;
                 if (viaGate)
                 {
-                    Int2 disp = (exitOrigin - Pos[i]) + Dirs.Of(exitDir);
-                    Stamp(j, Pos[j], -1);
-                    Pos[j] = Pos[j] + disp;
-                    Stamp(j, Pos[j], j);
+                    stepPartner = j;
+                    stepDisp = (exitOrigin - Pos[i]) + Dirs.Of(exitDir);
                 }
                 if (fx != null) fx.linkBroken = j;
             }
@@ -497,6 +520,12 @@ namespace ColorGateBlast
             }
 
             Stamp(i, Pos[i], -1);
+            if (stepPartner >= 0)
+            {
+                Stamp(stepPartner, Pos[stepPartner], -1);
+                Pos[stepPartner] = Pos[stepPartner] + stepDisp;
+                Stamp(stepPartner, Pos[stepPartner], stepPartner);
+            }
             Exited[i] = true;
             ExitedCount++;
             Toggles++;
