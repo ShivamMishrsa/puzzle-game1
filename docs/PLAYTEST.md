@@ -128,3 +128,11 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 - [ ] **Longer, harder layouts:** found by hill-climbing (move blocks, keep what makes the solution longer): 46-78 exact moves. 12x12 trays from Level 135.
 - [ ] **Overdrive:** from level 41 the chain overdrive only speeds up the belt (it no longer makes shots free), so the stored solutions and the solver always agree with the live game.
 - [ ] **Locomotive monument:** boiler shells, smokestack, cab, pistons, spinning driving wheels, coal bunker, dynamite in the firebox, on a short track.
+
+## Fixes after player report (levels 1-140)
+
+- [ ] **Welded pair:** after one half leaves, the remaining half is grabbable and moves normally (it was un-pickable before; Level 59 step 8).
+- [ ] **Waiting turrets:** a turret that has ammo but nothing of its colour exposed dims its badge and a toast explains why (hidden behind other parts, or pinned by brass screws). Merged Mega-Turrets fire normally.
+- [ ] **Chain overdrive:** only a belt speed boost from level 41 (shots are no longer free), so slots and exact move limits always match the solver.
+- [ ] **Hints:** every level ships its solver solution, so the Hint button is instant.
+- [ ] **Known limitation:** a few moves that slide a block through a portal and a long way beyond it are awkward to do with one finger drag (the game follows your finger's target cell); steer the finger toward where the block should end up.
