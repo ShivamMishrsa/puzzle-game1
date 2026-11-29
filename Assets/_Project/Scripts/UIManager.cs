@@ -103,7 +103,12 @@ namespace ColorGateBlast
                 movesWarning.effectColor = wc;
             }
             if (toastText != null && toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil)
-                toastText.gameObject.SetActive(false);
+                // long messages wrap inside the screen (and shrink a little if needed) instead of running off the edges
+            toastText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            toastText.verticalOverflow = VerticalWrapMode.Truncate;
+            toastText.resizeTextForBestFit = true; toastText.resizeTextMinSize = 24; toastText.resizeTextMaxSize = 44;
+            toastText.rectTransform.sizeDelta = new Vector2(940, 190);
+            toastText.gameObject.SetActive(false);
         }
 
         // ------------------------------------------------------------------ public API
@@ -409,6 +414,9 @@ namespace ColorGateBlast
             RectTransform wr = winPanel.GetComponent<RectTransform>();
             winTitle = MakeText(wr, "Title", font, 78, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 300), new Vector2(950, 120));
             winDetail = MakeText(wr, "Detail", font, 44, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(950, 360));
+            winDetail.horizontalOverflow = HorizontalWrapMode.Wrap;
+            winDetail.verticalOverflow = VerticalWrapMode.Truncate;
+            winDetail.resizeTextForBestFit = true; winDetail.resizeTextMinSize = 24; winDetail.resizeTextMaxSize = 44;
             nextButton = MakeButton(wr, "NextButton", font, sprite, ButtonBlue, "NEXT LEVEL", 46, new Vector2(0.5f, 0.5f), new Vector2(0, -170), new Vector2(560, 120));
             replayButton = MakeButton(wr, "ReplayButton", font, sprite, ButtonGray, "REPLAY", 38, new Vector2(0.5f, 0.5f), new Vector2(0, -320), new Vector2(400, 100));
             Button winMap = MakeButton(wr, "WinMapButton", font, sprite, ButtonGold, "MAP", 38, new Vector2(0.5f, 0.5f), new Vector2(0, -450), new Vector2(400, 100));
@@ -420,6 +428,9 @@ namespace ColorGateBlast
             RectTransform lr = losePanel.GetComponent<RectTransform>();
             loseTitle = MakeText(lr, "Title", font, 72, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 280), new Vector2(980, 120));
             loseDetail = MakeText(lr, "Detail", font, 42, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(950, 260));
+            loseDetail.horizontalOverflow = HorizontalWrapMode.Wrap;
+            loseDetail.verticalOverflow = VerticalWrapMode.Truncate;
+            loseDetail.resizeTextForBestFit = true; loseDetail.resizeTextMinSize = 24; loseDetail.resizeTextMaxSize = 42;
             reviveButton = MakeButton(lr, "ReviveButton", font, sprite, ButtonGold, "+5 MOVES / REVIVE", 40, new Vector2(0.5f, 0.5f), new Vector2(0, -150), new Vector2(680, 120));
             reviveButtonText = reviveButton.transform.Find("Label").GetComponent<Text>();
             MakeBadge(reviveButton.GetComponent<RectTransform>(), font, sprite);
