@@ -215,6 +215,17 @@ namespace ColorGateBlast
             return Sprite.Create(t, new Rect(0, 0, 2, 128), new Vector2(0.5f, 0.5f), 100f);
         }
 
+        private Text splashPillText;
+        private static int SplashLevelCount = 140;
+
+        /// <summary>Shows the real number of playable levels on the splash screen (instead of a fixed number).</summary>
+        public void SetBuiltLevels(int n)
+        {
+            if (n <= 0) return;
+            SplashLevelCount = n;
+            if (splashPillText != null) splashPillText.text = "BRAIN PUZZLE  -  " + n + " LEVELS";
+        }
+
         private RectTransform[] splashGears;
         private float[] splashGearSpeed;
         private RectTransform[] splashMotes;
@@ -281,7 +292,7 @@ namespace ColorGateBlast
 
             Image pill = Img(splash, "Pill", HudSkin.Plate, new Color(0.62f, 0.4f, 0.14f), new Vector2(640, 86), new Vector2(0.5f, 0.43f), new Vector2(0, -250));
             pill.type = Image.Type.Sliced;
-            Label(pill.rectTransform, "BRAIN PUZZLE  -  110 LEVELS", 34, new Color(1f, 0.95f, 0.82f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620, 80), true);
+            splashPillText = Label(pill.rectTransform, "BRAIN PUZZLE  -  " + SplashLevelCount + " LEVELS", 34, new Color(1f, 0.95f, 0.82f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620, 80), true);
 
             Image track = Img(splash, "Track", HudSkin.Plate, new Color(0.2f, 0.17f, 0.15f), new Vector2(760, 46), new Vector2(0.5f, 0.16f), new Vector2(0, 60));
             track.type = Image.Type.Sliced;

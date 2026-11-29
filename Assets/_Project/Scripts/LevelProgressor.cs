@@ -158,6 +158,7 @@ namespace ColorGateBlast
                 // splash + story map first; the level underneath is already built
                 state = GameState.Preparing;
                 grid.InputEnabled = false;
+                ui.Map.SetBuiltLevels(levels != null ? levels.Length : 0);
                 ui.Map.ShowSplash(2.6f, delegate { OpenMap(); });
             }
         }
