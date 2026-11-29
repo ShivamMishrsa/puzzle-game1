@@ -220,7 +220,25 @@ class Program
             System.Text.StringBuilder sb = new System.Text.StringBuilder("T " + n + " ");
             for (int i = 0; i < st.Board.BlockCount; i++) sb.Append(i + ":" + (st.Board.Exited[i] ? "X" : st.Board.Pos[i].x + "," + st.Board.Pos[i].y) + ";");
             Console.WriteLine(sb.ToString());
-            if (n < d.solution.Length) st.Apply(LevelSolver.Unpack(d.solution[n]));
+            if (n < d.solution.Length)
+            {
+                Move mv = LevelSolver.Unpack(d.solution[n]);
+                // the cells the model's slide visits (a 'w' marks a portal warp), for emulating the gesture with a real pointer
+                System.Text.StringBuilder pw = new System.Text.StringBuilder("W " + (n + 1) + " " + mv.block + " ");
+                Int2 cur = st.Board.Pos[mv.block]; Int2 dv = Dirs.Of(mv.dir);
+                for (int g = 0; g < 60; g++)
+                {
+                    if (!mv.exit && cur.x == mv.to.x && cur.y == mv.to.y) break;
+                    StepResult pr = st.Board.Probe(mv.block, cur, dv);
+                    if (pr != StepResult.Moved) break;
+                    Int2 land = st.Board.Land(mv.block, cur, dv);
+                    if (land.x != cur.x + dv.x || land.y != cur.y + dv.y) pw.Append((cur.x + dv.x) + "," + (cur.y + dv.y) + ";w;");
+                    pw.Append(land.x + "," + land.y + ";");
+                    cur = land;
+                }
+                Console.WriteLine(pw.ToString());
+                st.Apply(mv);
+            }
         }
     }
 
@@ -592,7 +610,12 @@ class Program
                     if (bad0 != null) stamp = " STAMP-PROBLEM at start: " + bad0;
                     for (int si = 0; si < d.solution.Length && stamp == ""; si++)
                     {
-                        chk.Apply(LevelSolver.Unpack(d.solution[si]));
+                        Move want = LevelSolver.Unpack(d.solution[si]);
+                        List<Move> legal = new List<Move>(); chk.GenerateMoves(legal);
+                        bool isLegal = false;
+                        foreach (Move lm in legal) if (lm.block == want.block && lm.exit == want.exit && lm.dir == want.dir && lm.to.x == want.to.x && lm.to.y == want.to.y) { isLegal = true; break; }
+                        if (!isLegal) { stamp = " ILLEGAL-MOVE at step " + (si + 1) + " (block " + want.block + " dir " + want.dir + " to " + want.to + (want.exit ? " exit" : "") + ")"; break; }
+                        chk.Apply(want);
                         string bad = chk.Board.CheckStamps();
                         if (bad != null) stamp = " STAMP-PROBLEM after move " + (si + 1) + ": " + bad;
                     }
