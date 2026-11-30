@@ -143,7 +143,13 @@ namespace ColorGateBlast
         Cab,
         Piston,
         Driver,
-        Coal
+        Coal,
+        // ---- Chapter 15: Brass Submarine ----
+        Hull,
+        Periscope,
+        Porthole,
+        Propeller,
+        Ballast
     }
 
     /// <summary>Which 3D monument a level disassembles.</summary>
@@ -162,7 +168,8 @@ namespace ColorGateBlast
         GrandfatherClock = 10,
         MusicBox = 11,
         PipeOrgan = 12,
-        Locomotive = 13
+        Locomotive = 13,
+        Submarine = 14
     }
 
     /// <summary>Difficulty class of a level: sets the countdown clock and whether the move limit is exact.</summary>

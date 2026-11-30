@@ -299,6 +299,8 @@ namespace ColorGateBlast.EditorTools
         public static void From121() { SetStart(121); }
         [MenuItem("Tools/Color Gate Blast/Play From Level/Level 131", false, 35)]
         public static void From131() { SetStart(131); }
+        [MenuItem("Tools/Color Gate Blast/Play From Level/Level 141", false, 36)]
+        public static void From141() { SetStart(141); }
 
         private static void SetStart(int level)
         {

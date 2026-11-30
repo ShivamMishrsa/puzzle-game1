@@ -137,7 +137,7 @@ namespace ColorGateBlast
             pivot = new GameObject("Pivot").transform;
             pivot.SetParent(root, false);
             pivot.position = anchor + new Vector3(0f, 0.24f, 0f);
-            pivot.localScale = Vector3.one * (Kind == MonumentKind.GrandfatherClock ? 0.92f : (Kind == MonumentKind.PipeOrgan || Kind == MonumentKind.Locomotive ? 1.0f : MonumentScale));
+            pivot.localScale = Vector3.one * (Kind == MonumentKind.GrandfatherClock ? 0.92f : (Kind == MonumentKind.PipeOrgan || Kind == MonumentKind.Locomotive ? 1.0f : (Kind == MonumentKind.Submarine ? 0.95f : MonumentScale)));
 
             views = new PartView[Model.Parts.Length];
             for (int i = 0; i < views.Length; i++)
@@ -201,6 +201,7 @@ namespace ColorGateBlast
                 case MonumentKind.MusicBox: BuildMusicBoxPart(i, spec, lx, ly); break;
                 case MonumentKind.PipeOrgan: BuildOrganPart(i, spec, lx, ly); break;
                 case MonumentKind.Locomotive: BuildLocomotivePart(i, spec, lx, ly); break;
+                case MonumentKind.Submarine: BuildSubmarinePart(i, spec, lx, ly); break;
                 default: BuildWatchPart(i, spec, lx, ly); break;
             }
             if (views[i].go != null && spec.hasScrew) AddScrew(i, spec);
@@ -375,6 +376,10 @@ namespace ColorGateBlast
             {
                 BuildLocomotiveDecor();
             }
+            else if (Kind == MonumentKind.Submarine)
+            {
+                BuildSubmarineDecor();
+            }
             else
             {
                 Prims.Make("DeckBack", pivot, Prims.Cube, GameMaterials.Charcoal, new Vector3(0f, 1.3f, 0.5f), new Vector3(3.5f, 1.9f, 0.08f));
@@ -540,6 +545,143 @@ namespace ColorGateBlast
             Prims.Label(t, "TNT", 0.2f, Color.white, new Vector3(0f, 0f, -0.25f));
             Marker(pv, spec.color, new Vector3(0f, 0.85f, -0.2f));
             Box(pv.go, Vector3.zero, new Vector3(0.8f, 0.7f, 0.5f));
+        }
+
+        // ------------------------------------------------------------------ chapter 15: brass submarine
+
+        private static readonly Quaternion SubRot = Quaternion.Euler(0f, -28f, 0f);
+
+        private void BuildSubmarineDecor()
+        {
+            GameObject g = new GameObject("SubDecor");
+            g.transform.SetParent(pivot, false);
+            g.transform.localRotation = SubRot;
+            Transform t = g.transform;
+            Prims.Make("Cradle", t, Prims.Cube, GameMaterials.Mahogany, new Vector3(0f, 0.18f, 0f), new Vector3(3.9f, 0.36f, 1.7f));
+            Prims.Make("CradleTrim", t, Prims.Cube, GameMaterials.Brass, new Vector3(0f, 0.38f, -0.78f), new Vector3(3.7f, 0.05f, 0.05f));
+            Prims.Make("SupportL", t, Prims.Cube, GameMaterials.Gunmetal, new Vector3(-0.9f, 0.55f, 0f), new Vector3(0.22f, 0.4f, 1.1f));
+            Prims.Make("SupportR", t, Prims.Cube, GameMaterials.Gunmetal, new Vector3(0.9f, 0.55f, 0f), new Vector3(0.22f, 0.4f, 1.1f));
+            Prims.Make("Bollard1", t, Prims.Cylinder, GameMaterials.Steel, new Vector3(-1.7f, 0.5f, -0.6f), new Vector3(0.14f, 0.2f, 0.14f));
+            Prims.Make("Bollard2", t, Prims.Cylinder, GameMaterials.Steel, new Vector3(1.7f, 0.5f, -0.6f), new Vector3(0.14f, 0.2f, 0.14f));
+        }
+
+        private void PlaceSub(PartView pv, Vector3 pos)
+        {
+            pv.go.transform.localPosition = SubRot * pos;
+            pv.go.transform.localRotation = SubRot;
+        }
+
+        private void BuildSubmarinePart(int i, PartSpec spec, float lx, float ly)
+        {
+            Material mat = GameMaterials.ForBlock(spec.color);
+            switch (spec.type)
+            {
+                case PartType.Hull:
+                {
+                    PartView pv = NewPart(i, "HullPlate" + spec.slot, Vector3.zero);
+                    Transform t = pv.go.transform;
+                    if (spec.slot == 0)
+                    {
+                        Prims.Make("Body", t, Prims.Cylinder, GameMaterials.Copper, Vector3.zero, new Vector3(1.3f, 1.2f, 1.3f), new Vector3(0f, 0f, 90f));
+                        for (int k = -2; k <= 2; k++)
+                            Prims.Make("Band" + k, t, Prims.Cylinder, GameMaterials.Brass, new Vector3(k * 0.5f, 0f, 0f), new Vector3(1.36f, 0.04f, 1.36f), new Vector3(0f, 0f, 90f));
+                        Prims.Make("Tint", t, Prims.Sphere, GameMaterials.Glow(spec.color), new Vector3(0.9f, 0.45f, -0.5f), Vector3.one * 0.16f);
+                        Marker(pv, spec.color, new Vector3(0.9f, 0.85f, -0.4f));
+                        Box(pv.go, Vector3.zero, new Vector3(2.5f, 1.3f, 1.3f));
+                        pv.aim = new Vector3(0f, 0.1f, -0.7f);
+                        PlaceSub(pv, new Vector3(0f, 1.45f, 0f));
+                    }
+                    else
+                    {
+                        Prims.Make("Bow", t, Prims.Sphere, GameMaterials.Brass, new Vector3(1.55f, 0f, 0f), new Vector3(0.85f, 1.2f, 1.2f));
+                        Prims.Make("Stern", t, Prims.Sphere, GameMaterials.Brass, new Vector3(-1.55f, 0f, 0f), new Vector3(0.85f, 1.1f, 1.1f));
+                        Prims.Make("Tint", t, Prims.Sphere, GameMaterials.Glow(spec.color), new Vector3(1.75f, 0.2f, -0.35f), Vector3.one * 0.14f);
+                        Marker(pv, spec.color, new Vector3(1.8f, 0.7f, -0.4f));
+                        Box(pv.go, new Vector3(1.55f, 0f, 0f), new Vector3(0.9f, 1.1f, 1.1f));
+                        pv.aim = new Vector3(1.55f, 0f, 0.6f);
+                        PlaceSub(pv, new Vector3(0f, 1.45f, 0f));
+                    }
+                    break;
+                }
+                case PartType.Periscope:
+                {
+                    PartView pv = NewPart(i, "Periscope", Vector3.zero);
+                    Transform t = pv.go.transform;
+                    Prims.Make("Tower", t, Prims.Cube, GameMaterials.Copper, new Vector3(0f, 0f, 0f), new Vector3(0.62f, 0.5f, 0.5f));
+                    Prims.Make("Tube", t, Prims.Cylinder, GameMaterials.Steel, new Vector3(0f, 0.55f, 0f), new Vector3(0.09f, 0.5f, 0.09f));
+                    Prims.Make("Eye", t, Prims.Cube, GameMaterials.Brass, new Vector3(-0.12f, 1.0f, 0f), new Vector3(0.3f, 0.1f, 0.12f));
+                    Prims.Make("Lens", t, Prims.Sphere, GameMaterials.Glow(spec.color), new Vector3(-0.3f, 1.0f, 0f), Vector3.one * 0.1f);
+                    Marker(pv, spec.color, new Vector3(0.5f, 0.9f, -0.3f));
+                    Box(pv.go, new Vector3(0f, 0.4f, 0f), new Vector3(0.7f, 1.4f, 0.55f));
+                    pv.aim = new Vector3(0f, 0.3f, -0.4f);
+                    PlaceSub(pv, new Vector3(0.3f, 2.2f, 0f));
+                    break;
+                }
+                case PartType.Porthole:
+                {
+                    PartView pv = NewPart(i, "Porthole" + spec.slot, Vector3.zero);
+                    Transform t = pv.go.transform;
+                    Prims.Make("Ring", t, Prims.Cylinder, GameMaterials.Gold, Vector3.zero, new Vector3(0.62f, 0.06f, 0.62f), new Vector3(90f, 0f, 0f));
+                    Prims.Make("Glass", t, Prims.Sphere, GameMaterials.Acrylic(spec.color), new Vector3(0f, 0f, -0.02f), new Vector3(0.5f, 0.5f, 0.12f));
+                    for (int k = 0; k < 6; k++)
+                    {
+                        float a = k * 60f * Mathf.Deg2Rad;
+                        Prims.Make("Bolt" + k, t, Prims.Sphere, GameMaterials.Brass, new Vector3(Mathf.Cos(a) * 0.3f, Mathf.Sin(a) * 0.3f, -0.05f), Vector3.one * 0.05f);
+                    }
+                    Marker(pv, spec.color, new Vector3(0.35f, 0.4f, -0.2f));
+                    Sphere(pv.go, Vector3.zero, 0.32f);
+                    pv.aim = new Vector3(0f, 0f, -0.2f);
+                    PlaceSub(pv, new Vector3(spec.slot == 0 ? -0.35f : 0.65f, 1.5f, -0.62f));
+                    break;
+                }
+                case PartType.Propeller:
+                {
+                    PartView pv = NewPart(i, "Propeller", Vector3.zero);
+                    Transform t = pv.go.transform;
+                    GameObject spin = new GameObject("PropSpin");
+                    spin.transform.SetParent(t, false);
+                    spin.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                    for (int k = 0; k < 3; k++)
+                        Prims.Make("Blade" + k, spin.transform, Prims.Cube, GameMaterials.Brass, new Vector3(0f, 0f, 0f), new Vector3(0.95f, 0.2f, 0.04f), new Vector3(0f, 0f, k * 120f));
+                    Prims.Make("Hub", spin.transform, Prims.Sphere, GameMaterials.Gold, Vector3.zero, Vector3.one * 0.26f);
+                    Prims.Make("Tint", spin.transform, Prims.Sphere, GameMaterials.Glow(spec.color), new Vector3(0.3f, 0f, -0.05f), Vector3.one * 0.12f);
+                    pv.spin = spin.transform;
+                    pv.spinSpeed = 120f;
+                    Marker(pv, spec.color, new Vector3(-0.2f, 0.65f, -0.3f));
+                    Sphere(pv.go, Vector3.zero, 0.5f);
+                    pv.aim = new Vector3(0f, 0f, -0.3f);
+                    PlaceSub(pv, new Vector3(-1.95f, 1.45f, 0f));
+                    break;
+                }
+                case PartType.Ballast:
+                {
+                    PartView pv = NewPart(i, "BallastTank" + spec.slot, Vector3.zero);
+                    Transform t = pv.go.transform;
+                    Prims.Make("Tank", t, Prims.Cylinder, GameMaterials.Gunmetal, Vector3.zero, new Vector3(0.44f, 0.6f, 0.44f), new Vector3(0f, 0f, 90f));
+                    Prims.Make("CapL", t, Prims.Sphere, GameMaterials.Gunmetal, new Vector3(-0.6f, 0f, 0f), new Vector3(0.3f, 0.44f, 0.44f));
+                    Prims.Make("CapR", t, Prims.Sphere, GameMaterials.Gunmetal, new Vector3(0.6f, 0f, 0f), new Vector3(0.3f, 0.44f, 0.44f));
+                    Prims.Make("Valve", t, Prims.Cylinder, GameMaterials.Brass, new Vector3(0f, 0.25f, 0f), new Vector3(0.1f, 0.1f, 0.1f));
+                    Prims.Make("Tint", t, Prims.Sphere, GameMaterials.Glow(spec.color), new Vector3(0f, 0f, -0.24f), Vector3.one * 0.13f);
+                    Marker(pv, spec.color, new Vector3(0.5f, 0.45f, -0.3f));
+                    Box(pv.go, Vector3.zero, new Vector3(1.4f, 0.5f, 0.5f));
+                    pv.aim = new Vector3(0f, 0f, -0.3f);
+                    PlaceSub(pv, new Vector3(spec.slot == 0 ? -0.75f : 0.75f, 0.85f, 0.15f));
+                    break;
+                }
+                case PartType.Tnt:
+                    BuildDynamiteBundle(i, spec, 0f, 0f, 0f);
+                    views[i].go.transform.localPosition = SubRot * new Vector3(spec.slot == 0 ? 0.2f : -0.4f, 1.25f, 0.3f);
+                    views[i].go.transform.localScale = Vector3.one * 0.6f;
+                    break;
+                default:
+                {
+                    PartView pv = NewPart(i, "Part" + i, new Vector3(0f, 1.6f, 0f));
+                    Prims.Make("Block", pv.go.transform, Prims.Cube, mat, Vector3.zero, Vector3.one * 0.5f);
+                    Marker(pv, spec.color, new Vector3(0f, 0.5f, 0f));
+                    Box(pv.go, Vector3.zero, Vector3.one * 0.5f);
+                    break;
+                }
+            }
         }
 
         // ------------------------------------------------------------------ chapter 14: steam locomotive
@@ -2325,6 +2467,7 @@ namespace ColorGateBlast
                 || (Kind == MonumentKind.TlrCamera && spec.type == PartType.Body && spec.slot == 1)
                 || (Kind == MonumentKind.Typewriter && spec.type == PartType.Keys)
                 || (Kind == MonumentKind.Orrery && spec.type == PartType.Ring && spec.slot >= 2)
+                || (Kind == MonumentKind.Submarine && ((spec.type == PartType.Hull && spec.slot == 1) || spec.type == PartType.Ballast))
                 || (Kind == MonumentKind.Locomotive && ((spec.type == PartType.Boiler && spec.slot == 1) || spec.type == PartType.Cab))
                 || (Kind == MonumentKind.PipeOrgan && ((spec.type == PartType.Facade && spec.slot == 1) || spec.type == PartType.Bellows))
                 || (Kind == MonumentKind.MusicBox && ((spec.type == PartType.Lid && spec.slot == 1) || (spec.type == PartType.Drum && spec.slot == 1)))
@@ -2474,7 +2617,7 @@ namespace ColorGateBlast
 
             FXManager fx = FXManager.Instance;
             SoundSynth snd = SoundSynth.Instance;
-            bool glass = (spec.type == PartType.Lid && spec.slot == 0) || spec.type == PartType.Glass || spec.type == PartType.Crystal || spec.type == PartType.ClockDoor || spec.type == PartType.Door || spec.type == PartType.Lens || spec.type == PartType.SightTube;
+            bool glass = spec.type == PartType.Porthole || (spec.type == PartType.Lid && spec.slot == 0) || spec.type == PartType.Glass || spec.type == PartType.Crystal || spec.type == PartType.ClockDoor || spec.type == PartType.Door || spec.type == PartType.Lens || spec.type == PartType.SightTube;
             if (fx != null)
             {
                 if (glass) fx.GlassBreak(pos);

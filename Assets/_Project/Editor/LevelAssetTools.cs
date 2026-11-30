@@ -55,6 +55,9 @@ namespace ColorGateBlast.EditorTools
         [MenuItem("Tools/Color Gate Blast/Generate Levels 131-140", false, 23)]
         public static void Generate131To140() { GenerateRange(131, 140); }
 
+        [MenuItem("Tools/Color Gate Blast/Generate Levels 141-150", false, 24)]
+        public static void Generate141To150() { GenerateRange(141, 150); }
+
         [MenuItem("Tools/Color Gate Blast/Verify All Levels (solver)", false, 30)]
         public static void VerifyAll()
         {

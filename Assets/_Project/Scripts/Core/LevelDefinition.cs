@@ -320,6 +320,21 @@ namespace ColorGateBlast
                     default: x = 0.0f; y = 1.5f; return;
                 }
             }
+            if (kind == MonumentKind.Submarine)
+            {
+                switch (type)
+                {
+                    case PartType.Hull: x = 0.0f; y = slot == 0 ? 1.6f : 1.2f; return;
+                    case PartType.Periscope: x = 0.4f; y = 2.7f; return;
+                    case PartType.Porthole: x = slot == 0 ? -0.6f : 0.5f; y = 1.6f; return;
+                    case PartType.Propeller: x = -1.2f; y = 1.4f; return;
+                    case PartType.Ballast: x = slot == 0 ? -0.7f : 0.7f; y = 0.9f; return;
+                    case PartType.Tnt:
+                        if (slot == 0) { x = 0.2f; y = 1.4f; } else { x = -0.3f; y = 1.2f; }
+                        return;
+                    default: x = 0.0f; y = 1.6f; return;
+                }
+            }
             if (kind == MonumentKind.Locomotive)
             {
                 switch (type)
@@ -581,8 +596,9 @@ namespace ColorGateBlast
                 case DifficultyClass.Hard: baseSec = 60; break;
                 default: baseSec = 120; break;
             }
-            int need = levelID >= 111 ? (int)Math.Ceiling(par * 1.7) + 5 : (levelID >= 81 ? (int)Math.Ceiling(par * 2.5) + 10 : par * 2 + 10);
-            if (levelID >= 111) baseSec = 40; // chapter 12 onward: a tight clock, barely more than the solution needs
+            int need = levelID >= 141 ? (int)Math.Ceiling(par * 1.5) + 5 : levelID >= 111 ? (int)Math.Ceiling(par * 1.7) + 5 : (levelID >= 81 ? (int)Math.Ceiling(par * 2.5) + 10 : par * 2 + 10);
+            if (levelID >= 141) baseSec = 45; // chapter 15: barely any slack on the clock
+            else if (levelID >= 111) baseSec = 40; // chapter 12 onward: a tight clock, barely more than the solution needs
             int t = Math.Max(baseSec, need);
             return ((t + 4) / 5) * 5;
         }
