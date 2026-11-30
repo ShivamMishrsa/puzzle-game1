@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(72, "Colour Order", 7, 7, 24, 4, LevelTier.Normal, "Outer shell colours first, inner cores second - without clogging the 4 slots!");
+            d.tip = "Try sending out Purple first, then Red, then Yellow. At the start only Yellow and Red turrets have a target - everything else is hidden or pinned.";
             d.placements.Add(Scrap(1, 1, 2, 2));
             d.placements.Add(Scrap(1, 1, 4, 4));
             d.placements.Add(Rect(B, 2, 2, 2, 4));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(98, "Exposed Tourbillon", 9, 9, 31, 4, LevelTier.Normal, "No case - shoot the bridges, the spinning cage and the barrels!");
+            d.tip = "Try sending out Purple first, then Blue, then Green. Brass screws pin the Bridge (Red + Blue) and the Bridge (Green + Purple): unscrew them with turrets of those colours first. At the start only Yellow and Purple turrets have a target - everything else is hidden or pinned.";
             d.polarities.Add(Polarity(3, 3, true));
             d.polarities.Add(Polarity(6, 5, false));
             d.placements.Add(Scrap(1, 1, 4, 4));

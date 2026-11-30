@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(76, "Precision Chain", 7, 7, 26, 5, LevelTier.Normal, "One carriage slide opens both crates - then keep the order exact.");
+            d.tip = "Try sending out Purple first, then Red, then Purple. At the start only Yellow turrets have a target - everything else is hidden or pinned. Crated: Purple, Red. A neighbour leaving frees them.";
             d.carriages.Add(Carriage(3, 1));
             d.placements.Add(Scrap(1, 1, 3, 5));
             d.placements.Add(Rect(P, 2, 2, 4, 1));

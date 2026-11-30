@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(81, "Repulsor Shock", 8, 8, 24, 4, LevelTier.Normal, "Blocks resting on or next to a repulsor coil are shoved one tile away!");
+            d.tip = "Try sending out Yellow first, then Red, then Orange. At the start only Orange, Cyan, Yellow and Green turrets have a target - everything else is hidden or pinned.";
             d.repulsors.Add(Repulsor(3, 3));
             d.repulsors.Add(Repulsor(4, 4));
             d.placements.Add(Scrap(1, 1, 1, 1));

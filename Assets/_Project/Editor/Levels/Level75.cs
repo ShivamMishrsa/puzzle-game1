@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(75, "Horn Gridlock", 8, 8, 27, 4, LevelTier.MiniBoss, "Three bolts, two padlocks, one-way ratchets. Zero wasted moves!");
+            d.tip = "Try sending out Green first, then Yellow, then Green. The Green block carries the key for the padlocked Yellow gate; the Blue block carries the key for the padlocked Purple gate. Brass screws pin the Horn (Green) and the Horn (Purple) (and more): unscrew them with turrets of those colours first.";
             d.turnstiles.Add(Turnstile(3, 4, Right));
             d.turnstiles.Add(Turnstile(5, 3, Up));
             d.turnstiles.Add(Turnstile(2, 5, Down));

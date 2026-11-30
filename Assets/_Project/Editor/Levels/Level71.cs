@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(71, "Nested Armour", 7, 7, 20, 4, LevelTier.Normal, "Strip the OUTER shell first - the inner core is shielded. Ratchets only turn one way!");
+            d.tip = "Try sending out Yellow first, then Blue, then Yellow. At the start only Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 3, Right));
             d.turnstiles.Add(Turnstile(4, 4, Up));
             d.placements.Add(Scrap(1, 1, 3, 3));

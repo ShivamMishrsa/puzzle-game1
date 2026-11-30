@@ -706,8 +706,110 @@ class Program
         for (int i = 0; i < MechanicGuide.Count; i++) if ((seen & (1 << i)) == 0) Console.WriteLine("NEVER USED: " + MechanicGuide.Get(i).name);
     }
 
+    static string Nice(string camel)
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        for (int i = 0; i < camel.Length; i++) { char c = camel[i]; if (i > 0 && char.IsUpper(c)) sb.Append(' '); sb.Append(i > 0 ? char.ToLower(c) : c); }
+        return sb.ToString();
+    }
+
+    static string Join(List<string> l)
+    {
+        if (l.Count == 0) return "";
+        if (l.Count == 1) return l[0];
+        return string.Join(", ", l.GetRange(0, l.Count - 1).ToArray()) + " and " + l[l.Count - 1];
+    }
+
+    // Writes a specific, spoiler-light tip for a level from its own data and stored solution.
+    static string BuildTip(LevelDefinition d)
+    {
+        List<string> facts = new List<string>();
+        // 1. which colours the stored route sends out first
+        List<string> exits = new List<string>();
+        if (d.solution != null)
+        {
+            PuzzleState st = new PuzzleState(d);
+            foreach (int packed in d.solution)
+            {
+                Move m = LevelSolver.Unpack(packed);
+                if (m.exit) { string c = st.Board.ColorOf(m.block).ToString(); if (exits.Count == 0 || exits[exits.Count - 1] != c) exits.Add(c); }
+                st.Apply(m);
+                if (exits.Count >= 3) break;
+            }
+        }
+        string opening = exits.Count >= 2 ? "Try sending out " + exits[0] + " first, then " + exits[1] + (exits.Count > 2 ? ", then " + exits[2] : "") + "." : "";
+
+        // 2. padlocked gates and the blocks that carry their keys
+        List<string> keys = new List<string>();
+        foreach (GateSpec g in d.gates)
+        {
+            if (!g.isPadlocked) continue;
+            foreach (Placement p in d.placements)
+            {
+                if (p.hasBrassKey && p.lockId == g.lockId) keys.Add("the " + p.color + " block carries the key for the padlocked " + g.color + " gate");
+                else if (p.innerHasKey && p.lockId == g.lockId) keys.Add("the key hides in the core of the " + p.color + " peeled block (it opens the padlocked " + g.color + " gate)");
+            }
+        }
+        List<string> uniqKeys = new List<string>(); foreach (string kk in keys) if (!uniqKeys.Contains(kk)) uniqKeys.Add(kk);
+        if (uniqKeys.Count > 0) { string k = uniqKeys[0]; for (int i = 1; i < uniqKeys.Count && i < 2; i++) k += "; " + uniqKeys[i]; facts.Add(char.ToUpper(k[0]) + k.Substring(1) + "."); }
+
+        // 3. screws
+        List<string> screws = new List<string>();
+        foreach (PartSpec p in d.parts)
+        {
+            if (!p.hasScrew) continue;
+            List<string> cols = new List<string>();
+            for (int i = 0; i < p.ScrewTotal; i++) cols.Add(p.ScrewColorAt(i).ToString());
+            screws.Add("the " + Nice(p.type.ToString()) + " (" + string.Join(" + ", cols.ToArray()) + ")");
+        }
+        if (screws.Count > 0) facts.Add("Brass screws pin " + Join(screws.GetRange(0, Math.Min(2, screws.Count))) + (screws.Count > 2 ? " (and more)" : "") + ": unscrew them with turrets of those colours first.");
+
+        // 4. colours that can be shot at the very start
+        List<string> open = new List<string>(); HashSet<string> allCols = new HashSet<string>();
+        foreach (PartSpec p in d.parts) { allCols.Add(p.color.ToString()); if (p.hiddenByMask == 0 && !p.hasScrew && !open.Contains(p.color.ToString())) open.Add(p.color.ToString()); }
+        if (open.Count > 0 && open.Count < allCols.Count) facts.Add("At the start only " + Join(open) + " turrets have a target - everything else is hidden or pinned.");
+
+        // 5. prisms, welds, shutters, steam, ice, crates
+        foreach (Placement p in d.placements)
+            if (p.cycle != null && p.cycle.Length > 1)
+            {
+                List<string> cyc = new List<string>(); foreach (BlockColor c in p.cycle) cyc.Add(c.ToString());
+                facts.Add("A prism cycles " + string.Join(" > ", cyc.ToArray()) + " on every exit - leave it until its colour fits a gate you can reach.");
+                break;
+            }
+        Dictionary<int, List<string>> welds = new Dictionary<int, List<string>>();
+        foreach (Placement p in d.placements) if (p.linkGroup != 0) { if (!welds.ContainsKey(p.linkGroup)) welds[p.linkGroup] = new List<string>(); welds[p.linkGroup].Add(p.color.ToString()); }
+        if (welds.Count > 0) { List<string> w = new List<string>(); foreach (var kv in welds) w.Add(string.Join("+", kv.Value.ToArray())); facts.Add("Welded pairs: " + string.Join(", ", w.ToArray()) + " - both halves need room to move."); }
+        List<string> shut = new List<string>(); bool shutOpen = false;
+        foreach (GateSpec g in d.gates) if (g.isShutterGate) { shut.Add(g.color.ToString()); shutOpen = g.startsOpen; }
+        if (shut.Count > 0) facts.Add("Shutter gates (" + string.Join(", ", shut.ToArray()) + ") start " + (shutOpen ? "open" : "closed") + " and flip on every exit.");
+        foreach (GateSpec g in d.gates) if (g.steamInterval > 0) { facts.Add("The steam gate flips every " + g.steamInterval + " moves."); break; }
+        List<string> ice = new List<string>(), crate = new List<string>();
+        foreach (Placement p in d.placements) { if (p.iceLayer > 0) ice.Add(p.color.ToString()); if (p.crate) crate.Add(p.color.ToString()); }
+        if (ice.Count > 0 || crate.Count > 0) facts.Add((ice.Count > 0 ? "Frozen: " + string.Join(", ", ice.ToArray()) + ". " : "") + (crate.Count > 0 ? "Crated: " + string.Join(", ", crate.ToArray()) + ". " : "") + "A neighbour leaving frees them.");
+
+        // 6. slots and coils
+        if (d.maxTrackSlots > 0 && d.maxTrackSlots <= 3) facts.Add("Only " + d.maxTrackSlots + " track slots: do not park more turrets than that.");
+        if (d.polarities.Count > 0) { List<string> pc = new List<string>(); foreach (PolaritySpec p in d.polarities) pc.Add(p.startsPull ? "PULL" : "PUSH"); facts.Add("Coils start " + string.Join(", ", pc.ToArray()) + " and flip on every exit."); }
+
+        // assemble: opening first, then the most specific facts, within a card-sized length
+        string tip = opening;
+        foreach (string fct in facts)
+        {
+            if ((tip + " " + fct).Length > 300) continue;
+            tip = tip.Length == 0 ? fct : tip + " " + fct;
+        }
+        return tip.Trim();
+    }
+
+    static void Tips(int from, int to)
+    {
+        foreach (LevelDefinition d in LevelLibrary.Range(from, to)) Console.WriteLine("L" + d.levelID + " TIP " + BuildTip(d));
+    }
+
     static void Main(string[] args)
     {
+        if (args.Length >= 3 && args[0] == "tips") { Tips(int.Parse(args[1]), int.Parse(args[2])); return; }
         if (args.Length >= 1 && args[0] == "mechs") { Mechs(); return; }
         if (args.Length >= 3 && args[0] == "ways") { Ways(int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 2); return; }
         if (args.Length >= 3 && args[0] == "opt") { Opt(int.Parse(args[1]), int.Parse(args[2])); return; }

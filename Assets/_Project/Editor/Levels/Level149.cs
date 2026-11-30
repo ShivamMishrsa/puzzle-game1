@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(149, "Kraken Cadenza", 12, 12, 55, 3, LevelTier.Normal, "Prisms, welded pairs, coils, a lock and ratchets.");
+            d.tip = "Try sending out Red first, then Blue, then Red. The Blue block carries the key for the padlocked Purple gate. At the start only Cyan, Orange and Yellow turrets have a target - everything else is hidden or pinned. Welded pairs: Yellow+Green - both halves need room to move.";
             d.turnstiles.Add(Turnstile(5, 4, Right));
             d.turnstiles.Add(Turnstile(7, 8, Down));
             d.polarities.Add(Polarity(3, 5, true));

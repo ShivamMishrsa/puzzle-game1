@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(110, "Clock Tower Finale", 10, 10, 28, 3, LevelTier.ChapterBoss, "Three slots, rear bolts, coils, portal, key, ratchet - exact moves only!");
+            d.tip = "Try sending out Yellow first, then Red, then Blue. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Hood (Red + Blue) and the Hood (Green + Yellow): unscrew them with turrets of those colours first. Only 3 track slots: do not park more turrets than that.";
             d.reward = "Chapter 11 Complete: Grandfather Clock Tower Dismantled! The Clocktower trophy joins your workshop shelf - 110 levels cracked.";
             d.turnstiles.Add(Turnstile(5, 3, Right));
             d.polarities.Add(Polarity(4, 4, true));

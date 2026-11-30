@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(64, "Frozen Crate", 7, 7, 17, 5, LevelTier.Normal, "Ice and a crate in one: a single neighbouring exit cracks both. Use the piercing gate!");
+            d.tip = "Try sending out Yellow first, then Blue, then Green. At the start only Red, Blue and Yellow turrets have a target - everything else is hidden or pinned. Frozen: Blue. Crated: Blue. A neighbour leaving frees them.";
             d.placements.Add(Scrap(1, 1, 2, 2));
             d.placements.Add(Rect(R, 2, 2, 0, 1));
             d.placements.Add(Rect(Y, 2, 2, 3, 4));

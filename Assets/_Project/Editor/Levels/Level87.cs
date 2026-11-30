@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(87, "Linked Maze", 9, 9, 31, 4, LevelTier.Normal, "Welded halves get shoved together by the coils. Watch the shutter!");
+            d.tip = "Try sending out Purple first, then Cyan, then Purple. At the start only Orange, Cyan, Yellow and Purple turrets have a target - everything else is hidden or pinned. Welded pairs: Orange+Cyan, Yellow+Purple - both halves need room to move.";
             d.repulsors.Add(Repulsor(3, 4));
             d.repulsors.Add(Repulsor(5, 2));
             d.repulsors.Add(Repulsor(5, 6));

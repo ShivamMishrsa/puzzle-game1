@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(146, "Exposed Reactor", 12, 12, 66, 3, LevelTier.Normal, "No hull - but triple-chained bolts, ratchets and coils.");
+            d.tip = "Try sending out Purple first, then Orange, then Red. Brass screws pin the Porthole (Red + Blue + Yellow) and the Porthole (Green + Purple): unscrew them with turrets of those colours first. At the start only Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 6, Up));
             d.turnstiles.Add(Turnstile(6, 3, Right));
             d.turnstiles.Add(Turnstile(9, 5, Left));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(83, "Ping-Pong", 8, 8, 18, 4, LevelTier.Normal, "Four coils bounce you around the ratchets - plan the rebounds!");
+            d.tip = "Try sending out Yellow first, then Red, then Orange. At the start only Orange, Cyan, Yellow and Red turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(3, 3, Right));
             d.turnstiles.Add(Turnstile(4, 3, Up));
             d.turnstiles.Add(Turnstile(4, 4, Left));

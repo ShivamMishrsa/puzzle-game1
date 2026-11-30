@@ -545,6 +545,8 @@ namespace ColorGateBlast
         /// <summary>Multiplier for how much debris (screws, springs, fragments) parts shed.</summary>
         public float debrisSpawnRate = 1f;
         public string hint = "";
+        /// <summary>Longer tip shown on the briefing card (specific facts about this level); empty = the card shows <see cref="hint"/>.</summary>
+        public string tip = "";
         public string reward = "";
         /// <summary>Which 3D monument is disassembled (alarm clock for 1-10, cassette player for 11-20).</summary>
         public MonumentKind monument = MonumentKind.AlarmClock;

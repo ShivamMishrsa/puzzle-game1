@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(120, "Automaton Finale", 11, 11, 35, 2, LevelTier.ChapterBoss, "Two slots, rear bolts, coils, portal, key, ratchet - exact moves only!");
+            d.tip = "Try sending out Yellow first, then Blue, then Yellow. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Lid (Red + Blue) and the Lid (Green + Yellow): unscrew them with turrets of those colours first. Only 2 track slots: do not park more turrets than that.";
             d.reward = "Chapter 12 Complete: Automaton Music Box Dismantled! The Music Box trophy joins your workshop shelf - 120 levels cracked.";
             d.turnstiles.Add(Turnstile(6, 4, Right));
             d.polarities.Add(Polarity(5, 5, true));

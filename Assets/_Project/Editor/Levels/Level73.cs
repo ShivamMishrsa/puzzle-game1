@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(73, "One-Way Labyrinth", 7, 7, 21, 4, LevelTier.Normal, "Four one-way ratchets circle the scrap iron. Plan the whole route before you slide!");
+            d.tip = "Try sending out Yellow first, then Purple, then Yellow. At the start only Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 2, Right));
             d.turnstiles.Add(Turnstile(4, 2, Up));
             d.turnstiles.Add(Turnstile(4, 4, Left));

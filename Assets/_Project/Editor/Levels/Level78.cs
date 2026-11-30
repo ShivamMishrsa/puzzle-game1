@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(78, "Exposed Vinyl", 8, 8, 28, 4, LevelTier.Normal, "No horn - shoot the spinning record. Outer layer first, inner second!");
+            d.tip = "Try sending out Blue first, then Red, then Green. Brass screws pin the Record (Green) and the Cabinet (Red) (and more): unscrew them with turrets of those colours first. At the start only Blue turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 3, Up));
             d.turnstiles.Add(Turnstile(5, 4, Left));
             d.placements.Add(Scrap(1, 1, 3, 3));

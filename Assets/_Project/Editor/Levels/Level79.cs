@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(79, "Mahogany Vault", 8, 8, 24, 4, LevelTier.Normal, "Ice, a weld, ratchets and shutters in an iron maze - think five moves ahead!");
+            d.tip = "Try sending out Green first, then Red, then Blue. At the start only Yellow and Green turrets have a target - everything else is hidden or pinned. Welded pairs: Blue+Purple - both halves need room to move. Shutter gates (Yellow, Green) start open and flip on every exit.";
             d.turnstiles.Add(Turnstile(2, 4, Right));
             d.turnstiles.Add(Turnstile(5, 3, Up));
             d.placements.Add(Scrap(2, 1, 3, 3));

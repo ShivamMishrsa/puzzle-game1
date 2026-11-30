@@ -354,7 +354,13 @@ namespace ColorGateBlast
             state = GameState.Playing;
             checkTimer = 0f;
             if (briefing && !BriefingsOff && MapScreen.BriefingsOn) OpenLevelBriefing();
-            else if (!string.IsNullOrEmpty(def.hint)) ui.ShowToast(def.hint);
+            else
+            {
+                // restarts and "briefings off": a one-line reminder (the first sentence of the longer tip when the level has one)
+                string line = def.hint;
+                if (!string.IsNullOrEmpty(def.tip)) { int dot = def.tip.IndexOf(". "); line = dot > 0 ? def.tip.Substring(0, dot + 1) : def.tip; }
+                if (!string.IsNullOrEmpty(line)) ui.ShowToast(line);
+            }
         }
 
         // ------------------------------------------------------------------ briefing cards

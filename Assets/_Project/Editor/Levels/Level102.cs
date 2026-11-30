@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(102, "Coupled Chimes", 10, 10, 38, 4, LevelTier.Normal, "Linked bolts on the hood and dial - every screw needs its own colour!");
+            d.tip = "Try sending out Yellow first, then Blue, then Cyan. Brass screws pin the Hood (Red + Blue) and the Dial (Purple + Cyan + Orange): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(4, 5, Right));
             d.turnstiles.Add(Turnstile(5, 4, Up));
             d.placements.Add(Scrap(1, 2, 3, 3));

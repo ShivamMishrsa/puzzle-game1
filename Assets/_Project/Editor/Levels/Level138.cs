@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(138, "Express Crucible", 12, 12, 46, 3, LevelTier.Normal, "12x12! Everything at once - you will want the hint!");
+            d.tip = "Try sending out Cyan first, then Blue, then Cyan. The Yellow block carries the key for the padlocked Green gate. Brass screws pin the Boiler (Red + Blue): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 4, Right));
             d.polarities.Add(Polarity(3, 7, true));
             d.polarities.Add(Polarity(8, 3, false));

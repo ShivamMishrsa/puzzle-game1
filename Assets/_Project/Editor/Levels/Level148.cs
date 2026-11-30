@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(148, "Abyss Crucible", 12, 12, 49, 3, LevelTier.Normal, "Everything at once - you will want the hint!");
+            d.tip = "Try sending out Yellow first, then Orange, then Red. The Yellow block carries the key for the padlocked Green gate. Brass screws pin the Hull (Red + Blue): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 4, Right));
             d.polarities.Add(Polarity(3, 7, true));
             d.polarities.Add(Polarity(8, 3, false));

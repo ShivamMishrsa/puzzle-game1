@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(68, "Exposed Typebars", 7, 7, 18, 5, LevelTier.Normal, "The hood is gone - shoot the flicking typebars and ribbon spools. Twin dynamite inside!");
+            d.tip = "Try sending out Green first, then Purple, then Green. Brass screws pin the Ribbon (Purple) and the Tnt (Green): unscrew them with turrets of those colours first.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 1, 1, 5));
             d.placements.Add(Rect(Y, 2, 2, 4, 2));

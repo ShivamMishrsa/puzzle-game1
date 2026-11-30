@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(134, "Coal Chute Lock", 11, 11, 55, 3, LevelTier.Normal, "Extreme+! Two padlocked gates, keys, coupled bolts and a portal.");
+            d.tip = "Try sending out Blue first, then Green, then Orange. The Green block carries the key for the padlocked Yellow gate; the Blue block carries the key for the padlocked Purple gate. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.polarities.Add(Polarity(5, 5, true));
             d.polarities.Add(Polarity(2, 8, false));
             d.repulsors.Add(Repulsor(7, 3));

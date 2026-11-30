@@ -1,4 +1,4 @@
-﻿# Playtest checklist (Unity Editor)
+# Playtest checklist (Unity Editor)
 
 What the solver already proved (`Tools~/LevelVerifier`): every level 1-40 is **winnable within its move limit**.
 What only a human in Unity can confirm: how it **looks, sounds and feels**. Tick these off.
@@ -149,6 +149,7 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 - [ ] **? button:** reopens this level's briefing (all of its mechanics); RESUME continues and the clock was paused meanwhile.
 - [ ] **Settings:** LEVEL BRIEFINGS ON/OFF and HOW TO PLAY (14 pages, every mechanic). TURN OFF BRIEFINGS on a card does the same as the switch.
 - [ ] **Restart** goes straight back into the level without the card.
+- [ ] **Tips (levels 61-150):** each card shows a specific tip written from the level's own data: which colours to send out first, which block carries a key and which gate it opens, which screws pin which plate, which colours can be hit at the start, prism cycles, welded pairs, shutters, ice/crates, slots and coils.
 
 ## Fixes after player report (levels 1-140)
 

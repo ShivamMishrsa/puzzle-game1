@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(82, "Vault Armour", 8, 8, 17, 4, LevelTier.Normal, "Three armour layers: Orange rings, Purple planets, Cyan cage. Merge turrets to pierce!");
+            d.tip = "Try sending out Orange first, then Yellow, then Purple. At the start only Orange and Yellow turrets have a target - everything else is hidden or pinned.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 1, 5, 4));
             d.placements.Add(Rect(C, 2, 2, 6, 0));

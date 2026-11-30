@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(66, "Carriage Express", 7, 7, 13, 5, LevelTier.Normal, "Two carriages and colour-shifting prisms: chain the exits for an Overdrive surge!");
+            d.tip = "Try sending out Yellow first, then Blue, then Red. At the start only Red, Blue and Yellow turrets have a target - everything else is hidden or pinned. A prism cycles Red > Blue on every exit - leave it until its colour fits a gate you can reach.";
             d.carriages.Add(Carriage(2, 1));
             d.carriages.Add(Carriage(4, -1));
             d.placements.Add(Rect(G, 2, 2, 1, 1));

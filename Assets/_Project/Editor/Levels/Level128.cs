@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(128, "Crucible II", 11, 11, 36, 3, LevelTier.Normal, "Everything at once on three slots - you will want the hint!");
+            d.tip = "Try sending out Cyan first, then Blue, then Orange. The Yellow block carries the key for the padlocked Green gate. Brass screws pin the Facade (Red + Blue): unscrew them with turrets of those colours first. At the start only Cyan turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 4, Right));
             d.polarities.Add(Polarity(3, 7, true));
             d.polarities.Add(Polarity(7, 3, false));

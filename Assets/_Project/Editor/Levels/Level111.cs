@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(111, "Disc Jockey", 11, 11, 31, 4, LevelTier.Normal, "Bigger tray, tighter clock! Coils flip PULL/PUSH after every exit.");
+            d.tip = "Try sending out Cyan first, then Red, then Purple. At the start only Orange, Cyan and Yellow turrets have a target - everything else is hidden or pinned. Coils start PULL, PUSH, PULL and flip on every exit.";
             d.polarities.Add(Polarity(3, 4, true));
             d.polarities.Add(Polarity(7, 6, false));
             d.polarities.Add(Polarity(5, 8, true));

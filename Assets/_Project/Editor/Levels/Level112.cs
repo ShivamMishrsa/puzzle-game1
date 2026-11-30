@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(112, "Comb Teeth", 11, 11, 35, 3, LevelTier.Normal, "Three slots, linked bolts, a ratchet ring and coils!");
+            d.tip = "Try sending out Yellow first, then Orange, then Cyan. Brass screws pin the Lid (Red + Blue + Yellow) and the Comb (Purple + Cyan): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(5, 5, Right));
             d.turnstiles.Add(Turnstile(6, 5, Up));
             d.turnstiles.Add(Turnstile(6, 6, Left));

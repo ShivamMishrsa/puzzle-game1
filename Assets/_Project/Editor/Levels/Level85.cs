@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(85, "Celestial Alignment", 9, 9, 29, 4, LevelTier.MiniBoss, "Four bolts, two padlocks, coils and a portal. Not one wasted move!");
+            d.tip = "Try sending out Green first, then Yellow, then Purple. The Green block carries the key for the padlocked Yellow gate; the Blue block carries the key for the padlocked Purple gate. Brass screws pin the Ring (Red) and the Ring (Blue) (and more): unscrew them with turrets of those colours first.";
             d.repulsors.Add(Repulsor(4, 4));
             d.repulsors.Add(Repulsor(2, 6));
             d.portals.Add(Pad(0, 1, 7, 7, 1));

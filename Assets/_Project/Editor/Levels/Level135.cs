@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(135, "Signal Tower", 12, 12, 53, 3, LevelTier.MiniBoss, "12x12! Coupled bolts, padlocks, portal, coils - the hint is essential.");
+            d.tip = "Try sending out Blue first, then Cyan, then Purple. The Green block carries the key for the padlocked Yellow gate; the Blue block carries the key for the padlocked Purple gate. Brass screws pin the Boiler (Red + Blue) and the Cab (Purple + Orange): unscrew them with turrets of those colours first.";
             d.turnstiles.Add(Turnstile(6, 4, Right));
             d.polarities.Add(Polarity(5, 5, true));
             d.polarities.Add(Polarity(2, 9, false));

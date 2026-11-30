@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(140, "Locomotive Finale", 12, 12, 48, 3, LevelTier.ChapterBoss, "12x12! Rear bolts, coils, portal, key, ratchet - the hint is your friend!");
+            d.tip = "Try sending out Yellow first, then Blue, then Cyan. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Boiler (Red + Blue): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.reward = "Chapter 14 Complete: Steam Locomotive Dismantled! The Locomotive trophy joins your workshop shelf - 140 levels cracked.";
             d.turnstiles.Add(Turnstile(6, 4, Right));
             d.polarities.Add(Polarity(5, 5, true));

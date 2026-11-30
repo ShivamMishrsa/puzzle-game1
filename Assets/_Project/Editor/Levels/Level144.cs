@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(144, "Welded Torpedo", 12, 12, 62, 3, LevelTier.Normal, "Extreme++! Welded pairs, a piercing gate and shutters - plan who leaves first.");
+            d.tip = "Try sending out Purple first, then Cyan, then Purple. At the start only Cyan, Orange and Red turrets have a target - everything else is hidden or pinned. Welded pairs: Cyan+Orange, Red+Purple, Yellow+Green - both halves need room to move. Only 3 track slots: do not park more turrets than that.";
             d.polarities.Add(Polarity(5, 6, true));
             d.polarities.Add(Polarity(3, 3, false));
             d.repulsors.Add(Repulsor(4, 4));

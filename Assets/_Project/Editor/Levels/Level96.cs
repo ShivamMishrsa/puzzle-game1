@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(96, "Chain Reaction", 9, 9, 23, 4, LevelTier.Normal, "Portal in, carriage over, pierce the gate - chain the colours!");
+            d.tip = "Try sending out Cyan first, then Orange, then Yellow. At the start only Cyan, Orange and Red turrets have a target - everything else is hidden or pinned. Coils start PULL and flip on every exit.";
             d.carriages.Add(Carriage(3, 1));
             d.polarities.Add(Polarity(4, 5, true));
             d.portals.Add(Pad(0, 1, 7, 7, 1));

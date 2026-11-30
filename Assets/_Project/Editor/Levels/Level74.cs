@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(74, "Piercing Armour", 7, 7, 26, 4, LevelTier.Normal, "Time the prism shift, then launch through the clockwork gate!");
+            d.tip = "Try sending out Red first, then Yellow, then Purple. At the start only Red turrets have a target - everything else is hidden or pinned. A prism cycles Yellow > Purple on every exit - leave it until its colour fits a gate you can reach. Frozen: Blue. A neighbour leaving frees them.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 1, 5, 2));
             d.placements.Add(Rect(Y, 2, 2, 2, 0));

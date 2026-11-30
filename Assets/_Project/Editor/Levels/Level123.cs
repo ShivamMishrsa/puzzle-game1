@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(123, "Wormhole Toccata", 11, 11, 44, 3, LevelTier.Normal, "Extreme! Two wormholes, welded pairs, a piercing gate and shutters.");
+            d.tip = "Try sending out Cyan first, then Orange, then Red. At the start only Cyan and Orange turrets have a target - everything else is hidden or pinned. Welded pairs: Yellow+Green, Cyan+Orange - both halves need room to move. Shutter gates (Yellow, Green) start open and flip on every exit.";
             d.polarities.Add(Polarity(5, 6, true));
             d.repulsors.Add(Repulsor(4, 4));
             d.portals.Add(Pad(0, 1, 2, 9, 8));

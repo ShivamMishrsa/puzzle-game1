@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(77, "Ratchet Trap", 8, 8, 22, 4, LevelTier.Normal, "The key crosses the ratchet ONCE, then the portal. Do not rush it!");
+            d.tip = "Try sending out Green first, then Blue, then Red. The Blue block carries the key for the padlocked Purple gate. At the start only Red turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(3, 2, Right));
             d.turnstiles.Add(Turnstile(5, 5, Down));
             d.portals.Add(Pad(0, 2, 5, 5, 2));

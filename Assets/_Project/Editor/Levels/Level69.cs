@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(69, "Ink and Iron", 7, 7, 22, 4, LevelTier.Normal, "Ice, crates, carriages and magnets - read the whole board before you move!");
+            d.tip = "Try sending out Green first, then Red, then Blue. At the start only Blue, Red and Green turrets have a target - everything else is hidden or pinned. Frozen: Purple. Crated: Green, Red. A neighbour leaving frees them.";
             d.carriages.Add(Carriage(1, 1));
             d.magnets.Add(Magnet(4, 3, Right));
             d.placements.Add(Scrap(2, 2, 2, 3));

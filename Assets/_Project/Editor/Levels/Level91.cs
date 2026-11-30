@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(91, "Polarity Parity", 9, 9, 23, 4, LevelTier.Normal, "Coils flip PULL/PUSH after every exit - count your exits!");
+            d.tip = "Try sending out Orange first, then Green, then Cyan. At the start only Orange, Cyan and Yellow turrets have a target - everything else is hidden or pinned. Coils start PULL, PUSH and flip on every exit.";
             d.polarities.Add(Polarity(3, 4, true));
             d.polarities.Add(Polarity(5, 4, false));
             d.placements.Add(Scrap(1, 1, 1, 1));

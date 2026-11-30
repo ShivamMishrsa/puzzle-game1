@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(92, "Coupled Screws", 9, 9, 21, 4, LevelTier.Normal, "Linked bolts: every screw on a plate needs its own colour turret!");
+            d.tip = "Try sending out Cyan first, then Red, then Orange. Brass screws pin the Bezel (Red + Blue) and the Bridge (Purple + Yellow + Red): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.placements.Add(Scrap(1, 2, 3, 3));
             d.placements.Add(Scrap(2, 1, 5, 5));
             d.placements.Add(Scrap(1, 1, 7, 2));

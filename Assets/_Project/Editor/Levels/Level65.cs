@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(65, "Typewriter Jam", 7, 7, 19, 4, LevelTier.MiniBoss, "Two carriages, a padlock and two bolts. Stuck? Use the hint or the pliers!");
+            d.tip = "Try sending out Green first, then Blue, then Green. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Typebar (Yellow) and the Tnt (Blue): unscrew them with turrets of those colours first.";
             d.carriages.Add(Carriage(1, 1));
             d.carriages.Add(Carriage(5, -1));
             d.placements.Add(Scrap(1, 2, 3, 2));

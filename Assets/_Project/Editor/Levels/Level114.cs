@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(114, "Twin Portals", 11, 11, 26, 3, LevelTier.Normal, "Two wormholes, a piercing gate, a shutter and a coil!");
+            d.tip = "Try sending out Cyan first, then Red, then Orange. At the start only Cyan, Orange and Red turrets have a target - everything else is hidden or pinned. Shutter gates (Yellow) start closed and flip on every exit. Only 3 track slots: do not park more turrets than that.";
             d.polarities.Add(Polarity(5, 6, true));
             d.portals.Add(Pad(0, 1, 2, 9, 8));
             d.portals.Add(Pad(1, 9, 2, 2, 8));

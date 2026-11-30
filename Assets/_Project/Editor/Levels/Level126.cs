@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(126, "Exposed Pipework", 11, 11, 45, 3, LevelTier.Normal, "Extreme! No facade - but triple-chained bolts, ratchets and coils.");
+            d.tip = "Try sending out Yellow first, then Green, then Purple. Brass screws pin the Pipes (Red + Blue + Yellow) and the Pipes (Green + Purple): unscrew them with turrets of those colours first. At the start only Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 6, Up));
             d.turnstiles.Add(Turnstile(6, 3, Right));
             d.turnstiles.Add(Turnstile(8, 5, Left));

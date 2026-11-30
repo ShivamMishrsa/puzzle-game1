@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(93, "Ratchet Polarity", 9, 9, 23, 4, LevelTier.Normal, "Coils flip with every exit and the ratchet only turns one way!");
+            d.tip = "Try sending out Purple first, then Orange, then Purple. At the start only Cyan, Orange and Purple turrets have a target - everything else is hidden or pinned. Coils start PULL, PUSH, PULL and flip on every exit.";
             d.turnstiles.Add(Turnstile(4, 4, Right));
             d.turnstiles.Add(Turnstile(4, 3, Up));
             d.polarities.Add(Polarity(2, 2, true));

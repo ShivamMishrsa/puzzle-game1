@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(131, "Boiler Blues", 11, 11, 56, 3, LevelTier.Normal, "Extreme+! Coils, repulsors, ratchets and chained bolts - use the hint.");
+            d.tip = "Try sending out Cyan first, then Yellow, then Red. Brass screws pin the Boiler (Red + Blue + Yellow) and the Cab (Purple + Cyan): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 6, Up));
             d.turnstiles.Add(Turnstile(8, 7, Left));
             d.polarities.Add(Polarity(3, 4, true));

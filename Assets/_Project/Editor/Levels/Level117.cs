@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(117, "Exposed Mechanism", 11, 11, 40, 3, LevelTier.Normal, "No dome - shoot the comb and dancer, mind the coupled bolts!");
+            d.tip = "Try sending out Yellow first, then Red, then Cyan. Brass screws pin the Comb (Red + Blue) and the Dancer (Green + Purple): unscrew them with turrets of those colours first. At the start only Blue turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 6, Up));
             d.turnstiles.Add(Turnstile(6, 3, Right));
             d.polarities.Add(Polarity(3, 3, true));

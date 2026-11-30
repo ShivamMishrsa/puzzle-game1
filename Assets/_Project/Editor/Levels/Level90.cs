@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(90, "Orrery Finale", 9, 9, 32, 4, LevelTier.ChapterBoss, "Rotate for the rear bolts. Coils, a portal, a key - exact moves only!");
+            d.tip = "Try sending out Blue first, then Purple, then Blue. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Ring (Red) and the Ring (Blue) (and more): unscrew them with turrets of those colours first.";
             d.reward = "Chapter 9 Complete: Celestial Brass Orrery Dismantled! Orrery trophy placed on your workshop shelf.";
             d.repulsors.Add(Repulsor(4, 4));
             d.repulsors.Add(Repulsor(2, 3));

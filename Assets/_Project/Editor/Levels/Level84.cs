@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(84, "Frozen Prism", 8, 8, 31, 4, LevelTier.Normal, "The prisms keep shifting while frozen - thaw them on the right colour!");
+            d.tip = "Try sending out Orange first, then Red, then Blue. At the start only Orange, Cyan, Purple and Red turrets have a target - everything else is hidden or pinned. A prism cycles Orange > Cyan > Purple > Red on every exit - leave it until its colour fits a gate you can reach.";
             d.placements.Add(Scrap(1, 1, 2, 3));
             d.placements.Add(Scrap(1, 1, 5, 3));
             d.placements.Add(Scrap(1, 1, 2, 5));

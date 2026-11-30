@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(119, "Finale Crucible", 11, 11, 29, 3, LevelTier.Normal, "Everything at once on three slots - coils, ratchets, ice, crates, prism, portals, key!");
+            d.tip = "Try sending out Cyan first, then Blue, then Red. The Yellow block carries the key for the padlocked Green gate. Brass screws pin the Lid (Red + Blue): unscrew them with turrets of those colours first. At the start only Cyan turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 4, Right));
             d.polarities.Add(Polarity(3, 7, true));
             d.polarities.Add(Polarity(7, 3, false));

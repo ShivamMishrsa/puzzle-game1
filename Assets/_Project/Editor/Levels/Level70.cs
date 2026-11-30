@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(70, "Typewriter Finale", 7, 7, 27, 4, LevelTier.ChapterBoss, "Rotate the typewriter for the rear bolts. Ride the carriages, unbox the key, merge Purple, blow the chassis!");
+            d.tip = "Try sending out Red first, then Yellow, then Purple. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Keys (Purple) and the Tnt (Red): unscrew them with turrets of those colours first. Crated: Blue. A neighbour leaving frees them.";
             d.showRotateHint = true;
             d.reward = "Chapter 7 Complete: Vintage Typewriter Dismantled! Typewriter trophy placed on your workshop shelf.";
             d.carriages.Add(Carriage(1, 1));

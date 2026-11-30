@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(121, "Loft Gambit", 11, 11, 42, 3, LevelTier.Normal, "Extreme! Use the hint - coils, repulsors and a ratchet ring bend every route.");
+            d.tip = "Try sending out Orange first, then Green, then Orange. Brass screws pin the Pipes (Red + Blue + Yellow): unscrew them with turrets of those colours first. At the start only Orange and Cyan turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 6, Up));
             d.turnstiles.Add(Turnstile(8, 7, Left));
             d.polarities.Add(Polarity(3, 4, true));

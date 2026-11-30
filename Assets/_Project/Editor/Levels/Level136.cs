@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(136, "Exposed Engine", 12, 12, 61, 3, LevelTier.Normal, "12x12! No boiler - but chained bolts, ratchets and coils.");
+            d.tip = "Try sending out Yellow first, then Purple, then Yellow. Brass screws pin the Cab (Red + Blue + Yellow) and the Piston (Green + Purple): unscrew them with turrets of those colours first. At the start only Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 6, Up));
             d.turnstiles.Add(Turnstile(6, 3, Right));
             d.turnstiles.Add(Turnstile(9, 5, Left));

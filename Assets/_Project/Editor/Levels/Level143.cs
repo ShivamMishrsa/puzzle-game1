@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(143, "Twin Locks", 12, 12, 52, 3, LevelTier.Normal, "Extreme++! Two padlocks, keys, coupled bolts, repulsors and coils.");
+            d.tip = "Try sending out Red first, then Orange, then Blue. The Green block carries the key for the padlocked Yellow gate; the Blue block carries the key for the padlocked Purple gate. Brass screws pin the Hull (Red + Blue) and the Porthole (Purple + Orange): unscrew them with turrets of those colours first.";
             d.polarities.Add(Polarity(5, 5, true));
             d.polarities.Add(Polarity(2, 9, false));
             d.repulsors.Add(Repulsor(8, 3));

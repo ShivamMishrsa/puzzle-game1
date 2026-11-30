@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(141, "Depth Charge", 12, 12, 57, 3, LevelTier.Normal, "Extreme++! Coils, repulsors, ratchets and chained bolts - use the hint.");
+            d.tip = "Try sending out Yellow first, then Orange, then Blue. Brass screws pin the Hull (Red + Blue + Yellow) and the Propeller (Purple + Cyan): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 6, Up));
             d.turnstiles.Add(Turnstile(9, 8, Left));
             d.turnstiles.Add(Turnstile(4, 2, Right));

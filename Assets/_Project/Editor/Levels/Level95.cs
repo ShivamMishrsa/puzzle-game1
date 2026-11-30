@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(95, "Skeleton Lock", 9, 9, 29, 3, LevelTier.MiniBoss, "Three slots only! Coupled bolts, padlocks, coils and a portal.");
+            d.tip = "Try sending out Red first, then Orange, then Blue. The Green block carries the key for the padlocked Yellow gate; the Blue block carries the key for the padlocked Purple gate. Brass screws pin the Bezel (Red + Blue) and the Bridge (Purple + Orange): unscrew them with turrets of those colours first.";
             d.polarities.Add(Polarity(4, 4, true));
             d.polarities.Add(Polarity(2, 6, false));
             d.portals.Add(Pad(0, 1, 7, 7, 1));

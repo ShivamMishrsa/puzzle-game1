@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(116, "Welded Waltz", 11, 11, 34, 3, LevelTier.Normal, "Welded halves react to the coils together. Watch the shutter!");
+            d.tip = "Try sending out Orange first, then Red, then Purple. At the start only Orange, Cyan and Yellow turrets have a target - everything else is hidden or pinned. Welded pairs: Orange+Cyan, Purple+Yellow, Green+Red - both halves need room to move. Only 3 track slots: do not park more turrets than that.";
             d.polarities.Add(Polarity(3, 5, true));
             d.polarities.Add(Polarity(7, 4, false));
             d.repulsors.Add(Repulsor(5, 7));

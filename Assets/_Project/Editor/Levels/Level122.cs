@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(122, "Frozen Fugue", 11, 11, 29, 3, LevelTier.Normal, "Extreme! Ice, crates, prisms and a carriage - the order is everything.");
+            d.tip = "Try sending out Orange first, then Red, then Yellow. At the start only Orange and Cyan turrets have a target - everything else is hidden or pinned. A prism cycles Cyan > Purple > Red > Orange on every exit - leave it until its colour fits a gate you can reach.";
             d.carriages.Add(Carriage(3, 1));
             d.polarities.Add(Polarity(5, 5, true));
             d.polarities.Add(Polarity(8, 7, false));

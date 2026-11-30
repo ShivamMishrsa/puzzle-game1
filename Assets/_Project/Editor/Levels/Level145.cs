@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(145, "Sonar Lock", 12, 12, 47, 3, LevelTier.MiniBoss, "12x12! Coupled bolts, padlocks and coils - the hint is essential.");
+            d.tip = "Try sending out Yellow first, then Blue, then Orange. The Green block carries the key for the padlocked Yellow gate; the Blue block carries the key for the padlocked Purple gate. Brass screws pin the Hull (Red + Blue): unscrew them with turrets of those colours first.";
             d.polarities.Add(Polarity(5, 5, true));
             d.polarities.Add(Polarity(2, 9, false));
             d.repulsors.Add(Repulsor(7, 7));

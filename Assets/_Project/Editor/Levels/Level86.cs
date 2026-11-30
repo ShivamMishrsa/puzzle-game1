@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(86, "Rebound Cascade", 8, 8, 19, 4, LevelTier.Normal, "One rebound sets the carriage sliding - then chain the colours!");
+            d.tip = "Try sending out Cyan first, then Orange, then Cyan. At the start only Orange, Cyan, Yellow and Green turrets have a target - everything else is hidden or pinned.";
             d.carriages.Add(Carriage(3, 1));
             d.repulsors.Add(Repulsor(2, 3));
             d.placements.Add(Scrap(1, 1, 5, 5));

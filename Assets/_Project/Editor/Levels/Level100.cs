@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(100, "Centennial Tourbillon", 9, 9, 24, 3, LevelTier.ChapterBoss, "Three slots, rear bolts, coils, portal, key and ratchet - exact moves only!");
+            d.tip = "Try sending out Blue first, then Red, then Green. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Bezel (Red + Blue) and the Bridge (Purple + Yellow): unscrew them with turrets of those colours first. Only 3 track slots: do not park more turrets than that.";
             d.reward = "CENTENNIAL MILESTONE (LEVEL 100): Swiss Tourbillon Dismantled! The golden Centennial Tourbillon trophy is yours - 100 levels cracked.";
             d.turnstiles.Add(Turnstile(5, 3, Right));
             d.polarities.Add(Polarity(4, 4, true));

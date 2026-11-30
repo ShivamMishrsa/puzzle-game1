@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(150, "Leviathan", 12, 12, 52, 3, LevelTier.ChapterBoss, "The final boss! Rear bolts, coils, a key and ratchets - the hint is your friend!");
+            d.tip = "Try sending out Yellow first, then Red, then Yellow. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Hull (Red + Blue): unscrew them with turrets of those colours first. At the start only Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.reward = "FINAL BOSS DEFEATED! Chapter 15 Complete: Brass Submarine Dismantled! You cracked all 150 levels of Color Gate Blast - the Leviathan trophy is yours.";
             d.turnstiles.Add(Turnstile(6, 4, Right));
             d.polarities.Add(Polarity(5, 5, true));

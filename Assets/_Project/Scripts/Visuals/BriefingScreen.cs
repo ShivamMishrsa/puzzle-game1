@@ -90,8 +90,8 @@ namespace ColorGateBlast
             }
             starsText = MakeText(overviewGroup, "Stars", 32, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -660f), new Vector2(900f, 90f), Ink, true);
             MakeText(overviewGroup, "TipLabel", 34, TextAnchor.MiddleLeft, new Vector2(0.5f, 1f), new Vector2(0f, -745f), new Vector2(880f, 50f), Brass, false).text = "TIP";
-            tipText = MakeText(overviewGroup, "Tip", 38, TextAnchor.UpperLeft, new Vector2(0.5f, 1f), new Vector2(0f, -850f), new Vector2(880f, 160f), Ink, true);
-            alsoText = MakeText(overviewGroup, "Also", 32, TextAnchor.UpperLeft, new Vector2(0.5f, 1f), new Vector2(0f, -1090f), new Vector2(880f, 290f), Ink, true);
+            tipText = MakeText(overviewGroup, "Tip", 38, TextAnchor.UpperLeft, new Vector2(0.5f, 1f), new Vector2(0f, -890f), new Vector2(880f, 240f), Ink, true);
+            alsoText = MakeText(overviewGroup, "Also", 32, TextAnchor.UpperLeft, new Vector2(0.5f, 1f), new Vector2(0f, -1160f), new Vector2(880f, 250f), Ink, true);
 
             // ---- two mechanic cards per page ----
             for (int s = 0; s < 2; s++)
@@ -238,7 +238,7 @@ namespace ColorGateBlast
             statValue[2].text = def.timeLimit > 0 ? def.timeLimit + "s" : "NONE";
             int spare = def.moveLimit - def.parMoves;
             starsText.text = "3 stars: finish in " + def.parMoves + " moves or fewer" + (spare > 0 ? "  (" + spare + " spare moves allowed)" : "");
-            tipText.text = string.IsNullOrEmpty(def.hint) ? "Look for the block that frees the others." : def.hint;
+            tipText.text = !string.IsNullOrEmpty(def.tip) ? def.tip : (string.IsNullOrEmpty(def.hint) ? "Look for the block that frees the others." : def.hint);
             string also = "";
             if (newMask != 0) also += "NEW HERE: " + MechanicGuide.Names(newMask) + "  (see the next page" + (CountBits(newMask) > 2 ? "s" : "") + ")\n";
             int old = presentMask & ~newMask & ~(1 << MechanicGuide.Overdrive) & ~(1 << MechanicGuide.Mega);

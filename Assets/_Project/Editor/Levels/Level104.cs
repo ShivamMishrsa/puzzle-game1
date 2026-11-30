@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(104, "Portal Pass", 10, 10, 24, 4, LevelTier.Normal, "Portal in, pierce the gate, mind the shutter - and the coil!");
+            d.tip = "Try sending out Cyan first, then Orange, then Purple. At the start only Cyan, Orange and Red turrets have a target - everything else is hidden or pinned. Shutter gates (Yellow) start closed and flip on every exit. Coils start PULL and flip on every exit.";
             d.polarities.Add(Polarity(4, 5, true));
             d.portals.Add(Pad(0, 1, 8, 8, 1));
             d.placements.Add(Scrap(1, 1, 5, 3));

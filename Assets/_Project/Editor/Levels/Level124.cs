@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(124, "Welded Passacaglia", 11, 11, 31, 3, LevelTier.Normal, "Extreme! Welded halves, coils and repulsors all at once.");
+            d.tip = "Try sending out Orange first, then Green, then Cyan. At the start only Orange and Cyan turrets have a target - everything else is hidden or pinned. Welded pairs: Orange+Cyan, Purple+Yellow, Red+Green - both halves need room to move. Only 3 track slots: do not park more turrets than that.";
             d.polarities.Add(Polarity(3, 5, true));
             d.polarities.Add(Polarity(7, 4, false));
             d.repulsors.Add(Repulsor(5, 7));

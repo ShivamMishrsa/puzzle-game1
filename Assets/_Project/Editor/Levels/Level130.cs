@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(130, "Organ Finale", 11, 11, 34, 2, LevelTier.ChapterBoss, "Two slots, rear bolts, coils, portal and key - the hint is your friend!");
+            d.tip = "Try sending out Cyan first, then Red, then Blue. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Facade (Red + Blue): unscrew them with turrets of those colours first. At the start only Cyan turrets have a target - everything else is hidden or pinned.";
             d.reward = "Chapter 13 Complete: Cathedral Pipe Organ Dismantled! The Organ trophy joins your workshop shelf - 130 levels cracked.";
             d.polarities.Add(Polarity(5, 5, true));
             d.polarities.Add(Polarity(2, 4, false));

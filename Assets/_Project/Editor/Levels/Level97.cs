@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(97, "Welded Polarity", 9, 9, 31, 4, LevelTier.Normal, "Welded halves react to the coils together. Watch the shutter!");
+            d.tip = "Try sending out Orange first, then Blue, then Orange. At the start only Orange, Cyan and Yellow turrets have a target - everything else is hidden or pinned. Welded pairs: Orange+Cyan, Yellow+Purple - both halves need room to move. Shutter gates (Yellow, Orange) start open and flip on every exit.";
             d.polarities.Add(Polarity(3, 4, true));
             d.polarities.Add(Polarity(5, 2, false));
             d.placements.Add(Scrap(1, 2, 2, 2));

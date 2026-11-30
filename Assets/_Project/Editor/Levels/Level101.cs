@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(101, "Pendulum Swing", 10, 10, 26, 4, LevelTier.Normal, "Bigger tray, more blocks! Coils flip PULL/PUSH after every exit.");
+            d.tip = "Try sending out Yellow first, then Cyan, then Red. At the start only Orange, Cyan and Yellow turrets have a target - everything else is hidden or pinned. Coils start PULL, PUSH and flip on every exit.";
             d.polarities.Add(Polarity(3, 4, true));
             d.polarities.Add(Polarity(6, 5, false));
             d.repulsors.Add(Repulsor(5, 7));

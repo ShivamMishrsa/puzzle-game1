@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(80, "Gramophone Finale", 8, 8, 26, 4, LevelTier.ChapterBoss, "Rotate for the rear bolts. Ratchets, a key, outer armour first - exact moves only!");
+            d.tip = "Try sending out Purple first, then Red, then Green. The Blue block carries the key for the padlocked Purple gate. Brass screws pin the Horn (Green) and the Horn (Purple) (and more): unscrew them with turrets of those colours first.";
             d.reward = "Chapter 8 Complete: Vintage Gramophone Dismantled! Gramophone trophy placed on your workshop shelf.";
             d.turnstiles.Add(Turnstile(3, 3, Right));
             d.turnstiles.Add(Turnstile(5, 4, Up));

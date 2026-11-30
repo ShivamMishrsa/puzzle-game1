@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(118, "Locksmith's Box", 11, 11, 29, 3, LevelTier.Normal, "Two locks, ice, crates, coils and ratchets in an iron maze!");
+            d.tip = "Try sending out Yellow first, then Cyan, then Yellow. The Yellow block carries the key for the padlocked Green gate; the Orange block carries the key for the padlocked Purple gate. At the start only Orange, Cyan and Yellow turrets have a target - everything else is hidden or pinned.";
             d.turnstiles.Add(Turnstile(2, 4, Right));
             d.turnstiles.Add(Turnstile(8, 6, Left));
             d.polarities.Add(Polarity(3, 6, true));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(88, "Exposed Orrery", 9, 9, 26, 4, LevelTier.Normal, "No hoops - shoot the orbiting planets. Four bolts, twin dynamite!");
+            d.tip = "Try sending out Purple first, then Red, then Purple. Brass screws pin the Planet (Red) and the Planet (Blue) (and more): unscrew them with turrets of those colours first.";
             d.turnstiles.Add(Turnstile(2, 5, Up));
             d.turnstiles.Add(Turnstile(5, 3, Right));
             d.repulsors.Add(Repulsor(3, 3));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(107, "Exposed Movement", 10, 10, 36, 4, LevelTier.Normal, "No case - shoot the dial and the swinging pendulum, then the weights!");
+            d.tip = "Try sending out Red first, then Green, then Purple. Brass screws pin the Dial (Red + Blue) and the Pendulum (Green + Purple): unscrew them with turrets of those colours first. Coils start PULL, PUSH and flip on every exit.";
             d.turnstiles.Add(Turnstile(2, 6, Up));
             d.turnstiles.Add(Turnstile(6, 3, Right));
             d.polarities.Add(Polarity(3, 3, true));
