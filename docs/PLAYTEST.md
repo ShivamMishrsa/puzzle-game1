@@ -129,6 +129,13 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 - [ ] **Overdrive:** from level 41 the chain overdrive only speeds up the belt (it no longer makes shots free), so the stored solutions and the solver always agree with the live game.
 - [ ] **Locomotive monument:** boiler shells, smokestack, cab, pistons, spinning driving wheels, coal bunker, dynamite in the firebox, on a short track.
 
+## Batch 15 (levels 141-150, Brass Submarine - extreme++)
+
+- [ ] **Hardest yet:** 12x12 trays, hill-climbed layouts with 47-66 exact moves (limit = best found), 3 slots, tighter clock (par x 1.5 + 5 s, min 45 s). Use the Hint.
+- [ ] **Stacked mechanics:** coils, repulsors, ratchets, coupled screws, welded pairs, ice, crates, prisms, key + padlock, shutters, piercing gate. No portals in this chapter.
+- [ ] **Submarine monument:** brass hull + periscope, portholes + spinning propeller, ballast tanks, dynamite reactor, on a dock cradle. L145 is a mini-boss, L150 the final boss (reward banner).
+- [ ] **Tested:** solver replay, Unity bot (all 10 won at exact limits) and real mouse-drag runs in the web build.
+
 ## Fixes after player report (levels 1-140)
 
 - [ ] **Welded pair:** after one half leaves, the remaining half is grabbable and moves normally (it was un-pickable before; Level 59 step 8).
