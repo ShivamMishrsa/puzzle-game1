@@ -17,6 +17,8 @@ namespace ColorGateBlast
     public sealed class LevelProgressor : MonoBehaviour
     {
         private const string LevelPref = "cgb_level";
+        private const string SeenPref = "cgb_seen_mech";
+        private const string HowToPref = "cgb_howto_seen";
 
         [Header("Scene references (filled by Tools > Color Gate Blast > Setup Phase 1)")]
         public GridManager grid;
@@ -62,6 +64,11 @@ namespace ColorGateBlast
         public string LastLoseReason { get; private set; }
         /// <summary>Test hook: the autoplay bot runs at 6x speed with slow solver frames, so it switches the countdown off.</summary>
         public bool ClockDisabled;
+        /// <summary>Test hook: the autoplay bot never waits for the briefing cards.</summary>
+        public bool BriefingsOff;
+        private enum CardKind { None, Level, Review, Guide }
+        private CardKind cardKind = CardKind.None;
+        private bool briefingOpen { get { return cardKind == CardKind.Level || cardKind == CardKind.Review; } }
         public GameState State { get { return state; } }
         public LevelDefinition Level { get { return def; } }
         public int MovesLeft { get { return movesLeft; } }
@@ -123,12 +130,16 @@ namespace ColorGateBlast
             track.SlotsChanged += RefreshTrackUi;
             track.TurretIdle += OnTurretIdle;
             monument.PartDestroyed += delegate (int p) { ui.SetTargets(monument.AliveCount); };
-            ui.RestartClicked += delegate { StartLevel(levelIndex); };
+            ui.RestartClicked += delegate { StartLevel(levelIndex, false); };
             ui.NextClicked += OnNextClicked;
             ui.MapClicked += OpenMap;
             ui.Map.LevelChosen += OnMapLevelChosen;
             ui.Map.Toast += ui.ShowToast;
             ui.HintClicked += OnHintClicked;
+            ui.HelpClicked += OnHelpClicked;
+            ui.Briefing.Closed += OnBriefingClosed;
+            ui.Briefing.SkipAllClicked += delegate { PlayerPrefs.SetInt(MapScreen.BriefingsPref, 0); PlayerPrefs.Save(); ui.ShowToast("Briefings off. Turn them back on in Settings."); };
+            ui.Map.GuideRequested += OpenGuide;
             ui.ExtraSlotClicked += OnExtraSlotClicked;
             ui.ReviveClicked += OnReviveClicked;
             ui.PliersClicked += OnPliersClicked;
@@ -148,11 +159,11 @@ namespace ColorGateBlast
             int wanted = urlLevel > 0 ? urlLevel : PlayerPrefs.GetInt(LevelPref, 1);
             int start = 0;
             for (int i = 0; i < levels.Length; i++) if (levels[i].LevelNumber <= wanted) start = i;
-            StartLevel(start);
             skipMenu = urlLevel > 0;
 #if UNITY_EDITOR
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-cgbBot") >= 0) skipMenu = true;
 #endif
+            StartLevel(start, skipMenu); // behind the splash / map no briefing yet: it opens when the player picks a level
             if (!skipMenu)
             {
                 // splash + story map first; the level underneath is already built
@@ -270,7 +281,13 @@ namespace ColorGateBlast
             if (grid == null || grid.Board == null || cam == null) return;
             BoardModel b = grid.Board;
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            sb.Append("QADUMP {\"level\":" + def.levelID + ",\"state\":\"" + state + "\",\"movesLeft\":" + movesLeft + ",\"w\":" + def.GridWidth + ",\"h\":" + def.GridHeight + ",\"sh\":" + Screen.height + ",\"cells\":[");
+            Vector2 bp = Vector2.zero;
+            bool bo = ui != null && ui.Briefing != null && ui.Briefing.PrimaryButtonPoint(out bp);
+            Vector2 np = Vector2.zero;
+            bool hasNext = bo && ui.Briefing.NextButtonPoint(out np);
+            sb.Append("QADUMP {\"briefing\":" + (bo ? "true" : "false") + ",\"bx\":" + Mathf.RoundToInt(bp.x) + ",\"by\":" + Mathf.RoundToInt(bp.y)
+                + ",\"nx\":" + (hasNext ? Mathf.RoundToInt(np.x) : 0) + ",\"ny\":" + (hasNext ? Mathf.RoundToInt(np.y) : 0)
+                + ",\"page\":" + (bo ? ui.Briefing.PageIndex : -1) + ",\"pages\":" + (bo ? ui.Briefing.PageCount : 0) + ",\"level\":" + def.levelID + ",\"state\":\"" + state + "\",\"movesLeft\":" + movesLeft + ",\"w\":" + def.GridWidth + ",\"h\":" + def.GridHeight + ",\"sh\":" + Screen.height + ",\"cells\":[");
             for (int y = 0; y < def.GridHeight; y++)
                 for (int x = 0; x < def.GridWidth; x++)
                 {
@@ -291,11 +308,16 @@ namespace ColorGateBlast
             Debug.Log(sb.ToString());
         }
 
-        public void StartLevel(int index)
+        public void StartLevel(int index) { StartLevel(index, true); }
+
+        /// <summary>Builds and starts a level. <paramref name="briefing"/>: show the briefing cards first (not on a restart).</summary>
+        public void StartLevel(int index, bool briefing)
         {
             if (levels == null || levels.Length == 0) return;
             StopAllCoroutines();
             hint.ClearHint();
+            cardKind = CardKind.None;
+            ui.Briefing.Hide();
             levelIndex = Mathf.Clamp(index, 0, levels.Length - 1);
             def = levels[levelIndex].definition;
 
@@ -327,12 +349,54 @@ namespace ColorGateBlast
             RefreshTrackUi();
             ui.SetHintAvailable(true);
             ui.SetRotateHint(def.showRotateHint);
-            if (!string.IsNullOrEmpty(def.hint)) ui.ShowToast(def.hint);
 
             grid.InputEnabled = true;
             state = GameState.Playing;
             checkTimer = 0f;
+            if (briefing && !BriefingsOff && MapScreen.BriefingsOn) OpenLevelBriefing();
+            else if (!string.IsNullOrEmpty(def.hint)) ui.ShowToast(def.hint);
         }
+
+        // ------------------------------------------------------------------ briefing cards
+
+        private void OpenLevelBriefing()
+        {
+            int present = MechanicGuide.Detect(def);
+            int seen = PlayerPrefs.GetInt(SeenPref, 0);
+            bool howTo = PlayerPrefs.GetInt(HowToPref, 0) == 0;
+            PlayerPrefs.SetInt(SeenPref, seen | present);
+            PlayerPrefs.SetInt(HowToPref, 1);
+            PlayerPrefs.Save();
+            cardKind = CardKind.Level;
+            grid.InputEnabled = false;
+            ui.Briefing.ShowLevel(def, present & ~seen, present, howTo);
+        }
+
+        /// <summary>The "?" button: reread this level's briefing; the board and the clock pause while it is open.</summary>
+        private void OnHelpClicked()
+        {
+            if (state != GameState.Playing || cardKind != CardKind.None || adBusy || grid.IsDragging) return;
+            cardKind = CardKind.Review;
+            grid.InputEnabled = false;
+            ui.Briefing.ShowReview(def, MechanicGuide.Detect(def));
+        }
+
+        private void OpenGuide()
+        {
+            if (cardKind != CardKind.None) return;
+            cardKind = CardKind.Guide;
+            ui.Briefing.ShowGuide();
+        }
+
+        private void OnBriefingClosed()
+        {
+            CardKind was = cardKind;
+            cardKind = CardKind.None;
+            if (was != CardKind.Guide && state == GameState.Playing) grid.InputEnabled = true;
+        }
+
+        /// <summary>QA hook: press START / RESUME on the open briefing card.</summary>
+        public void QaCloseBriefing(string unused) { if (ui != null && ui.Briefing != null) ui.Briefing.Close(); }
 
         private void OnBlockExited(int blockIndex, Vector3 center, GateDirection dir, bool piercing)
         {
@@ -395,7 +459,7 @@ namespace ColorGateBlast
                 Win();
                 return;
             }
-            if (clockRunning && !adBusy && !ClockDisabled && timeLeft > 0f)
+            if (clockRunning && !adBusy && !briefingOpen && !ClockDisabled && timeLeft > 0f)
             {
                 timeLeft -= Time.deltaTime;
                 ui.SetTime(Mathf.Max(0f, timeLeft), clockTotal);

@@ -23,6 +23,7 @@ namespace ColorGateBlast
         public event Action ExtraSlotClicked;
         public event Action ReviveClicked;
         public event Action PliersClicked;
+        public event Action HelpClicked;
 
         [SerializeField] private Text levelText;
         [SerializeField] private GameObject bannerRoot;
@@ -57,6 +58,7 @@ namespace ColorGateBlast
         private Image clockRing;
         private Outline movesWarning;
         public MapScreen Map { get; private set; }
+        public BriefingScreen Briefing { get; private set; }
         public event Action MapClicked;
         private float toastUntil;
         private float lastToastTime = -10f;
@@ -103,12 +105,7 @@ namespace ColorGateBlast
                 movesWarning.effectColor = wc;
             }
             if (toastText != null && toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil)
-                // long messages wrap inside the screen (and shrink a little if needed) instead of running off the edges
-            toastText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            toastText.verticalOverflow = VerticalWrapMode.Truncate;
-            toastText.resizeTextForBestFit = true; toastText.resizeTextMinSize = 24; toastText.resizeTextMaxSize = 44;
-            toastText.rectTransform.sizeDelta = new Vector2(940, 190);
-            toastText.gameObject.SetActive(false);
+                toastText.gameObject.SetActive(false);
         }
 
         // ------------------------------------------------------------------ public API
@@ -407,6 +404,11 @@ namespace ColorGateBlast
 
             // --- toast ---
             toastText = MakeText(root, "Toast", font, 44, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 80), new Vector2(980, 140));
+            // long messages wrap inside the screen (and shrink a little if needed) instead of running off the edges
+            toastText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            toastText.verticalOverflow = VerticalWrapMode.Truncate;
+            toastText.resizeTextForBestFit = true; toastText.resizeTextMinSize = 24; toastText.resizeTextMaxSize = 44;
+            toastText.rectTransform.sizeDelta = new Vector2(940, 190);
             toastText.gameObject.SetActive(false);
 
             // --- win overlay ---
@@ -439,8 +441,16 @@ namespace ColorGateBlast
             loseMap.onClick.AddListener(delegate { if (MapClicked != null) MapClicked(); });
             losePanel.SetActive(false);
 
+            // --- "?" : reread this level's briefing ---
+            Button helpBtn = MakeButton(root, "HelpButton", font, null, new Color(1f, 0.85f, 0.7f), "?", 40, new Vector2(1f, 1f), new Vector2(-80, -46), new Vector2(110, 58));
+            helpBtn.GetComponentInChildren<Text>().color = PlaqueText;
+            helpBtn.GetComponentInChildren<Outline>().enabled = false;
+            helpBtn.onClick.AddListener(delegate { if (HelpClicked != null) HelpClicked(); });
+
             Map = canvasGo.AddComponent<MapScreen>();
             Map.Build(root, font);
+            Briefing = canvasGo.AddComponent<BriefingScreen>();
+            Briefing.Build(root, font);
             EnsureEventSystem();
         }
 

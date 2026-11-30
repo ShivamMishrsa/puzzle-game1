@@ -62,6 +62,7 @@ namespace ColorGateBlast
             yield return new WaitForSeconds(1f);
 
             lp.ClockDisabled = true;
+            lp.BriefingsOff = true;
             int from = Arg("-cgbFrom", 1), to = Arg("-cgbTo", 999);
             int won = 0, lost = 0, other = 0, errLevels = 0;
             for (int idx = 0; idx < lp.levels.Length; idx++)

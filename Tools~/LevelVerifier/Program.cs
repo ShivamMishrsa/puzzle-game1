@@ -692,8 +692,23 @@ class Program
         }
     }
 
+    // Which mechanics each level uses and where each one first appears (feeds the in-game briefing cards).
+    static void Mechs()
+    {
+        int seen = 0;
+        for (int id = 1; id <= 150; id++)
+        {
+            LevelDefinition d = LevelLibrary.Build(id);
+            int m = MechanicGuide.Detect(d);
+            int fresh = m & ~seen; seen |= m;
+            Console.WriteLine("L" + id + " mechanics=[" + MechanicGuide.Names(m) + "] NEW=[" + MechanicGuide.Names(fresh) + "] par=" + d.parMoves + " limit=" + d.moveLimit + " hint=\"" + d.hint + "\"");
+        }
+        for (int i = 0; i < MechanicGuide.Count; i++) if ((seen & (1 << i)) == 0) Console.WriteLine("NEVER USED: " + MechanicGuide.Get(i).name);
+    }
+
     static void Main(string[] args)
     {
+        if (args.Length >= 1 && args[0] == "mechs") { Mechs(); return; }
         if (args.Length >= 3 && args[0] == "ways") { Ways(int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 2); return; }
         if (args.Length >= 3 && args[0] == "opt") { Opt(int.Parse(args[1]), int.Parse(args[2])); return; }
         if (args.Length >= 4 && args[0] == "probe") { ProbeCmd(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3])); return; }
