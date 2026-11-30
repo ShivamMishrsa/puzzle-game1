@@ -136,6 +136,12 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 - [ ] **Submarine monument:** brass hull + periscope, portholes + spinning propeller, ballast tanks, dynamite reactor, on a dock cradle. L145 is a mini-boss, L150 the final boss (reward banner).
 - [ ] **Tested:** solver replay, Unity bot (all 10 won at exact limits) and real mouse-drag runs in the web build.
 
+## Fairness pass (all 150 levels)
+
+- [ ] **Spare moves:** every level allows its best solution + extra moves (1-30: +5, 31-60: +4, 61-90: +3, 91-150: +4), so a single slip or a different order no longer fails the level. Three stars still need the shortest solution.
+- [ ] **More than one route:** every level has at least 3 verified winning routes inside its limit (`docs/ROUTES.md`).
+- [ ] **Clock:** the clock formula includes the spare moves.
+
 ## Fixes after player report (levels 1-140)
 
 - [ ] **Welded pair:** after one half leaves, the remaining half is grabbable and moves normally (it was un-pickable before; Level 59 step 8).

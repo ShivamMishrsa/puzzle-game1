@@ -55,10 +55,12 @@ Splash screen, then a scrolling story map with all 150 level nodes (stars, padlo
 ## Clock and move limits
 | Class | Levels | Clock | Moves |
 |---|---|---|---|
-| Easy | 1-20 | 30 s | a few spare moves |
-| Medium | 21-40 | 45 s | a couple of spare moves |
-| Hard | 41+ (normal levels) | 60 s | exactly the shortest solution |
-| Extremely hard | 41+ (mini-boss and chapter boss) | 120 s | exactly the shortest solution |
+| Easy | 1-20 | 30 s | shortest solution + 5 spare moves |
+| Medium | 21-40 | 45 s | shortest solution + 5 spare moves (+4 from level 31) |
+| Hard | 41+ (normal levels) | 60 s (tighter in chapters 12-15) | shortest solution + 4 spare moves (+3 for levels 61-90) |
+| Extremely hard | 41+ (mini-boss and chapter boss) | 120 s | shortest solution + 4 spare moves (+3 for levels 61-90) |
+
+Spare moves: levels 1-30 get +5, 31-60 +4, 61-90 +3, 91-150 +4 on top of the best known solution, so every level has several winning routes (see `docs/ROUTES.md`). Three stars still need the shortest solution. The clock allows for the spare moves too.
 
 The clock starts at your first touch and pauses during rewarded ads. It is stretched to 2 s per move + 10 s when a level's solution is long, so it is always winnable. When it runs out you can revive with +20 s (rewarded ad).
 
