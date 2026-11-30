@@ -584,6 +584,15 @@ namespace ColorGateBlast
         /// <summary>Hard and extreme levels allow exactly the shortest solution - not a single spare move.</summary>
         public bool ExactMoves { get { return Difficulty >= DifficultyClass.Hard; } }
 
+        /// <summary>Spare moves every level gives on top of its best known solution, so there is room for more than one route (and for a slip): levels 1-30 +5, 31-60 +4, 61-90 +3, 91-120 +4, 121-150 +4.</summary>
+        public static int ExtraMoves(int levelID)
+        {
+            if (levelID <= 30) return 5;
+            if (levelID <= 60) return 4;
+            if (levelID <= 90) return 3;
+            return 4;
+        }
+
         /// <summary>Clock for this level: class base time (30 / 45 / 60 / 120 s), stretched so a long solution still fits (2 s per move + 10 s).</summary>
         public int ComputeTimeLimit(int par)
         {

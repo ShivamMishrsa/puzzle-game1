@@ -139,7 +139,7 @@ namespace ColorGateBlast.EditorTools
                         data = ScriptableObject.CreateInstance<LevelData>();
                         AssetDatabase.CreateAsset(data, path);
                     }
-                    def.timeLimit = def.ComputeTimeLimit(within.moves);
+                    def.timeLimit = def.ComputeTimeLimit(within.moves + LevelDefinition.ExtraMoves(def.levelID)); // the spare moves need clock time too
                     int distinctColours = 0;
                     {
                         System.Collections.Generic.HashSet<BlockColor> seen = new System.Collections.Generic.HashSet<BlockColor>();

@@ -14,7 +14,12 @@ namespace ColorGateBlast.EditorTools
             Type t = Type.GetType("ColorGateBlast.EditorTools.Level" + id.ToString("00"));
             if (t == null) return null;
             MethodInfo m = t.GetMethod("Build", BindingFlags.Public | BindingFlags.Static);
-            return m == null ? null : (LevelDefinition)m.Invoke(null, null);
+            if (m == null) return null;
+            LevelDefinition d = (LevelDefinition)m.Invoke(null, null);
+            // every level gets its spare moves on top of the stored best solution (never fewer than the level file already allowed)
+            if (d != null && d.solution != null && d.solution.Length > 0)
+                d.moveLimit = Math.Max(d.moveLimit, d.solution.Length + LevelDefinition.ExtraMoves(d.levelID));
+            return d;
         }
 
         public static List<LevelDefinition> Range(int from, int to)

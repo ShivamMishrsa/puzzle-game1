@@ -214,6 +214,8 @@ class Program
     static void Trace(int id)
     {
         LevelDefinition d = LevelLibrary.Build(id);
+        string over = Environment.GetEnvironmentVariable("TRACESOL");
+        if (!string.IsNullOrEmpty(over)) { string[] pp = over.Split(','); d.solution = new int[pp.Length]; for (int q = 0; q < pp.Length; q++) d.solution[q] = int.Parse(pp[q]); }
         PuzzleState st = new PuzzleState(d);
         for (int n = 0; n <= d.solution.Length; n++)
         {
@@ -589,8 +591,110 @@ class Program
         }
     }
 
+    // Finds alternative winning routes inside the (extended) move limit: from the stored solution, diverge at some step with a
+    // different legal move and let the solver finish within the remaining budget. Prints each alternative as a packed PATH.
+    static void Ways(int from, int to, int want)
+    {
+        int bfs = int.Parse(Environment.GetEnvironmentVariable("WAYB") ?? "20000"), heu = int.Parse(Environment.GetEnvironmentVariable("WAYH") ?? "150000");
+        int maxTries = int.Parse(Environment.GetEnvironmentVariable("WAYT") ?? "120");
+        foreach (LevelDefinition d in LevelLibrary.Range(from, to))
+        {
+            Stopwatch sw = Stopwatch.StartNew();
+            int[] sol = d.solution;
+            if (sol == null || sol.Length == 0) { Console.WriteLine("L" + d.levelID + " WAYS NOSOL"); continue; }
+            PuzzleState st = new PuzzleState(d);
+            List<int[]> alts = new List<int[]>(); List<string> info = new List<string>();
+            int tries = 0;
+            // phase A (cheap, exact): play a later stored move earlier - a different order of the same moves that still wins within the limit
+            if (Environment.GetEnvironmentVariable("WAYNOHOIST") == null)
+            {
+                PuzzleState walk = new PuzzleState(d);
+                for (int i = 0; i < sol.Length - 1 && alts.Count < want; i++)
+                {
+                    for (int j = i + 1; j < sol.Length && alts.Count < want; j++)
+                    {
+                        List<int> order = new List<int>(); order.Add(sol[j]);
+                        for (int k = i; k < sol.Length; k++) if (k != j) order.Add(sol[k]);
+                        PuzzleState t = walk.Clone(); bool ok = true;
+                        for (int k = 0; k < order.Count && ok; k++)
+                        {
+                            Move want0 = LevelSolver.Unpack(order[k]);
+                            List<Move> lg = new List<Move>(); t.GenerateMoves(lg);
+                            bool legalHere = false;
+                            foreach (Move lm in lg) if (lm.block == want0.block && lm.exit == want0.exit && lm.dir == want0.dir && lm.to.x == want0.to.x && lm.to.y == want0.to.y) { legalHere = true; break; }
+                            if (!legalHere) { ok = false; break; }
+                            t.Apply(want0);
+                            if (t.IsWon) { if (k != order.Count - 1) ok = false; break; }
+                        }
+                        if (!ok || !t.IsWon) continue;
+                        List<int> full = new List<int>();
+                        for (int k = 0; k < i; k++) full.Add(sol[k]);
+                        full.AddRange(order);
+                        LevelSolver.SolveResult rep = LevelSolver.Replay(d, full.ToArray());
+                        if (!rep.solved || rep.moves > d.moveLimit) continue;
+                        int[] arr = full.GetRange(0, rep.moves).ToArray();
+                        bool dup = false;
+                        foreach (int[] a in alts) { bool eq = a.Length == arr.Length; for (int k = 0; eq && k < a.Length; k++) if (a[k] != arr[k]) eq = false; if (eq) dup = true; }
+                        if (dup) continue;
+                        alts.Add(arr); info.Add("reorder: move " + (j + 1) + " played at step " + (i + 1) + " (block " + LevelSolver.Unpack(sol[j]).block + " earlier), " + arr.Length + " moves");
+                        break; // one alternative per starting step keeps them different from each other
+                    }
+                    walk.Apply(LevelSolver.Unpack(sol[i]));
+                }
+            }
+            for (int pass = 0; pass < 2 && alts.Count < want; pass++)
+            {
+                st = new PuzzleState(d);
+                for (int i = 0; i < sol.Length && alts.Count < want && tries < maxTries; i++)
+                {
+                    Move stored = LevelSolver.Unpack(sol[i]);
+                    List<Move> legal = new List<Move>(); st.GenerateMoves(legal);
+                    foreach (Move m in legal)
+                    {
+                        if (alts.Count >= want || tries >= maxTries) break;
+                        bool same = m.block == stored.block && m.exit == stored.exit && m.dir == stored.dir && m.to.x == stored.to.x && m.to.y == stored.to.y;
+                        if (same) continue;
+                        if (pass == 0 && m.block == stored.block) continue; // first look for a different block being moved, then any different move
+                        int budget = d.moveLimit - (i + 1);
+                        PuzzleState ns = st.Clone(); ns.Apply(m);
+                        List<int> full = new List<int>();
+                        for (int k = 0; k < i; k++) full.Add(sol[k]);
+                        full.Add(LevelSolver.Pack(m));
+                        if (!ns.IsWon)
+                        {
+                            tries++;
+                            LevelSolver.SolveResult r = LevelSolver.Solve(ns, bfs, heu, budget);
+                            if (!r.solved || r.path == null) continue;
+                            foreach (Move pm in r.path) full.Add(LevelSolver.Pack(pm));
+                        }
+                        if (full.Count > d.moveLimit) continue;
+                        // independent check: replay the whole route from the start
+                        LevelSolver.SolveResult rep = LevelSolver.Replay(d, full.ToArray());
+                        if (!rep.solved || rep.moves > d.moveLimit) continue;
+                        int[] arr = full.GetRange(0, rep.moves).ToArray();
+                        bool dup = false;
+                        foreach (int[] a in alts) if (a.Length == arr.Length) { bool eq = true; for (int k = 0; k < a.Length; k++) if (a[k] != arr[k]) { eq = false; break; } if (eq) dup = true; }
+                        if (dup) continue;
+                        alts.Add(arr); info.Add("diverges at step " + (i + 1) + " (block " + stored.block + " -> block " + m.block + "), " + arr.Length + " moves");
+                    }
+                    st.Apply(stored);
+                }
+            }
+            Console.WriteLine("L" + d.levelID + " WAYS " + (1 + alts.Count) + (1 + alts.Count >= 1 + want ? " OK" : " FEWER") + " (stored " + sol.Length + " moves, limit " + d.moveLimit + ", tries " + tries + ") " + sw.ElapsedMilliseconds + "ms");
+            for (int a = 0; a < alts.Count; a++)
+            {
+                List<int> ma = new List<int>(alts[a]), mb = new List<int>(sol); ma.Sort(); mb.Sort();
+                bool sameSet = ma.Count == mb.Count; for (int k = 0; sameSet && k < ma.Count; k++) if (ma[k] != mb[k]) sameSet = false;
+                Console.WriteLine("L" + d.levelID + " ALT" + (a + 1) + " " + (sameSet ? "[same moves, new order] " : "[DIFFERENT moves] ") + info[a]);
+                List<string> ps = new List<string>(); foreach (int v in alts[a]) ps.Add(v.ToString());
+                Console.WriteLine("L" + d.levelID + " ALTPATH" + (a + 1) + " " + string.Join(",", ps.ToArray()));
+            }
+        }
+    }
+
     static void Main(string[] args)
     {
+        if (args.Length >= 3 && args[0] == "ways") { Ways(int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 2); return; }
         if (args.Length >= 3 && args[0] == "opt") { Opt(int.Parse(args[1]), int.Parse(args[2])); return; }
         if (args.Length >= 4 && args[0] == "probe") { ProbeCmd(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3])); return; }
         if (args.Length >= 2 && args[0] == "trace") { Trace(int.Parse(args[1])); return; }
