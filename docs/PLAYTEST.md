@@ -142,6 +142,14 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 - [ ] **More than one route:** every level has at least 3 verified winning routes inside its limit (`docs/ROUTES.md`).
 - [ ] **Clock:** the clock formula includes the spare moves.
 
+## Briefing cards and guide
+
+- [ ] **First launch:** Level 1 shows 4 how-to cards, the overview (goal, moves, slots, clock, 3-star target, tip) and a card for each new mechanic. START closes it; the board does not react to drags while a card is open.
+- [ ] **New mechanics:** a mechanic's card appears once, the first time it is on a level you play (every later level only lists it as a reminder).
+- [ ] **? button:** reopens this level's briefing (all of its mechanics); RESUME continues and the clock was paused meanwhile.
+- [ ] **Settings:** LEVEL BRIEFINGS ON/OFF and HOW TO PLAY (14 pages, every mechanic). TURN OFF BRIEFINGS on a card does the same as the switch.
+- [ ] **Restart** goes straight back into the level without the card.
+
 ## Fixes after player report (levels 1-140)
 
 - [ ] **Welded pair:** after one half leaves, the remaining half is grabbable and moves normally (it was un-pickable before; Level 59 step 8).

@@ -49,6 +49,12 @@ One look for every `LevelData` (1-40 today, 41-150 automatically): `Assets/_Proj
 | 14 | 131-140 | Steam Locomotive | EXTREME+: 11x11 and (from 135) 12x12 trays, 17-21 blocks, hill-climbed layouts with 46-78 move exact solutions, 3 track slots, every mechanic stacked. |
 | 15 | 141-150 | Brass Submarine | EXTREME++: 12x12 trays, hill-climbed layouts with 47-66 move exact solutions, 3 track slots (a tighter clock: par x 1.5 + 5 s, min 45 s), every mechanic stacked: polarity coils, repulsors, ratchets, coupled screws, welded pairs, ice/crates/prisms, key-locks, shutters and a piercing gate. 4-layer submarine (hull + periscope, portholes + propeller, ballast tanks, reactor dynamite); L145 mini-boss, L150 final boss. Chapter 15 has no portals (long portal slides are awkward with a finger). |
 
+## How to play (in-game guidance)
+- **Before each level** a briefing card shows the goal, moves / track slots / clock, the 3-star target, the level's tip, and one card for every mechanic you meet for the first time (what it is and what to do about it). The very first level also shows 4 "how to play" cards. **START** begins; the clock still starts at your first drag.
+- **? button** (top right in a level): reread this level's briefing and every mechanic on it; the board and the clock pause while it is open.
+- **Settings > HOW TO PLAY** opens the full guide; **Settings > LEVEL BRIEFINGS** turns the cards off (or press TURN OFF BRIEFINGS on a card). A restart never shows the card again.
+- Code: `Scripts/Core/MechanicGuide.cs` (texts + which mechanics a level uses, detected automatically) and `Scripts/Visuals/BriefingScreen.cs`.
+
 ## Front end
 Splash screen, then a scrolling story map with all 150 level nodes (stars, padlocks, a bobbing buddy on the current level, a world banner per chapter). `MAP` button in game and on the win / lose panels. Gear button: sound on/off and an "unlock all levels (testing)" switch. Code: `Visuals/MapScreen.cs`.
 
