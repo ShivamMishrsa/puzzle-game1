@@ -2,12 +2,12 @@
 
 namespace ColorGateBlast.EditorTools
 {
-    /// <summary>MINI-BOSS Sonar Lock: EXTREME++. Coupled screws on the hull and a porthole, two padlocked gates, a portal pair, three polarity coils, a repulsor and a ratchet on a 12x12 tray - zero spare moves.</summary>
+    /// <summary>MINI-BOSS Sonar Lock: EXTREME++. Coupled screws on the hull and a porthole, two padlocked gates, three polarity coils, a repulsor and a ratchet on a 12x12 tray - tight on moves.</summary>
     public sealed class Level145 : LevelBase
     {
         public static LevelDefinition Build()
         {
-            LevelDefinition d = Make(145, "Sonar Lock", 12, 12, 47, 3, LevelTier.MiniBoss, "12x12! Coupled bolts, padlocks, portal, coils - the hint is essential.");
+            LevelDefinition d = Make(145, "Sonar Lock", 12, 12, 47, 3, LevelTier.MiniBoss, "12x12! Coupled bolts, padlocks and coils - the hint is essential.");
             d.polarities.Add(Polarity(5, 5, true));
             d.polarities.Add(Polarity(2, 9, false));
             d.repulsors.Add(Repulsor(7, 7));

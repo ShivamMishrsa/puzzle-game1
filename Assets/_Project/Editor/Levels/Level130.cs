@@ -7,7 +7,7 @@ namespace ColorGateBlast.EditorTools
     {
         public static LevelDefinition Build()
         {
-            LevelDefinition d = Make(130, "Organ Finale", 11, 11, 34, 2, LevelTier.ChapterBoss, "Two slots, rear bolts, coils, portal, key, ratchet - the hint is your friend!");
+            LevelDefinition d = Make(130, "Organ Finale", 11, 11, 34, 2, LevelTier.ChapterBoss, "Two slots, rear bolts, coils, portal and key - the hint is your friend!");
             d.reward = "Chapter 13 Complete: Cathedral Pipe Organ Dismantled! The Organ trophy joins your workshop shelf - 130 levels cracked.";
             d.polarities.Add(Polarity(5, 5, true));
             d.polarities.Add(Polarity(2, 4, false));

@@ -2,12 +2,12 @@ using ColorGateBlast;
 
 namespace ColorGateBlast.EditorTools
 {
-    /// <summary>Wormhole Torpedo (Brass Submarine): EXTREME++. Three welded pairs, a clockwork-piercing gate and two shutter gates, with two polarity coils and a repulsor choosing who gets pulled through.</summary>
+    /// <summary>Welded Torpedo (Brass Submarine): EXTREME++. Three welded pairs, a clockwork-piercing gate and two shutter gates, with two polarity coils and a repulsor choosing who gets pulled through.</summary>
     public sealed class Level144 : LevelBase
     {
         public static LevelDefinition Build()
         {
-            LevelDefinition d = Make(144, "Wormhole Torpedo", 12, 12, 62, 3, LevelTier.Normal, "Extreme++! A wormhole, welded pairs, a piercing gate and shutters.");
+            LevelDefinition d = Make(144, "Welded Torpedo", 12, 12, 62, 3, LevelTier.Normal, "Extreme++! Welded pairs, a piercing gate and shutters - plan who leaves first.");
             d.polarities.Add(Polarity(5, 6, true));
             d.polarities.Add(Polarity(3, 3, false));
             d.repulsors.Add(Repulsor(4, 4));

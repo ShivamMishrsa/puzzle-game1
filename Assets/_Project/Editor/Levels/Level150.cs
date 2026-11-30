@@ -2,12 +2,12 @@ using ColorGateBlast;
 
 namespace ColorGateBlast.EditorTools
 {
-    /// <summary>THE FINAL BOSS - Leviathan: every mechanic at once on the full Brass Submarine. A 12x12 tray, rear bolts, polarity coils, a portal, a key-lock, a ratchet and two repulsors with zero wasted moves. If you finish this, you have finished the game.</summary>
+    /// <summary>THE FINAL BOSS - Leviathan: every mechanic at once on the full Brass Submarine. A 12x12 tray, rear bolts, polarity coils, a key-lock, a ratchet and two repulsors with hardly a move to spare. If you finish this, you have finished the game.</summary>
     public sealed class Level150 : LevelBase
     {
         public static LevelDefinition Build()
         {
-            LevelDefinition d = Make(150, "Leviathan", 12, 12, 52, 3, LevelTier.ChapterBoss, "The final boss! Rear bolts, coils, portal, key, ratchet - the hint is your friend!");
+            LevelDefinition d = Make(150, "Leviathan", 12, 12, 52, 3, LevelTier.ChapterBoss, "The final boss! Rear bolts, coils, a key and ratchets - the hint is your friend!");
             d.reward = "FINAL BOSS DEFEATED! Chapter 15 Complete: Brass Submarine Dismantled! You cracked all 150 levels of Color Gate Blast - the Leviathan trophy is yours.";
             d.turnstiles.Add(Turnstile(6, 4, Right));
             d.polarities.Add(Polarity(5, 5, true));
