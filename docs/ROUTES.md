@@ -108,7 +108,7 @@ Every level has a best stored solution (used by the Hint button) and a move limi
 | 93 | 23 | 27 | 3+ | yes (from step 1) |
 | 94 | 30 | 34 | 3+ | yes (from step 1) |
 | 95 | 29 | 33 | 3+ | reorders only |
-| 96 | 23 | 27 | 3+ | yes (from step 1) |
+| 96 | 23 | 27 | 3+ | yes |
 | 97 | 31 | 35 | 3+ | yes (from step 1) |
 | 98 | 31 | 35 | 3+ | yes (from step 1) |
 | 99 | 29 | 33 | 3+ | yes (from step 1) |
@@ -116,12 +116,12 @@ Every level has a best stored solution (used by the Hint button) and a move limi
 | 101 | 26 | 30 | 3+ | yes (from step 1) |
 | 102 | 38 | 42 | 3+ | yes (from step 1) |
 | 103 | 33 | 37 | 3+ | yes (from step 1) |
-| 104 | 24 | 28 | 3+ | yes (from step 1) |
+| 104 | 25 | 29 | 3+ | yes |
 | 105 | 28 | 32 | 3+ | yes (from step 1) |
 | 106 | 38 | 42 | 3+ | yes (from step 1) |
 | 107 | 36 | 40 | 3+ | reorders only |
 | 108 | 29 | 33 | 3+ | reorders only |
-| 109 | 30 | 34 | 3+ | yes (from step 1) |
+| 109 | 30 | 34 | 3+ | yes |
 | 110 | 28 | 32 | 3+ | yes (from step 1) |
 | 111 | 31 | 35 | 3+ | yes (from step 1) |
 | 112 | 35 | 39 | 3+ | yes (from step 1) |
@@ -151,7 +151,7 @@ Every level has a best stored solution (used by the Hint button) and a move limi
 | 136 | 61 | 65 | 3+ | yes (from step 1) |
 | 137 | 57 | 61 | 3+ | yes (from step 1) |
 | 138 | 46 | 50 | 3+ | reorders only |
-| 139 | 51 | 55 | 3+ | yes (from step 1) |
+| 139 | 51 | 55 | 3+ | yes |
 | 140 | 48 | 52 | 3+ | yes (from step 1) |
 | 141 | 57 | 61 | 3+ | reorders only |
 | 142 | 49 | 53 | 3+ | yes (from step 1) |

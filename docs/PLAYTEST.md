@@ -157,4 +157,4 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 - [ ] **Waiting turrets:** a turret that has ammo but nothing of its colour exposed dims its badge and a toast explains why (hidden behind other parts, or pinned by brass screws). Merged Mega-Turrets fire normally.
 - [ ] **Chain overdrive:** only a belt speed boost from level 41 (shots are no longer free), so slots and exact move limits always match the solver.
 - [ ] **Hints:** every level ships its solver solution, so the Hint button is instant.
-- [ ] **Known limitation:** a few moves that slide a block through a portal and a long way beyond it are awkward to do with one finger drag (the game follows your finger's target cell); steer the finger toward where the block should end up.
+- [ ] **Portals:** a 1x1 block dragged onto a pad warps to the partner pad. From there the block follows your finger's NEW movement: stay on the exit pad and release to stop there, drag on a little to place it, or drag out of the tray in the travel direction to shoot it on until it is blocked / leaves through a gate.
