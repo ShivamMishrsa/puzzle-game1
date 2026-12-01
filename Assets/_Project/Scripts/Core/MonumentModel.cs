@@ -197,6 +197,9 @@ namespace ColorGateBlast
         {
             Hp[i] = 0;
             AliveCount--;
+            // a destroyed part takes its screws with it: whether a turret unscrewed one a moment before a blast must not make two states differ
+            ScrewMask[i] = 0;
+            Screw[i] = false;
             if (destroyed != null) destroyed.Add(i);
             if (Parts[i].type != PartType.Tnt) return;
 
