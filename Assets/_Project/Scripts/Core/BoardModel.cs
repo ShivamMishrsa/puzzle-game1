@@ -749,6 +749,7 @@ namespace ColorGateBlast
                     Int2 dir = Dirs.Of(gd);
                     Int2 o = Pos[i];
                     int guard = 0;
+                    bool warpedOnce = false;
                     while (guard++ < 64)
                     {
                         StepResult r = Probe(i, o, dir);
@@ -770,7 +771,12 @@ namespace ColorGateBlast
                         }
                         Int2 next = Land(i, o, dir);
                         if (next == Pos[i]) break; // a warp that lands on the block's own start cell: no new state
+                        bool justWarped = next.x != o.x + dir.x || next.y != o.y + dir.y;
+                        if (justWarped) warpedOnce = true;
                         o = next;
+                        // After a portal warp a finger can only stop the block ON the exit pad, or shoot it on until it is blocked
+                        // (dragging out of the tray): stops part-way along the lane behind a pad are not offered (see GridManager.DragUpdate).
+                        if (warpedOnce && !justWarped && Probe(i, o, dir) != StepResult.Blocked) continue;
                         Move s = new Move();
                         s.block = i;
                         s.to = o;

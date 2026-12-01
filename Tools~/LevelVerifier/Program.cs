@@ -239,6 +239,23 @@ class Program
                     cur = land;
                 }
                 Console.WriteLine(pw.ToString());
+                string wtxt = pw.ToString();
+                int wi = wtxt.IndexOf(";w;");
+                if (wi >= 0)
+                {
+                    // how the gesture continues after the warp: stop on the exit pad / stop part-way (mid) / slide on to the end (full) / leave through a gate (exit)
+                    int after = wtxt.Substring(wi + 3).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Length - 1;
+                    int extra = 0; Int2 c2 = cur;
+                    if (!mv.exit) for (int g2 = 0; g2 < 64; g2++)
+                    {
+                        StepResult pr2 = st.Board.Probe(mv.block, c2, dv);
+                        if (pr2 == StepResult.Blocked) break;
+                        if (pr2 == StepResult.Exit) { extra = 99; break; }
+                        c2 = st.Board.Land(mv.block, c2, dv); extra++;
+                    }
+                    string kind = mv.exit ? "exit" : (after == 0 ? "stop" : (extra == 0 ? "full" : "mid"));
+                    Console.WriteLine("K " + (n + 1) + " " + kind + " " + after);
+                }
                 st.Apply(mv);
             }
         }
@@ -807,9 +824,71 @@ class Program
         foreach (LevelDefinition d in LevelLibrary.Range(from, to)) Console.WriteLine("L" + d.levelID + " TIP " + BuildTip(d));
     }
 
+    // For every move of a route that passes through a portal: how far it goes after the warp (0 = stops on the exit pad, full = slides on
+    // until blocked / leaves through a gate, mid = stops somewhere in between).
+    static void WarpStats(int id)
+    {
+        LevelDefinition d = LevelLibrary.Build(id);
+        string over = Environment.GetEnvironmentVariable("TRACESOL");
+        if (!string.IsNullOrEmpty(over)) { string[] pp = over.Split(','); d.solution = new int[pp.Length]; for (int q = 0; q < pp.Length; q++) d.solution[q] = int.Parse(pp[q]); }
+        PuzzleState st = new PuzzleState(d);
+        for (int n = 0; n < d.solution.Length; n++)
+        {
+            Move mv = LevelSolver.Unpack(d.solution[n]);
+            Int2 cur = st.Board.Pos[mv.block]; Int2 dv = Dirs.Of(mv.dir);
+            int afterWarp = -1; bool warped = false; int guard = 0;
+            for (; guard < 64; guard++)
+            {
+                if (!mv.exit && cur.x == mv.to.x && cur.y == mv.to.y) break;
+                StepResult pr = st.Board.Probe(mv.block, cur, dv);
+                if (pr != StepResult.Moved) break;
+                Int2 land = st.Board.Land(mv.block, cur, dv);
+                if (land.x != cur.x + dv.x || land.y != cur.y + dv.y) { warped = true; afterWarp = 0; }
+                else if (warped) afterWarp++;
+                cur = land;
+            }
+            if (warped)
+            {
+                // can it go further than where the move stops?
+                int extra = 0; Int2 c2 = mv.exit ? cur : mv.to;
+                if (!mv.exit) for (int g = 0; g < 64; g++)
+                {
+                    StepResult pr = st.Board.Probe(mv.block, c2, dv);
+                    if (pr == StepResult.Blocked) break;
+                    if (pr == StepResult.Exit) { extra = 99; break; }
+                    c2 = st.Board.Land(mv.block, c2, dv); extra++;
+                }
+                string kind = mv.exit ? "exit" : (afterWarp == 0 ? (extra == 0 ? "stop-on-pad(blocked-beyond)" : "stop-on-pad") : (extra == 0 ? "slide-to-end" : "mid"));
+                Console.WriteLine("L" + id + " step " + (n + 1) + " warp " + kind + " after=" + afterWarp + " extra=" + extra);
+            }
+            st.Apply(mv);
+        }
+    }
+
+    // Checks a route given in TRACESOL (or the stored one): every move must be one the solver offers, and the last must win.
+    static void CheckRoute(int id)
+    {
+        LevelDefinition d = LevelLibrary.Build(id);
+        string over = Environment.GetEnvironmentVariable("TRACESOL");
+        if (!string.IsNullOrEmpty(over)) { string[] pp = over.Split(','); d.solution = new int[pp.Length]; for (int q = 0; q < pp.Length; q++) d.solution[q] = int.Parse(pp[q]); }
+        PuzzleState chk = new PuzzleState(d);
+        for (int si = 0; si < d.solution.Length; si++)
+        {
+            Move want = LevelSolver.Unpack(d.solution[si]);
+            List<Move> legal = new List<Move>(); chk.GenerateMoves(legal);
+            bool ok = false;
+            foreach (Move lm in legal) if (lm.block == want.block && lm.exit == want.exit && lm.dir == want.dir && lm.to.x == want.to.x && lm.to.y == want.to.y) { ok = true; break; }
+            if (!ok) { Console.WriteLine("L" + id + " ROUTE ILLEGAL at step " + (si + 1)); return; }
+            chk.Apply(want);
+        }
+        Console.WriteLine("L" + id + " ROUTE " + (chk.IsWon ? "OK " + d.solution.Length + " moves (limit " + d.moveLimit + ")" : "NOT-WON"));
+    }
+
     static void Main(string[] args)
     {
         if (args.Length >= 3 && args[0] == "tips") { Tips(int.Parse(args[1]), int.Parse(args[2])); return; }
+        if (args.Length >= 2 && args[0] == "checkroute") { CheckRoute(int.Parse(args[1])); return; }
+        if (args.Length >= 2 && args[0] == "warpstats") { WarpStats(int.Parse(args[1])); return; }
         if (args.Length >= 1 && args[0] == "mechs") { Mechs(); return; }
         if (args.Length >= 3 && args[0] == "ways") { Ways(int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 2); return; }
         if (args.Length >= 3 && args[0] == "opt") { Opt(int.Parse(args[1]), int.Parse(args[2])); return; }

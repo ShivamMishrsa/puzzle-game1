@@ -70,6 +70,11 @@ namespace ColorGateBlast
         private int dragging = -1;
         private Vector2 grabGrid;
         private Int2 startPos;
+        // the finger-to-cell mapping restarts after a portal warp (see SlideOn), so these follow the drag instead of staying at its start
+        private Vector2 anchorGrab;
+        private Int2 anchorPos;
+        private bool postWarp;
+        private Int2 warpDir;
         private Int2 lastDragDir = new Int2(0, 1);
         private bool dragExited;
         private readonly LineRenderer[] preview = new LineRenderer[4];
@@ -1023,10 +1028,48 @@ namespace ColorGateBlast
             dragging = idx;
             grabGrid = g;
             startPos = board.Pos[idx];
+            anchorGrab = g;
+            anchorPos = startPos;
+            postWarp = false;
             dragExited = false;
             views[idx].SetLifted(true);
             if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.BlockPick);
             if (DragStarted != null) DragStarted();
+        }
+
+        /// <summary>After a portal warp: keep stepping in <paramref name="dir"/> (more warps, exits) until blocked. Returns true if the block left through a gate.</summary>
+        private bool SlideOn(ref Int2 cur, Int2 dir)
+        {
+            for (int guard = 0; guard < 64; guard++)
+            {
+                StepResult r = board.Probe(dragging, cur, dir);
+                if (r == StepResult.Moved)
+                {
+                    Int2 landing = board.Land(dragging, cur, dir);
+                    bool warped = landing != cur + dir;
+                    Int2 before = cur;
+                    cur = landing;
+                    board.Commit(dragging, cur);
+                    lastDragDir = dir;
+                    if (warped) WarpEffect(dragging, before + dir, cur);
+                    else { views[dragging].SetTarget(CellWorld(cur)); SyncLinked(dragging); }
+                    if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.BlockSnap, UnityEngine.Random.Range(0.95f, 1.1f), 0.5f);
+                    continue;
+                }
+                if (r == StepResult.Exit)
+                {
+                    if (CanExit == null || CanExit(board.ColorOf(dragging)))
+                    {
+                        DoExit(dragging, dir);
+                        return true;
+                    }
+                    if (Message != null) Message("Track full! Let the turrets finish first");
+                    if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.ErrorBuzz);
+                    views[dragging].Shake();
+                }
+                break;
+            }
+            return false;
         }
 
         private static int Sign(int v) { return v > 0 ? 1 : (v < 0 ? -1 : 0); }
@@ -1035,9 +1078,22 @@ namespace ColorGateBlast
         {
             Vector2 now = ScreenToGrid(screen);
             if (now.x < -900f) return;
-            Vector2 delta = now - grabGrid;
-            int tx = Mathf.RoundToInt(startPos.x + delta.x);
-            int ty = Mathf.RoundToInt(startPos.y + delta.y);
+            if (postWarp)
+            {
+                bool beyond = (warpDir.x > 0 && now.x >= def.GridWidth) || (warpDir.x < 0 && now.x < 0f) || (warpDir.y > 0 && now.y >= def.GridHeight) || (warpDir.y < 0 && now.y < 0f);
+                if (beyond)
+                {
+                    Int2 c2 = board.Pos[dragging];
+                    postWarp = false;
+                    if (SlideOn(ref c2, warpDir)) return;
+                    anchorPos = c2;
+                    anchorGrab = now;
+                    return;
+                }
+            }
+            Vector2 delta = now - anchorGrab;
+            int tx = Mathf.RoundToInt(anchorPos.x + delta.x);
+            int ty = Mathf.RoundToInt(anchorPos.y + delta.y);
             Int2 cur = board.Pos[dragging];
 
             // rail blocks resist sideways drags with a tactile spring nudge
@@ -1079,6 +1135,16 @@ namespace ColorGateBlast
                         lastDragDir = dir;
                         if (warped) WarpEffect(dragging, before + dir, cur);
                         else { views[dragging].SetTarget(CellWorld(cur)); SyncLinked(dragging); }
+                        if (warped)
+                        {
+                            // after a portal warp the finger no longer sits on the block: from the exit pad the block follows the finger's
+                            // NEW movement (stop on the pad, or drag on to place it); dragging out of the tray in the travel direction shoots it on to the end
+                            postWarp = true;
+                            warpDir = dir;
+                            anchorPos = cur;
+                            anchorGrab = now;
+                            return;
+                        }
                         stepped = true;
                         if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.BlockSnap, UnityEngine.Random.Range(0.95f, 1.1f), 0.5f);
                         if (FXManager.Instance != null) FXManager.Instance.Haptic();
