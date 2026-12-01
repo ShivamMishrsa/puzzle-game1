@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(33, "Unblock the Exit Pad", 7, 7, 12, 5, LevelTier.Normal, "The exit pad is blocked by ice. Free the red block below it to thaw the ice!");
+            d.tip = "The exit pad is blocked by ice. Free the red block below it to thaw the ice! Try sending out Yellow first, then Red, then Yellow. The Yellow block carries the key for the padlocked Green gate. At the start only Yellow and Red turrets have a target - everything else is hidden or pinned. Frozen: Blue.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Key(Rect(Y, 1, 1, 0, 1), 0));
             d.placements.Add(Ice(Rect(B, 1, 1, 5, 5), 1));

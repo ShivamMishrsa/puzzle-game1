@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(31, "Portal Warp", 6, 6, 10, 5, LevelTier.Normal, "Only 1x1 blocks warp. Slide the lone red block onto the cyan pad - it jumps to the other side of the wall!");
+            d.tip = "Only 1x1 blocks warp. Slide the lone red block onto the cyan pad - it jumps to the other side of the wall! Try sending out Yellow first, then Red, then Yellow. At the start only Yellow and Red turrets have a target - everything else is hidden or pinned.";
             d.showRotateHint = true;
             d.placements.Add(Scrap(1, 6, 2, 0));
             d.placements.Add(Rect(R, 1, 1, 0, 2));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(15, "Shutter Trap", 7, 7, 22, 4, LevelTier.MiniBoss, "Shutters toggle on EVERY exit. Time it so the red gate is open! Stuck? Use the hint.");
+            d.tip = "Shutters toggle on EVERY exit. Time it so the red gate is open! Stuck? Use the hint. Try sending out Yellow first, then Red, then Yellow. Shutter gates (Red, Red) start open and flip on every exit.";
             d.placements.Add(Scrap(1, 1, 2, 3));
             d.placements.Add(Scrap(1, 1, 3, 2));
             d.placements.Add(Rect(Y, 2, 2, 3, 0));

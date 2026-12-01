@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(51, "Prism Shift", 6, 6, 10, 5, LevelTier.Normal, "The glass prism changes colour every time ANY block leaves. Wait for the right colour!");
+            d.tip = "The glass prism changes colour every time ANY block leaves. Wait for the right colour! Try sending out Red first, then Blue, then Yellow. A prism cycles Blue > Red on every exit - leave it until its colour fits a gate you can reach.";
             d.placements.Add(Prism(Rect(B, 1, 1, 2, 1), B, R));
             d.placements.Add(Rect(R, 2, 2, 1, 3));
             d.placements.Add(Rect(B, 1, 2, 4, 1));

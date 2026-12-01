@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(47, "Peeled and Linked", 7, 7, 13, 5, LevelTier.Normal, "Peel the block, snap the weld, grab the key!");
+            d.tip = "Peel the block, snap the weld, grab the key! Try sending out Green first, then Yellow, then Blue. The Blue block carries the key for the padlocked Red gate. At the start only Yellow and Green turrets have a target - everything else is hidden or pinned. Welded pairs: Red+Green - both halves need room to move.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 2, 5, 4));
             d.placements.Add(Key(Rect(B, 1, 1, 0, 6), 0));

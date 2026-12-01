@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(56, "Magnetic Conveyor", 7, 7, 9, 5, LevelTier.Normal, "Rail blocks plus magnet pads: two moves can send three blocks out!");
+            d.tip = "Rail blocks plus magnet pads: two moves can send three blocks out! Try sending out Yellow first, then Blue, then Red. At the start only Red, Blue and Yellow turrets have a target - everything else is hidden or pinned.";
             d.placements.Add(Rect(Y, 1, 2, 4, 5));
             d.placements.Add(Rect(G, 2, 1, 5, 6));
             d.placements.Add(Rect(G, 1, 2, 2, 0));

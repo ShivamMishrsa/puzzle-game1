@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(40, "Pocket Watch Finale", 7, 7, 19, 4, LevelTier.ChapterBoss, "Rotate the watch for the rear screws. Warp the key out, unlock the piercing gate, blow the mainspring!");
+            d.tip = "Rotate the watch for the rear screws. Warp the key out, unlock the piercing gate, blow the mainspring! Try sending out Blue first, then Green, then Blue. The Blue block carries the key for the padlocked Yellow gate.";
             d.reward = "Chapter 4 Complete: Antique Pocket Watch Dismantled! Pocket Watch trophy unlocked.";
             d.showRotateHint = true;
             d.placements.Add(Scrap(1, 2, 2, 5));

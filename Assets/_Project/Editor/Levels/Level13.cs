@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(13, "Peeled Core", 7, 7, 21, 5, LevelTier.Normal, "The stripe shows what is inside: the yellow block leaves a blue core behind!");
+            d.tip = "The stripe shows what is inside: the yellow block leaves a blue core behind! Try sending out Red first, then Yellow, then Red. Frozen: Blue. A neighbour leaving frees them.";
             d.placements.Add(Rect(R, 1, 2, 5, 3));
             d.placements.Add(Rect(Y, 2, 1, 3, 0));
             d.placements.Add(Rect(B, 2, 1, 2, 2));

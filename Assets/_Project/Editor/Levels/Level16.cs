@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(16, "Domino Cascade", 7, 7, 14, 5, LevelTier.Normal, "Slide the central blue block out: three ice shells crack and the shutter opens!");
+            d.tip = "Slide the central blue block out: three ice shells crack and the shutter opens! Try sending out Blue first, then Red, then Blue. Shutter gates (Red) start closed and flip on every exit. Frozen: Red, Red, Red. A neighbour leaving frees them.";
             d.placements.Add(Rect(B, 2, 2, 2, 0));
             d.placements.Add(Rect(B, 2, 2, 2, 2));
             d.placements.Add(Ell(R, 3, 5, 2));

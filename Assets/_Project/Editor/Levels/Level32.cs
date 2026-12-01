@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(32, "Piercing Showcase", 6, 6, 10, 5, LevelTier.Normal, "Brass gears frame the top gate: green shots pierce the lid and the dome behind it!");
+            d.tip = "Brass gears frame the top gate: green shots pierce the lid and the dome behind it! Try sending out Green first, then Yellow, then Red. At the start only Green and Red turrets have a target - everything else is hidden or pinned.";
             d.placements.Add(Scrap(1, 1, 2, 3));
             d.placements.Add(Scrap(1, 1, 3, 2));
             d.placements.Add(Rect(Y, 2, 2, 3, 3));

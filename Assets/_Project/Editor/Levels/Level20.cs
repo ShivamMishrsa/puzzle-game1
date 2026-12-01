@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(20, "Cassette Player Finale", 7, 7, 22, 4, LevelTier.ChapterBoss, "Armor, cassette, then the core. Chain a Mega-Turret laser into the TNT capacitor!");
+            d.tip = "Armor, cassette, then the core. Chain a Mega-Turret laser into the TNT capacitor! Try sending out Blue first, then Red, then Blue. Shutter gates (Red) start open and flip on every exit. Frozen: Red. A neighbour leaving frees them.";
             d.reward = "Chapter 2 Complete: Cassette Player Dismantled! Cassette Player trophy unlocked.";
             d.placements.Add(Scrap(1, 1, 2, 2));
             d.placements.Add(Scrap(1, 1, 4, 4));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(27, "Frozen Key", 7, 7, 12, 5, LevelTier.Normal, "Peel the yellow block: its blue core is the key - and it thaws the ice beside it.");
+            d.tip = "Peel the yellow block: its blue core is the key - and it thaws the ice beside it. Try sending out Yellow first, then Red, then Yellow. The key hides in the core of the Yellow peeled block (it opens the padlocked Green gate). Frozen: Blue. A neighbour leaving frees them.";
             d.placements.Add(Scrap(1, 1, 3, 4));
             d.placements.Add(PeeledKey(Rect(Y, 2, 1, 1, 1), B, 0));
             d.placements.Add(Ice(Rect(B, 1, 2, 3, 1), 1));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(8, "Gears Visible", 6, 6, 14, 3, LevelTier.Normal, "The housing is gone! Hit every gear - chain exits for combo notes.");
+            d.tip = "The housing is gone! Hit every gear - chain exits for combo notes. Try sending out Red first, then Yellow, then Blue. Only 3 track slots: do not park more turrets than that.";
             d.placements.Add(Scrap(1, 1, 2, 3));
             d.placements.Add(Scrap(1, 1, 3, 2));
             d.placements.Add(Rect(R, 2, 2, 1, 4));

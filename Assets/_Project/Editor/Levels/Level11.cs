@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(11, "Ice Awakening", 7, 7, 17, 5, LevelTier.Normal, "Frozen blocks cannot move. Send the red block next to the ice out - the shell cracks!");
+            d.tip = "Frozen blocks cannot move. Send the red block next to the ice out - the shell cracks! Try sending out Blue first, then Red, then Blue. Frozen: Blue. A neighbour leaving frees them.";
             d.placements.Add(Ell(B, 3, 4, 4));
             d.placements.Add(Rect(R, 2, 1, 5, 6));
             d.placements.Add(Rect(B, 2, 1, 0, 4));

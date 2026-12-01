@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(49, "Barista Gridlock", 7, 7, 14, 4, LevelTier.Normal, "Ice, welds, shutters and steam - read the board before you move!");
+            d.tip = "Ice, welds, shutters and steam - read the board before you move! Try sending out Red first, then Green, then Blue. At the start only Red, Yellow and Blue turrets have a target - everything else is hidden or pinned. Welded pairs: Yellow+Red - both halves need room to move.";
             d.placements.Add(Scrap(2, 2, 2, 2));
             d.placements.Add(Scrap(1, 1, 5, 5));
             d.placements.Add(Rect(G, 2, 2, 0, 5));

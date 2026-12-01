@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(3, "Obstruction", 5, 5, 7, 5, LevelTier.Normal, "Gray scrap iron never moves. Clear the blue block first!");
+            d.tip = "Gray scrap iron never moves. Clear the blue block first! Try sending out Blue first, then Red, then Blue.";
             d.placements.Add(Scrap(1, 1, 0, 0));
             d.placements.Add(Scrap(1, 1, 4, 0));
             d.placements.Add(Scrap(1, 1, 0, 4));

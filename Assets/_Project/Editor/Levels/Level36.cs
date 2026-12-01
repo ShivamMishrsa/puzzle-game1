@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(36, "Warp Cascade", 7, 7, 6, 5, LevelTier.Normal, "Slide the centre block onto the cyan pad: it warps straight out of the left gate and thaws everything around it!");
+            d.tip = "Slide the centre block onto the cyan pad: it warps straight out of the left gate and thaws everything around it! Try sending out Blue first, then Red. Shutter gates (Red) start closed and flip on every exit. Frozen: Red, Red, Red. A neighbour leaving frees them.";
             d.placements.Add(Scrap(1, 1, 1, 1));
             d.placements.Add(Scrap(1, 1, 5, 1));
             d.placements.Add(Scrap(1, 1, 1, 5));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(59, "Shutter Speed", 7, 7, 15, 4, LevelTier.Normal, "Ice, welds, prisms and magnets - plan two moves ahead!");
+            d.tip = "Ice, welds, prisms and magnets - plan two moves ahead! Try sending out Blue first, then Red, then Green. A prism cycles Yellow > Green on every exit - leave it until its colour fits a gate you can reach. Welded pairs: Red+Blue - both halves need room to move. Frozen: Green. A neighbour leaving frees them.";
             d.placements.Add(Scrap(2, 2, 2, 2));
             d.placements.Add(Scrap(1, 1, 5, 5));
             d.placements.Add(Rect(Y, 2, 2, 0, 3));

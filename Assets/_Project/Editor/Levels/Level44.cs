@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(44, "Frozen Weld", 7, 7, 13, 5, LevelTier.Normal, "A frozen half locks the whole welded pair. Send the neighbour out to thaw it!");
+            d.tip = "A frozen half locks the whole welded pair. Send the neighbour out to thaw it! Try sending out Red first, then Green, then Red. At the start only Red, Green and Yellow turrets have a target - everything else is hidden or pinned. Welded pairs: Blue+Yellow - both halves need room to move. Frozen: Blue.";
             d.placements.Add(Scrap(2, 1, 5, 5));
             d.placements.Add(Link(Ice(Rect(B, 1, 1, 3, 3), 1), 1));
             d.placements.Add(Link(Rect(Y, 1, 1, 4, 3), 1));

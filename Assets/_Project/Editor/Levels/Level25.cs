@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(25, "Twin Padlocks", 7, 7, 14, 4, LevelTier.MiniBoss, "Two padlocks, two screws, four slots. Stuck? Use the hint!");
+            d.tip = "Two padlocks, two screws, four slots. Stuck? Use the hint! Try sending out Yellow first, then Blue, then Red. The Blue block carries the key for the padlocked Red gate; the Yellow block carries the key for the padlocked Green gate.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 1, 2, 4));
             d.placements.Add(Rect(R, 2, 2, 5, 5));

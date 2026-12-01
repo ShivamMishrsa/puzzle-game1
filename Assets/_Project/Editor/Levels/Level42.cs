@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(42, "Steam Boost", 6, 6, 8, 5, LevelTier.Normal, "The brass gauge shows the pressure. Leave the steam gate while it is Pressurized for +2 ammo!");
+            d.tip = "The brass gauge shows the pressure. Leave the steam gate while it is Pressurized for +2 ammo! Try sending out Yellow first, then Green, then Red. At the start only Blue and Red turrets have a target - everything else is hidden or pinned. The steam gate flips every 2 moves.";
             d.placements.Add(Scrap(1, 2, 3, 3));
             d.placements.Add(Scrap(1, 1, 1, 1));
             d.placements.Add(Rect(Y, 2, 2, 4, 4));

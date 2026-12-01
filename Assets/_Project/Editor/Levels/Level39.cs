@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(39, "Pre-Boss Chronometer", 7, 7, 17, 4, LevelTier.Normal, "Ice, portals, shutters and three screws - the chronometer wants everything.");
+            d.tip = "Ice, portals, shutters and three screws - the chronometer wants everything. Try sending out Green first, then Red, then Blue. Brass screws pin the Casing (Blue) and the Casing (Green) (and more): unscrew them with turrets of those colours first. Shutter gates (Red, Yellow) start closed and flip on every exit.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 1, 2, 5));
             d.placements.Add(Ice(Rect(G, 2, 2, 5, 3), 2));

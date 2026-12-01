@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(2, "The Combo", 5, 5, 7, 5, LevelTier.Normal, "Send both red blocks out quickly - the turrets merge into a laser!");
+            d.tip = "Send both red blocks out quickly - the turrets merge into a laser! Try sending out Red first, then Blue, then Yellow.";
             d.placements.Add(Rect(R, 1, 2, 1, 0));
             d.placements.Add(Rect(R, 1, 2, 1, 2));
             d.placements.Add(Rect(B, 2, 1, 3, 3));

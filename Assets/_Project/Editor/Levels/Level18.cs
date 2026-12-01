@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(18, "Exposed Copper Gears", 7, 7, 22, 5, LevelTier.Normal, "The shell is gone! Reels, gears and TNT are all exposed.");
+            d.tip = "The shell is gone! Reels, gears and TNT are all exposed. Try sending out Yellow first, then Red, then Yellow. Frozen: Blue. A neighbour leaving frees them.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 1, 5, 1));
             d.placements.Add(Rect(B, 2, 2, 5, 3));

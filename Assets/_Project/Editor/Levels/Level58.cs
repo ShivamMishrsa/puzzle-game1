@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(58, "Exposed Film Spools", 7, 7, 13, 5, LevelTier.Normal, "The shell is already gone - shoot the iris, spools and gears. Twin TNT inside!");
+            d.tip = "The shell is already gone - shoot the iris, spools and gears. Twin TNT inside! Try sending out Green first, then Red, then Yellow. Brass screws pin the Spool (Yellow) and the Tnt (Blue): unscrew them with turrets of those colours first.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 1, 5, 1));
             d.placements.Add(Rect(Y, 2, 2, 0, 3));

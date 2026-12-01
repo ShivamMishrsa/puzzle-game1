@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(19, "Pre-Boss Gridlock", 7, 7, 28, 4, LevelTier.Normal, "Everything at once: ice, peeled cores and a shutter around the iron pillar.");
+            d.tip = "Everything at once: ice, peeled cores and a shutter around the iron pillar. Try sending out Red first, then Blue, then Red. At the start only Red and Blue turrets have a target - everything else is hidden or pinned. Shutter gates (Red) start open and flip on every exit. Frozen: Yellow. A neighbour leaving frees them.";
             d.placements.Add(Scrap(1, 3, 3, 2));
             d.placements.Add(Ice(Rect(Y, 2, 2, 4, 4), 2));
             d.placements.Add(Rect(R, 1, 2, 6, 2));

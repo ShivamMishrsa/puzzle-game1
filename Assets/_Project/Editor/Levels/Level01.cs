@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(1, "The Hook", 5, 5, 6, 0, LevelTier.Normal, "Slide the red bar down into the red gate!");
+            d.tip = "Slide the red bar down into the red gate! Try sending out Red first, then Blue.";
             d.placements.Add(Rect(R, 1, 3, 2, 2));
             d.placements.Add(Rect(B, 2, 1, 0, 0));
             d.placements.Add(Rect(B, 1, 1, 4, 3));

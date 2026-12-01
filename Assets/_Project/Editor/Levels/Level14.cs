@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(14, "Thick Frost", 7, 7, 21, 5, LevelTier.Normal, "Two layers of ice: free blocks on two different sides to thaw it!");
+            d.tip = "Two layers of ice: free blocks on two different sides to thaw it! Try sending out Yellow first, then Red, then Blue. Frozen: Yellow. A neighbour leaving frees them.";
             d.placements.Add(Scrap(1, 2, 1, 2));
             d.placements.Add(Scrap(1, 2, 4, 2));
             d.placements.Add(Rect(B, 2, 2, 2, 4));

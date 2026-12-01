@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(21, "Emerald Key", 6, 6, 11, 5, LevelTier.Normal, "Green leaves only through the padlocked gate - send the brass key block out first! Drag the phone to spin it.");
+            d.tip = "Green leaves only through the padlocked gate - send the brass key block out first! Drag the phone to spin it. Try sending out Blue first, then Green, then Red. The Blue block carries the key for the padlocked Green gate. Brass screws pin the Cradle (Red): unscrew them with turrets of those colours first.";
             d.showRotateHint = true;
             d.placements.Add(Scrap(1, 1, 2, 3));
             d.placements.Add(Scrap(1, 1, 3, 2));

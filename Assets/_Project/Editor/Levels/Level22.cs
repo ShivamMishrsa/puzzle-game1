@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(22, "Dual-Key Dominoes", 6, 6, 10, 5, LevelTier.Normal, "Key one opens gate one. Key two leaves through it and opens gate two!");
+            d.tip = "Key one opens gate one. Key two leaves through it and opens gate two! Try sending out Red first, then Yellow, then Blue. The Yellow block carries the key for the padlocked Blue gate; the Blue block carries the key for the padlocked Green gate.";
             d.placements.Add(Scrap(1, 1, 2, 3));
             d.placements.Add(Rect(R, 2, 1, 3, 5));
             d.placements.Add(Rect(G, 2, 1, 2, 4));

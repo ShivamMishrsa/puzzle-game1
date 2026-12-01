@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(41, "Welded Pair", 6, 6, 9, 5, LevelTier.Normal, "Welded blocks slide together. Push the Red half into its gate - the weld snaps and frees the Blue one!");
+            d.tip = "Welded blocks slide together. Push the Red half into its gate - the weld snaps and frees the Blue one! Try sending out Red first, then Blue, then Yellow. At the start only Red and Yellow turrets have a target - everything else is hidden or pinned. Welded pairs: Red+Blue - both halves need room to move.";
             d.placements.Add(Rect(R, 2, 2, 1, 4));
             d.placements.Add(Rect(B, 1, 2, 3, 0));
             d.placements.Add(Rect(Y, 1, 2, 4, 2));

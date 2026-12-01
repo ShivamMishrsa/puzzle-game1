@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(53, "Prism Chain", 7, 7, 12, 5, LevelTier.Normal, "Both prisms turn Green on odd exits - send them out together to merge!");
+            d.tip = "Both prisms turn Green on odd exits - send them out together to merge! Try sending out Green first, then Red, then Green. At the start only Green, Red and Blue turrets have a target - everything else is hidden or pinned. A prism cycles Red > Green on every exit - leave it until its colour fits a gate you can reach.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Rect(G, 2, 2, 4, 2));
             d.placements.Add(Rect(B, 2, 2, 3, 4));

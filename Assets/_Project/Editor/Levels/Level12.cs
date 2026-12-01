@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(12, "Double Thaw & Merge", 7, 7, 18, 5, LevelTier.Normal, "Thaw both red bars in turn, then send them out back-to-back to merge into a laser!");
+            d.tip = "Thaw both red bars in turn, then send them out back-to-back to merge into a laser! Try sending out Blue first, then Red, then Yellow. Frozen: Red, Red. A neighbour leaving frees them.";
             d.placements.Add(Rect(Y, 1, 2, 5, 0));
             d.placements.Add(Rect(R, 1, 2, 3, 1));
             d.placements.Add(Rect(B, 2, 1, 4, 4));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(54, "Frozen Prism", 7, 7, 11, 5, LevelTier.Normal, "The frozen prism still shifts colour. Thaw it at the right moment!");
+            d.tip = "The frozen prism still shifts colour. Thaw it at the right moment! Try sending out Red first, then Green, then Red. A prism cycles Blue > Red > Yellow on every exit - leave it until its colour fits a gate you can reach. Shutter gates (Red) start open and flip on every exit. Frozen: Blue. A neighbour leaving frees them.";
             d.placements.Add(Scrap(1, 2, 4, 2));
             d.placements.Add(Prism(Ice(Rect(B, 1, 1, 3, 4), 1), B, R, Y));
             d.placements.Add(Rect(Y, 1, 2, 3, 5));

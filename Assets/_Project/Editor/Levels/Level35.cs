@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(35, "Escapement Trap", 7, 7, 15, 4, LevelTier.MiniBoss, "The key is walled in: warp it out through the portal. Stuck? Use the hint!");
+            d.tip = "The key is walled in: warp it out through the portal. Stuck? Use the hint! Try sending out Yellow first, then Blue, then Red. The Blue block carries the key for the padlocked Red gate. Brass screws pin the Balance wheel (Yellow) and the Gear (Blue): unscrew them with turrets of those colours first.";
             d.placements.Add(Scrap(1, 2, 2, 5));
             d.placements.Add(Scrap(2, 1, 0, 4));
             d.placements.Add(Key(Rect(B, 1, 1, 0, 6), 0));

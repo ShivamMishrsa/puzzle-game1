@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(50, "Espresso Finale", 7, 7, 16, 4, LevelTier.ChapterBoss, "Rotate the machine for the rear bolt. Snap both welds, time the steam, blow the dynamite!");
+            d.tip = "Rotate the machine for the rear bolt. Snap both welds, time the steam, blow the dynamite! Try sending out Green first, then Blue, then Yellow. The Yellow block carries the key for the padlocked Red gate. Brass screws pin the Lever (Blue) and the Tnt (Green): unscrew them with turrets of those colours first.";
             d.showRotateHint = true;
             d.reward = "Chapter 5 Complete: Vintage Espresso Machine Dismantled! Espresso Machine trophy placed on your workshop shelf.";
             d.placements.Add(Scrap(1, 2, 3, 3));

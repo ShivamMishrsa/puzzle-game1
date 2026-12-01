@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(17, "Alternating Rhythms", 7, 7, 19, 5, LevelTier.Normal, "The left and right shutters alternate - plan the order of your exits.");
+            d.tip = "The left and right shutters alternate - plan the order of your exits. Try sending out Blue first, then Red, then Yellow. Shutter gates (Red, Blue) start closed and flip on every exit.";
             d.placements.Add(Rect(B, 2, 2, 2, 0));
             d.placements.Add(Ell(Y, 2, 1, 4));
             d.placements.Add(Rect(B, 2, 1, 4, 2));

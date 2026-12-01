@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(5, "Tighter Tracks", 5, 5, 8, 4, LevelTier.MiniBoss, "A yellow bar blocks the blue block. Mind the 4 track slots!");
+            d.tip = "A yellow bar blocks the blue block. Mind the 4 track slots! Try sending out Yellow first, then Blue, then Red.";
             d.placements.Add(Rect(Y, 1, 2, 0, 0));
             d.placements.Add(Rect(B, 2, 2, 1, 0));
             d.placements.Add(Rect(R, 2, 1, 3, 3));

@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(60, "TLR Camera Finale", 7, 7, 17, 4, LevelTier.ChapterBoss, "Rotate the camera for the rear bolts. Time the prisms, open the padlock, blow the film chamber!");
+            d.tip = "Rotate the camera for the rear bolts. Time the prisms, open the padlock, blow the film chamber! Try sending out Yellow first, then Red, then Green. The Yellow block carries the key for the padlocked Red gate. Brass screws pin the Lens (Yellow) and the Lens (Green): unscrew them with turrets of those colours first.";
             d.showRotateHint = true;
             d.reward = "Chapter 6 Complete: Vintage TLR Camera Dismantled! Camera trophy placed on your workshop shelf.";
             d.placements.Add(Scrap(1, 2, 3, 3));

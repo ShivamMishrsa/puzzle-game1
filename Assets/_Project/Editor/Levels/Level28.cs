@@ -8,6 +8,7 @@ namespace ColorGateBlast.EditorTools
         public static LevelDefinition Build()
         {
             LevelDefinition d = Make(28, "Exposed Brass Bells", 7, 7, 15, 5, LevelTier.Normal, "The handset is gone! Unscrew the TNT bolts, then ring the bells.");
+            d.tip = "The handset is gone! Unscrew the TNT bolts, then ring the bells. Try sending out Red first, then Blue, then Green. Brass screws pin the Tnt (Green) and the Tnt (Blue): unscrew them with turrets of those colours first. At the start only Red, Blue and Green turrets have a target - everything else is hidden or pinned.";
             d.placements.Add(Scrap(1, 1, 3, 3));
             d.placements.Add(Scrap(1, 1, 5, 2));
             d.placements.Add(Rect(R, 2, 2, 0, 0));
