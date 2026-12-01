@@ -3,30 +3,395 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Color Gate Blast</title>
+<title>Color Gate Blast - slide, blast, dismantle</title>
+<meta name="description" content="Color Gate Blast: a 150-level colour-sliding puzzle. Slide blocks into their gates, fire turrets and take apart 15 vintage machines. Free in your browser.">
+<meta name="theme-color" content="#1b1210">
+<meta property="og:title" content="Color Gate Blast">
+<meta property="og:description" content="Slide blocks into their colour gate, load the conveyor turrets and dismantle 15 vintage machines - 150 levels, free in your browser.">
+<meta property="og:image" content="img/hero.png">
 <style>
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#141018; color:#f3eadf; font-family:system-ui,Segoe UI,Arial,sans-serif; text-align:center; }
-  main { max-width:520px; padding:24px; }
-  h1 { font-size:2.2rem; margin:0 0 .4rem; }
-  p { line-height:1.5; opacity:.85; }
-  a.btn { display:inline-block; margin-top:14px; padding:14px 28px; border-radius:12px; background:#3f7cf4; color:#fff; font-weight:700; text-decoration:none; font-size:1.1rem; }
-  #missing { display:none; margin-top:18px; padding:12px 16px; border-radius:10px; background:#3a2a14; font-size:.95rem; }
-  code { background:#0004; padding:2px 6px; border-radius:6px; }
+  :root {
+    --bg: #1b1210; --bg2: #24170f; --panel: #2c1d14; --line: #4a3324;
+    --brass: #d6a84a; --brass2: #f3d58a; --amber: #ffbf47; --cream: #f6ead4; --muted: #cdb89a;
+    --red: #e0553f; --blue: #3f7be0; --yellow: #f2c230; --green: #2fa866; --purple: #8a5bd6; --orange: #e0802f; --cyan: #39b8d6;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--cream); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.55;
+    background:
+      radial-gradient(1200px 600px at 75% -10%, #5a3518 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, #3b2212 0%, transparent 55%),
+      repeating-linear-gradient(92deg, #1b1210 0 22px, #1e1411 22px 26px, #1a110f 26px 49px),
+      var(--bg);
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- nav ---------- */
+  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); background: #1b1210cc; border-bottom: 1px solid #ffffff10; }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .02em; text-decoration: none; }
+  .logo i { width: 26px; height: 26px; border-radius: 7px; display: inline-block;
+    background: conic-gradient(var(--red) 0 25%, var(--blue) 0 50%, var(--yellow) 0 75%, var(--green) 0); box-shadow: 0 0 14px #ffbf4766; }
+  nav .links { display: flex; gap: 22px; align-items: center; font-size: .95rem; }
+  nav .links a { text-decoration: none; color: var(--muted); }
+  nav .links a:hover { color: var(--cream); }
+  nav .links a.btn-play, nav .links a.btn-play:hover { color: #2a1607; }
+  @media (max-width: 720px) { nav .links a.hide-sm { display: none; } }
+
+  /* ---------- buttons ---------- */
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 14px; font-weight: 800; font-size: 1.08rem;
+    text-decoration: none; letter-spacing: .02em; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  .btn:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .btn-play { color: #2a1607; background: linear-gradient(180deg, #ffe08a, #e3a83a 55%, #b9791f); box-shadow: 0 10px 30px #e3a83a55, inset 0 1px 0 #fff8; border: 1px solid #ffd77a; }
+  .btn-play:hover { transform: translateY(-2px); box-shadow: 0 16px 36px #e3a83a77, inset 0 1px 0 #fff8; }
+  .btn-ghost { color: var(--cream); border: 1px solid #ffffff2e; background: #ffffff0a; }
+  .btn-ghost:hover { background: #ffffff16; }
+  .btn-sm { padding: 9px 18px; font-size: .95rem; border-radius: 11px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 64px 0 40px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; text-align: center; } .hero .cta, .chips { justify-content: center; } }
+  .kicker { display: inline-block; font-size: .82rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--amber);
+    border: 1px solid #ffbf4755; padding: 6px 12px; border-radius: 999px; background: #ffbf4712; }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.02; margin: 18px 0 14px; font-weight: 900; letter-spacing: -.02em;
+    background: linear-gradient(180deg, #fff6dc 0%, var(--brass2) 40%, var(--brass) 70%, #8f6221 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #00000055); }
+  h1 .blast { background: linear-gradient(90deg, var(--red), var(--orange), var(--yellow), var(--green), var(--cyan), var(--blue), var(--purple));
+    -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 200% 100%; animation: shimmer 6s linear infinite; }
+  @keyframes shimmer { to { background-position: 200% 0; } }
+  .lead { font-size: 1.18rem; color: var(--muted); max-width: 540px; }
+  @media (max-width: 900px) { .lead { margin: 0 auto; } }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; margin: 28px 0 22px; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { font-size: .88rem; padding: 6px 12px; border-radius: 999px; background: #ffffff0c; border: 1px solid #ffffff18; color: var(--muted); }
+  .chip b { color: var(--cream); }
+
+  /* animated mini tray */
+  .stage { position: relative; aspect-ratio: 1 / 1.28; max-width: 470px; width: 100%; margin: 0 auto; }
+  .tray { position: absolute; inset: 27% 6% 2% 6%; border-radius: 22px; padding: 16px;
+    background: linear-gradient(145deg, #4b4f57, #2c2f35 60%, #1f2126); box-shadow: 0 30px 60px #000a, inset 0 2px 0 #ffffff22, inset 0 -3px 0 #0006; }
+  .tray::after { content: ""; position: absolute; inset: 8px; border-radius: 16px; border: 1px dashed #ffffff14; pointer-events: none; }
+  .grid { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; }
+  .cell { background: #15171b; border-radius: 7px; box-shadow: inset 0 2px 4px #000c; }
+  .gate { position: absolute; border-radius: 6px; box-shadow: 0 0 18px currentColor, 0 0 4px currentColor; background: currentColor; opacity: .95; }
+  .blk { position: absolute; border-radius: 9px; transition: transform .55s cubic-bezier(.3,.7,.2,1), opacity .35s ease;
+    box-shadow: inset 0 3px 0 #ffffff55, inset 0 -5px 0 #0005, 0 8px 14px #0008; }
+  .blk::after { content: ""; position: absolute; inset: 28%; border-radius: 6px; background: #ffffff22; box-shadow: inset 0 2px 3px #0004; }
+  .scrap { background: repeating-linear-gradient(45deg, #5d5f66 0 6px, #4d4f56 6px 12px) !important; }
+  .monument { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 24%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3c4, var(--brass) 40%, #7a5418 80%); box-shadow: 0 0 0 6px #3b2a14, 0 0 0 9px var(--brass), 0 18px 30px #000a;
+    display: grid; place-items: center; }
+  .monument .face { width: 74%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fffaf0, #e9dcc0); position: relative; box-shadow: inset 0 3px 8px #0005; }
+  .monument .hand { position: absolute; left: 50%; top: 50%; width: 3px; height: 38%; background: #2a1a0c; transform-origin: 50% 0; border-radius: 2px; animation: tick 4s steps(12) infinite; }
+  .monument .hand.m { height: 30%; width: 4px; animation-duration: 48s; }
+  @keyframes tick { from { transform: rotate(180deg); } to { transform: rotate(540deg); } }
+  .hpbar { position: absolute; bottom: -18px; left: 10%; right: 10%; height: 7px; border-radius: 9px; background: #0007; overflow: hidden; }
+  .hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--red), var(--amber)); transition: width .4s ease; }
+  .shot { position: absolute; width: 10px; height: 10px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 14px currentColor, 0 0 4px #fff; background: currentColor;
+    transition: transform .5s cubic-bezier(.4,0,.6,1), opacity .2s; }
+  .spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); pointer-events: none; animation: spark .6s ease-out forwards; }
+  @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+
+  /* ---------- sections ---------- */
+  section { padding: 70px 0; }
+  .sec-head { text-align: center; max-width: 680px; margin: 0 auto 38px; }
+  h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin: 10px 0 10px; line-height: 1.12; letter-spacing: -.01em; }
+  .sec-head p { color: var(--muted); margin: 0; font-size: 1.05rem; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { text-align: center; padding: 18px 10px; border-radius: var(--radius); background: linear-gradient(180deg, #2f2017, #24170f); border: 1px solid var(--line); }
+  .stat b { display: block; font-size: 2.1rem; color: var(--amber); font-variant-numeric: tabular-nums; text-shadow: 0 0 18px #ffbf4755; }
+  .stat span { color: var(--muted); font-size: .92rem; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .card { position: relative; padding: 26px 24px; border-radius: var(--radius); background: linear-gradient(180deg, #33231a, #261910); border: 1px solid var(--line);
+    box-shadow: 0 14px 30px #0006, inset 0 1px 0 #ffffff12; }
+  .card .num { position: absolute; top: -14px; left: 22px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 900; color: #2a1607;
+    background: linear-gradient(180deg, #ffe08a, #d39a2f); box-shadow: 0 6px 14px #0007; }
+  .card h3 { margin: 10px 0 8px; font-size: 1.25rem; }
+  .card p { margin: 0; color: var(--muted); }
+  .ill { height: 86px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px; }
+  .mini { width: 34px; height: 34px; border-radius: 8px; box-shadow: inset 0 3px 0 #ffffff55, inset 0 -4px 0 #0005; }
+  .arrow { font-size: 1.6rem; color: var(--brass); }
+
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: end; }
+  @media (max-width: 860px) { .shots { grid-template-columns: 1fr; max-width: 340px; margin: 0 auto; } }
+  .phone { border-radius: 30px; padding: 10px; background: linear-gradient(160deg, #3a3d44, #16181c); box-shadow: 0 30px 60px #000b, inset 0 1px 0 #ffffff33; }
+  .phone img { display: block; width: 100%; border-radius: 22px; aspect-ratio: 9 / 16; object-fit: cover; background: #111; }
+  .phone figcaption { text-align: center; color: var(--muted); font-size: .9rem; padding: 10px 4px 4px; }
+  .phone.mid { transform: translateY(-18px); }
+  @media (max-width: 860px) { .phone.mid { transform: none; } }
+
+  .worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .world { padding: 14px 16px; border-radius: 14px; background: #ffffff08; border: 1px solid #ffffff14; display: flex; flex-direction: column; gap: 6px; }
+  .world small { color: var(--amber); font-weight: 700; letter-spacing: .06em; font-size: .75rem; }
+  .world b { font-size: 1.02rem; }
+  .world .diff { height: 6px; border-radius: 6px; background: #0006; overflow: hidden; }
+  .world .diff i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--green), var(--yellow), var(--orange), var(--red)); background-size: 1000px 100%; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 860px) { .features { grid-template-columns: 1fr; } }
+  .feat { padding: 22px; border-radius: var(--radius); background: #ffffff07; border: 1px solid #ffffff14; }
+  .feat .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.35rem; margin-bottom: 10px;
+    background: linear-gradient(180deg, #ffe08a33, #d39a2f22); border: 1px solid #ffd77a44; }
+  .feat h3 { margin: 4px 0 6px; font-size: 1.1rem; }
+  .feat p { margin: 0; color: var(--muted); font-size: .97rem; }
+
+  .final { text-align: center; padding: 80px 0 90px; }
+  .final .box { padding: 44px 24px; border-radius: 26px; background: radial-gradient(600px 220px at 50% 0%, #5a3518, transparent 70%), linear-gradient(180deg, #2f2017, #1f140e);
+    border: 1px solid var(--line); box-shadow: 0 30px 60px #0008; }
+  #missing { display: none; margin: 18px auto 0; max-width: 520px; padding: 12px 16px; border-radius: 10px; background: #3a2a14; font-size: .95rem; }
+  footer { border-top: 1px solid #ffffff10; padding: 26px 0 40px; color: #a8957b; font-size: .9rem; text-align: center; }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Color Gate Blast</h1>
-  <p>Slide blocks into their colour gate, load the conveyor turrets, and dismantle the monument piece by piece.</p>
-  <a class="btn" id="play" href="play/index.html">Play in your browser</a>
-  <div id="missing">The web build has not been published yet. See <code>docs/WEBGL.md</code> in the repository.</div>
-  <p style="font-size:.85rem;margin-top:26px">Best on a phone or in a portrait window. Tap once to enable sound.</p>
-</main>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><i aria-hidden="true"></i>Color Gate Blast</a>
+    <div class="links">
+      <a class="hide-sm" href="#how">How to play</a>
+      <a class="hide-sm" href="#worlds">Worlds</a>
+      <a class="hide-sm" href="#features">Features</a>
+      <a class="btn btn-play btn-sm" href="play/index.html">Play now</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="kicker">Free browser puzzle &middot; 150 levels</span>
+      <h1>Slide. <span class="blast">Blast.</span><br>Dismantle.</h1>
+      <p class="lead">Slide every block out through the gate of its own colour. Each exit fires a turret on the conveyor belt, and the turrets take a vintage machine apart, piece by piece.</p>
+      <div class="cta">
+        <a class="btn btn-play" id="play" href="play/index.html">&#9654;&nbsp; Play now - it's free</a>
+        <a class="btn btn-ghost" href="#how">How it works</a>
+      </div>
+      <div class="chips">
+        <span class="chip"><b>150</b> hand-checked levels</span>
+        <span class="chip"><b>15</b> worlds</span>
+        <span class="chip">No download</span>
+        <span class="chip">Best in portrait</span>
+      </div>
+      <div id="missing">The web build has not been published yet. See <code>docs/WEBGL.md</code> in the repository.</div>
+    </div>
+
+    <div class="stage" aria-label="Animated preview: blocks slide into their gates and turrets blast the clock">
+      <div class="monument"><div class="face"><span class="hand"></span><span class="hand m"></span></div><div class="hpbar"><i id="hp"></i></div></div>
+      <div class="tray"><div class="grid" id="grid"></div></div>
+    </div>
+  </div>
+</header>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><b data-count="150">150</b><span>levels, each verified</span></div>
+      <div class="stat"><b data-count="15">15</b><span>machines to take apart</span></div>
+      <div class="stat"><b data-count="24">24</b><span>puzzle mechanics</span></div>
+      <div class="stat"><b data-count="3">3+</b><span>ways to win every level</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">How to play</span>
+      <h2>Three moves to master it</h2>
+      <p>Easy to learn in a minute. Hard to master across 150 levels.</p>
+    </div>
+    <div class="steps">
+      <div class="card reveal">
+        <span class="num">1</span>
+        <div class="ill"><span class="mini" style="background:var(--blue)"></span><span class="arrow">&rarr;</span><span class="mini" style="background:transparent;border:3px solid var(--blue);box-shadow:0 0 14px var(--blue)"></span></div>
+        <h3>Slide to the matching gate</h3>
+        <p>Drag a block toward the gate of its colour. It slides until something stops it, and leaves the tray when the way is clear.</p>
+      </div>
+      <div class="card reveal">
+        <span class="num">2</span>
+        <div class="ill"><span class="mini" style="background:var(--red)"></span><span class="arrow">&#10148;</span><span style="font-size:2.2rem">&#128165;</span></div>
+        <h3>Exits fire turrets</h3>
+        <p>Each block becomes a turret on the conveyor belt. Same-colour turrets merge into a laser Mega-Turret. Watch your track slots.</p>
+      </div>
+      <div class="card reveal">
+        <span class="num">3</span>
+        <div class="ill"><span style="font-size:2.4rem">&#9881;&#65039;</span><span class="arrow">&rarr;</span><span style="font-size:2.4rem">&#127942;</span></div>
+        <h3>Dismantle the machine</h3>
+        <p>Break outer shells first, unscrew brass bolts, set off the TNT, and finish within the moves and the clock for three stars.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shots">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">In the workshop</span>
+      <h2>A cosy brass-and-mahogany workbench</h2>
+      <p>Every machine is built in 3D and falls apart with real physics: springs, gears, screws and dynamite.</p>
+    </div>
+    <div class="shots">
+      <figure class="phone reveal"><img src="img/shot_splash.png" alt="The Color Gate Blast title screen" loading="lazy"><figcaption>Brain puzzle - 150 levels</figcaption></figure>
+      <figure class="phone mid reveal"><img src="img/shot_level.png" alt="A level in play: the tray, the conveyor and the monument" loading="lazy"><figcaption>Slide, blast, dismantle</figcaption></figure>
+      <figure class="phone reveal"><img src="img/shot_brief.png" alt="A briefing card explaining a new mechanic" loading="lazy"><figcaption>Briefing cards explain every new mechanic</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="worlds">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">15 worlds</span>
+      <h2>From an alarm clock to a brass submarine</h2>
+      <p>Every ten levels bring a new machine and new mechanics, ending with the Leviathan final boss.</p>
+    </div>
+    <div class="worlds" id="worldList"></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Built to be fair</span>
+      <h2>Tough puzzles, never unfair</h2>
+    </div>
+    <div class="features">
+      <div class="feat reveal"><div class="ic">&#128161;</div><h3>A hint for every level</h3><p>Every level ships a verified solution, so the Hint button shows the next move instantly, and every briefing card gives a specific tip.</p></div>
+      <div class="feat reveal"><div class="ic">&#128506;&#65039;</div><h3>More than one way to win</h3><p>Every level has spare moves and at least three different winning routes, each checked by real mouse drags.</p></div>
+      <div class="feat reveal"><div class="ic">&#128218;</div><h3>Learn as you go</h3><p>Briefing cards before each level explain the goal and every new mechanic. Tap <b>?</b> anytime to reread them.</p></div>
+      <div class="feat reveal"><div class="ic">&#129522;</div><h3>24 mechanics</h3><p>Ice, crates, prisms, padlocks, shutters, welded pairs, portals, magnets, polarity coils, ratchets and more.</p></div>
+      <div class="feat reveal"><div class="ic">&#9201;&#65039;</div><h3>A relaxed clock</h3><p>The clock starts at your first drag and always leaves breathing room for the spare moves.</p></div>
+      <div class="feat reveal"><div class="ic">&#127911;</div><h3>ASMR workshop sound</h3><p>Clicks, clacks, zaps and clockwork, all synthesised live in your browser.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <div class="box reveal">
+      <h2>Ready to take the first machine apart?</h2>
+      <p style="color:var(--muted);margin:0 0 24px">Plays in any modern browser, on a phone or a desktop. No sign-up.</p>
+      <a class="btn btn-play" href="play/index.html">&#9654;&nbsp; Play Color Gate Blast</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Color Gate Blast &middot; made with Unity &middot; tap once inside the game to enable sound</div>
+</footer>
+
 <script>
-  // Show a friendly note until a build exists in docs/play.
+  // ---- friendly note until a build exists in docs/play ----
   fetch("play/index.html", { method: "HEAD" }).then(function (r) {
     if (!r.ok) document.getElementById("missing").style.display = "block";
   }).catch(function () { document.getElementById("missing").style.display = "block"; });
+
+  // ---- world list ----
+  var worlds = [
+    ["Alarm Clock Alley", "Retro alarm clock"], ["Cassette Cove", "Cassette player"], ["Rotary Ridge", "Rotary phone"], ["Pocket Watch Pond", "Pocket watch"],
+    ["Espresso Estate", "Espresso machine"], ["Camera Canyon", "Twin-lens camera"], ["Typewriter Town", "Typewriter"], ["Gramophone Glen", "Gramophone"],
+    ["Orrery Observatory", "Brass orrery"], ["Tourbillon Tower", "Skeleton tourbillon"], ["Clocktower Court", "Grandfather clock"], ["Automaton Arcade", "Music box"],
+    ["Organ Loft", "Pipe organ"], ["Locomotive Yard", "Steam locomotive"], ["Submarine Dock", "Brass submarine"]];
+  var wl = document.getElementById("worldList");
+  worlds.forEach(function (w, i) {
+    var d = document.createElement("div");
+    d.className = "world reveal";
+    d.innerHTML = "<small>LEVELS " + (i * 10 + 1) + "-" + (i * 10 + 10) + "</small><b>" + w[0] + "</b><span style='color:var(--muted);font-size:.9rem'>" + w[1] + "</span>" +
+      "<div class='diff' title='difficulty'><i style='width:" + Math.round(18 + i * 5.8) + "%;background-position:" + (-i * 40) + "px 0'></i></div>";
+    wl.appendChild(d);
+  });
+
+  // ---- reveal on scroll ----
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: .12 }) : null;
+  document.querySelectorAll(".reveal").forEach(function (el) { if (io) io.observe(el); else el.classList.add("in"); });
+
+  // ---- animated mini tray: blocks slide out through their gates, turrets blast the clock ----
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var grid = document.getElementById("grid"), hp = document.getElementById("hp"), stage = document.querySelector(".stage");
+    for (var c = 0; c < 25; c++) { var cell = document.createElement("div"); cell.className = "cell"; grid.appendChild(cell); }
+    var N = 5, col = { r: "var(--red)", b: "var(--blue)", y: "var(--yellow)", g: "var(--green)", p: "var(--purple)" };
+    // gates: side, start cell, length, colour
+    var gates = [["top", 0, 2, "r"], ["right", 1, 2, "b"], ["bottom", 3, 2, "y"], ["left", 1, 2, "g"], ["top", 3, 2, "p"]];
+    var gateEls = gates.map(function (g) {
+      var e = document.createElement("div"); e.className = "gate"; e.style.color = col[g[3]];
+      var p = 100 / N, t = 7, off = -12;
+      if (g[0] === "top") { e.style.left = (g[1] * p + 1) + "%"; e.style.width = (g[2] * p - 2) + "%"; e.style.top = off + "px"; e.style.height = t + "px"; }
+      if (g[0] === "bottom") { e.style.left = (g[1] * p + 1) + "%"; e.style.width = (g[2] * p - 2) + "%"; e.style.bottom = off + "px"; e.style.height = t + "px"; }
+      if (g[0] === "left") { e.style.top = ((N - g[1] - g[2]) * p + 1) + "%"; e.style.height = (g[2] * p - 2) + "%"; e.style.left = off + "px"; e.style.width = t + "px"; }
+      if (g[0] === "right") { e.style.top = ((N - g[1] - g[2]) * p + 1) + "%"; e.style.height = (g[2] * p - 2) + "%"; e.style.right = off + "px"; e.style.width = t + "px"; }
+      grid.appendChild(e); return e;
+    });
+    // blocks: colour, x, y (bottom-left origin), w, h, then the exit move (dx, dy in cells)
+    var start = [
+      ["r", 0, 3, 2, 1, 0, 3], ["b", 2, 1, 1, 2, 4, 0], ["y", 3, 0, 2, 1, 0, -2], ["g", 1, 1, 1, 1, -3, 0],
+      ["p", 3, 3, 1, 2, 0, 2], ["s", 2, 3, 1, 1, 0, 0]];
+    var blocks = [];
+    function place(el, b, dx, dy) {
+      var p = 100 / N;
+      el.style.left = (b[1] * p) + "%"; el.style.bottom = (b[2] * p) + "%";
+      el.style.width = "calc(" + (b[3] * p) + "% - 6px)"; el.style.height = "calc(" + (b[4] * p) + "% - 6px)";
+      el.style.transform = "translate(" + (dx || 0) * 100 / b[3] + "%," + (-(dy || 0) * 100 / b[4]) + "%)";
+    }
+    function build() {
+      blocks.forEach(function (o) { o.el.remove(); });
+      blocks = start.map(function (b) {
+        var el = document.createElement("div"); el.className = "blk" + (b[0] === "s" ? " scrap" : "");
+        el.style.background = b[0] === "s" ? "" : "linear-gradient(160deg, color-mix(in srgb, " + col[b[0]] + " 80%, white), " + col[b[0]] + " 55%, color-mix(in srgb, " + col[b[0]] + " 70%, black))";
+        place(el, b, 0, 0); grid.appendChild(el); return { el: el, b: b };
+      });
+      hp.style.width = "100%";
+    }
+    function shoot(colour) {
+      var sr = stage.getBoundingClientRect(), mon = stage.querySelector(".monument").getBoundingClientRect();
+      var s = document.createElement("div"); s.className = "shot"; s.style.color = colour;
+      var sx = sr.width * (Math.random() < .5 ? .08 : .92), sy = sr.height * .55;
+      s.style.left = sx + "px"; s.style.top = sy + "px"; stage.appendChild(s);
+      requestAnimationFrame(function () {
+        var tx = mon.left - sr.left + mon.width / 2 - sx, ty = mon.top - sr.top + mon.height / 2 - sy;
+        s.style.transform = "translate(" + tx + "px," + ty + "px)";
+      });
+      setTimeout(function () {
+        s.remove();
+        for (var k = 0; k < 8; k++) {
+          var p = document.createElement("div"); p.className = "spark";
+          p.style.left = (mon.left - sr.left + mon.width / 2) + "px"; p.style.top = (mon.top - sr.top + mon.height / 2) + "px";
+          p.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); p.style.setProperty("--dy", (Math.random() * 80 - 40) + "px");
+          stage.appendChild(p); setTimeout(function (q) { return function () { q.remove(); }; }(p), 650);
+        }
+      }, 520);
+    }
+    var order = [3, 0, 1, 4, 2], i = 0;
+    function step() {
+      if (i >= order.length) { setTimeout(function () { build(); i = 0; setTimeout(step, 900); }, 1600); return; }
+      var o = blocks[order[i]], b = o.b;
+      place(o.el, b, b[5], b[6]);
+      setTimeout(function () { o.el.style.opacity = "0"; shoot(col[b[0]]); }, 420);
+      i++;
+      hp.style.width = Math.max(0, 100 - i * 20) + "%";
+      setTimeout(step, 1250);
+    }
+    build();
+    if (!reduce) setTimeout(step, 900);
+  })();
 </script>
 </body>
 </html>
