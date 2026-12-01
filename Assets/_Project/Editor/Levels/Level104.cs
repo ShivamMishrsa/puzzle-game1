@@ -7,7 +7,7 @@ namespace ColorGateBlast.EditorTools
     {
         public static LevelDefinition Build()
         {
-            LevelDefinition d = Make(104, "Portal Pass", 10, 10, 24, 4, LevelTier.Normal, "Portal in, pierce the gate, mind the shutter - and the coil!");
+            LevelDefinition d = Make(104, "Portal Pass", 10, 10, 25, 4, LevelTier.Normal, "Portal in, pierce the gate, mind the shutter - and the coil!");
             d.tip = "Try sending out Cyan first, then Orange, then Purple. At the start only Cyan, Orange and Red turrets have a target - everything else is hidden or pinned. Shutter gates (Yellow) start closed and flip on every exit. Coils start PULL and flip on every exit.";
             d.polarities.Add(Polarity(4, 5, true));
             d.portals.Add(Pad(0, 1, 8, 8, 1));
@@ -51,7 +51,7 @@ namespace ColorGateBlast.EditorTools
             d.parts.Add(Part(PartType.Chime, 1, O, 3, 2));
             d.parts.Add(Part(PartType.Tnt, 0, R, 2, 3));
             ResolveHidden(d, false);
-            d.solution = new int[] { 134284291, 134350342, 83887622, 201655559, 67241739, 184811532, 201590798, 83887107, 150994952, 83886090, 67239940, 67371013, 134611216, 151126020, 184811525, 17302025, 134348811, 83887623, 83886091, 83886861, 151191567, 83886352, 67436814, 184877070 };
+            d.solution = new int[] { 134284291, 134350342, 83887622, 201655559, 67241739, 184811532, 201590798, 83887107, 150994952, 83886090, 67239940, 67371013, 134611216, 151126020, 184811525, 17302025, 134348811, 83887623, 83886091, 83886861, 151191567, 83886352, 67633422, 67436814, 184877070 };
             return d;
         }
     }
