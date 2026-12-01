@@ -611,6 +611,7 @@ namespace ColorGateBlast
             if (levelID >= 141) baseSec = 45; // chapter 15: barely any slack on the clock
             else if (levelID >= 111) baseSec = 40; // chapter 12 onward: a tight clock, barely more than the solution needs
             int t = Math.Max(baseSec, need);
+            t += levelID <= 40 ? 5 : 10; // breathing room: never down to the last second (levels 41+ are the tight ones)
             return ((t + 4) / 5) * 5;
         }
 
