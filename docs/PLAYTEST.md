@@ -140,7 +140,7 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 
 - [ ] **Spare moves:** every level allows its best solution + extra moves (1-30: +5, 31-60: +4, 61-90: +3, 91-150: +4), so a single slip or a different order no longer fails the level. Three stars still need the shortest solution.
 - [ ] **More than one route:** every level has at least 3 verified winning routes inside its limit (`docs/ROUTES.md`).
-- [ ] **Clock:** the clock formula includes the spare moves.
+- [ ] **Clock:** the clock formula includes the spare moves, plus +5 s (levels 1-40) / +10 s (levels 41-150) of breathing room.
 
 ## Briefing cards and guide
 
@@ -149,7 +149,12 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 - [ ] **? button:** reopens this level's briefing (all of its mechanics); RESUME continues and the clock was paused meanwhile.
 - [ ] **Settings:** LEVEL BRIEFINGS ON/OFF and HOW TO PLAY (14 pages, every mechanic). TURN OFF BRIEFINGS on a card does the same as the switch.
 - [ ] **Restart** goes straight back into the level without the card.
+- [ ] **Tips (all 150 levels):** levels 1-60 keep their hand-written hint and add the specific facts below.
 - [ ] **Tips (levels 61-150):** each card shows a specific tip written from the level's own data: which colours to send out first, which block carries a key and which gate it opens, which screws pin which plate, which colours can be hit at the start, prism cycles, welded pairs, shutters, ice/crates, slots and coils.
+
+## Level 78 hint fix
+
+- [ ] **Level 78:** the Hint button follows the stored route to the end (a part destroyed by TNT now drops its brass screws, so the hint no longer loses track at step 23).
 
 ## Fixes after player report (levels 1-140)
 

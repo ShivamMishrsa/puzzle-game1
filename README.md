@@ -68,7 +68,7 @@ Splash screen, then a scrolling story map with all 150 level nodes (stars, padlo
 
 Spare moves: levels 1-30 get +5, 31-60 +4, 61-90 +3, 91-150 +4 on top of the best known solution, so every level has several winning routes (see `docs/ROUTES.md`). Three stars still need the shortest solution. The clock allows for the spare moves too.
 
-The clock starts at your first touch and pauses during rewarded ads. It is stretched to 2 s per move + 10 s when a level's solution is long, so it is always winnable. When it runs out you can revive with +20 s (rewarded ad).
+The clock starts at your first touch and pauses during rewarded ads. Every clock includes breathing room on top of what the solution needs (+5 s for levels 1-40, +10 s for levels 41-150). It is stretched to 2 s per move + 10 s when a level's solution is long, so it is always winnable. When it runs out you can revive with +20 s (rewarded ad).
 
 ## Play in the browser
 See `docs/WEBGL.md` (GitHub Actions auto-build, or a local one-click build into `docs/play`). Link after publishing: https://shivammishrsa.github.io/puzzle-game1/
