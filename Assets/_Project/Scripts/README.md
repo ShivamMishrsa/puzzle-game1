@@ -52,11 +52,17 @@ One look for every `LevelData` (1-40 today, 41-150 automatically): `Assets/_Proj
 ## How to play (in-game guidance)
 - **Before every level** (restarts included) the How to Play screen opens:
   - **Page 1 - In this level:** a drawn icon for every block type and feature on the level, each with its name and one short line; a red NEW badge marks the ones the player meets for the first time. Moves / slots / time chips on top. The very first level also shows the 4 basics (slide, shoot, track slots, win).
-  - **Page 2 - Your first moves:** up to four little pictures of the real level board, each highlighting the block to drag with an arrow showing where it goes (portal jumps drawn as a dotted line) and a caption like "1 [colour] -> OUT".
+  - **Page 2 - Your first moves** (shown only after the player has failed the level once; a Try Again opens straight on it): up to four little pictures of the real level board, each highlighting the block to drag with an arrow showing where it goes (portal jumps drawn as a dotted line) and a caption like "1 [colour] -> OUT".
   - **START** begins the level; the clock still starts at your first drag.
 - **? button** (top right in a level): opens the same two pages; the board and the clock pause while it is open.
 - **Settings > HOW TO PLAY** opens the full guide: the basics and every block type, as picture tiles.
 - Code: `Scripts/Core/MechanicGuide.cs` (names, short lines, which mechanics a level uses) and `Scripts/Visuals/BriefingScreen.cs` (icons and board pictures, all drawn from code).
+
+## Progress, daily challenge and awards
+- **Daily challenge** (Daily button / tab on the map): one already-beaten level per day, picked by the date; winning it gives +100 coins and builds the daily streak (Streak badge).
+- **Awards** tab: 12 achievements (levels won, stars, 3-star levels, chapter bosses, daily streaks); new ones are announced on the win panel.
+- **Settings:** separate SOUND FX and MUSIC volume (100% / 60% / 30% / off), HOW TO PLAY guide.
+- Progress is saved on this device / browser (`Scripts/Progress.cs`).
 
 ## Front end
 Splash screen, then a scrolling story map with all 150 level nodes (stars, padlocks, a bobbing buddy on the current level, a world banner per chapter). `MAP` button in game and on the win / lose panels. Gear button: sound on/off and an "unlock all levels (testing)" switch. Code: `Visuals/MapScreen.cs`.

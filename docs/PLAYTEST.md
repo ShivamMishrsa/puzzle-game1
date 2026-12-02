@@ -146,9 +146,17 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 
 - [ ] **Every start:** the screen opens before every level, restarts included, and cannot be switched off. START begins the level; the board ignores drags while it is open.
 - [ ] **Page 1:** one picture tile per block type / feature on the level (icon, name, one short line), NEW badge on first-time ones, moves / slots / time chips.
-- [ ] **Page 2:** the first (up to) four moves drawn on the real board: highlighted block, arrow to where it goes, dotted line for a portal jump, caption with step number, colour and OUT / MOVE.
+- [ ] **Page 2 (after one failed try):** the first (up to) four moves drawn on the real board: highlighted block, arrow to where it goes, dotted line for a portal jump, caption with step number, colour and OUT / MOVE.
 - [ ] **? button:** opens the same pages; RESUME continues (the clock was paused).
 - [ ] **Settings > HOW TO PLAY:** picture tiles for the basics and all 24 mechanics.
+
+## Daily challenge, awards, volume
+
+- [ ] **First moves lock:** before any failed try, page 1 shows a padlock strip ("first moves unlock after your first try"); after losing, TRY AGAIN opens the screen on the first-moves page.
+- [ ] **Daily:** the Daily badge shows "!" until today's challenge is won, then "OK"; the win panel says DAILY CHALLENGE DONE (+100 coins, streak).
+- [ ] **Awards:** 12 achievements with progress; new ones appear on the win panel.
+- [ ] **Settings:** SOUND FX and MUSIC each cycle 100% / 60% / 30% / OFF and are remembered.
+- [ ] **Landing page and loader:** one screen, no scrolling; the loader fills the window and shows a loading percentage.
 
 ## Level 78 hint fix
 
