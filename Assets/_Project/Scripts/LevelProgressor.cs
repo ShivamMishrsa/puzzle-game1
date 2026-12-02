@@ -273,6 +273,10 @@ namespace ColorGateBlast
 
         /// <summary>QA hook: stops the countdown clock (slow automated browser tests).</summary>
         public void QaNoClock(string unused) { ClockDisabled = true; }
+        /// <summary>QA only (screenshots): slow motion, e.g. "0.1" so slow headless captures can see shots in flight.</summary>
+        /// <summary>QA only: "1" red laser, "2" missile, fired from the right side of the conveyor.</summary>
+        public void QaDemoShot(string s) { if (monument != null) monument.DemoShot(Vector3.zero, s == "1" ? MonumentManager.ShotLaser : MonumentManager.ShotMissile); }
+        public void QaTimeScale(string s) { float v; if (float.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) Time.timeScale = Mathf.Clamp(v, 0.02f, 1f); }
 
         /// <summary>QA hook: prints the whole board state (cells' screen positions, blocks, turrets, monument) as one JSON line for the real-input test driver.</summary>
         public void QaDump(string unused)

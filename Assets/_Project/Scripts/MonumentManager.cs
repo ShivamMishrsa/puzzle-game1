@@ -2394,7 +2394,7 @@ namespace ColorGateBlast
         /// consistent HP); the pellet / laser animation and the physical break-off follow when it lands.
         /// </summary>
         private float dbgShootT;
-        public bool Shoot(int target, Vector3 from, BlockColor color, bool mega, bool pierce)
+        public bool Shoot(int target, Vector3 from, BlockColor color, bool mega, bool pierce, int style = 0)
         {
             if (Model == null || target < 0) return false;
             int part = MonumentModel.PartOf(target);
@@ -2423,7 +2423,7 @@ namespace ColorGateBlast
             if (pierce && !screwShot) pierced = Model.PierceBehind(part, destroyed, detonated);
 
             firingUntil = Time.time + 0.5f;
-            StartCoroutine(Pellet(from, target, pierced, color, mega, destroyed, detonated, unscrewed));
+            StartCoroutine(Pellet(from, target, pierced, color, mega, destroyed, detonated, unscrewed, style));
             return true;
         }
 
@@ -2522,13 +2522,21 @@ namespace ColorGateBlast
             RefreshLabel(part);
         }
 
-        private IEnumerator Pellet(Vector3 from, int target, int pierced, BlockColor color, bool mega, List<int> destroyed, List<int> detonated, List<int> unscrewed)
+        private IEnumerator Pellet(Vector3 from, int target, int pierced, BlockColor color, bool mega, List<int> destroyed, List<int> detonated, List<int> unscrewed, int style = 0)
         {
             InFlight++;
             int part = MonumentModel.PartOf(target);
             Vector3 to = PartWorld(target);
             GameObject shot = null;
-            if (!mega)
+            if (!mega && style == ShotLaser)
+            {
+                yield return StartCoroutine(RedLaser(from, to));
+            }
+            else if (!mega && style == ShotMissile)
+            {
+                yield return StartCoroutine(Missile(from, to, color));
+            }
+            else if (!mega)
             {
                 shot = Prims.Make("Pellet", root, Prims.Sphere, GameMaterials.UnlitGlow(GameMaterials.ColorOf(color), 3f), from, Vector3.one * 0.2f);
                 float dist = Vector3.Distance(from, to);
@@ -2573,6 +2581,98 @@ namespace ColorGateBlast
 
             if (destroyed.Count > 0) yield return StartCoroutine(BreakSequence(destroyed, detonated, to));
             InFlight--;
+        }
+
+        public const int ShotBullet = 0, ShotLaser = 1, ShotMissile = 2;
+
+        /// <summary>QA only (screenshots): fires a look-only shot of the given style at the first alive part.</summary>
+        public void DemoShot(Vector3 from, int style)
+        {
+            if (Model == null) return;
+            int part = -1;
+            for (int i = 0; i < Model.Parts.Length && part < 0; i++) if (Model.Hp[i] > 0) part = i;
+            if (part < 0) return;
+            Vector3 to = PartWorld(part);
+            from = to + new Vector3(3.2f, 0.5f, -2.6f);
+            if (style == ShotLaser) StartCoroutine(RedLaser(from, to));
+            else if (style == ShotMissile) StartCoroutine(Missile(from, to, Model.Parts[part].color));
+        }
+
+        /// <summary>Visual only: a short red laser zap from the muzzle to the target (white-hot core, fades out).</summary>
+        private IEnumerator RedLaser(Vector3 from, Vector3 to)
+        {
+            GameObject g = new GameObject("RedLaser");
+            g.transform.SetParent(root, false);
+            LineRenderer beam = g.AddComponent<LineRenderer>();
+            beam.positionCount = 2;
+            beam.SetPosition(0, from); beam.SetPosition(1, to);
+            beam.sharedMaterial = GameMaterials.UnlitGlow(new Color(1f, 0.08f, 0.06f), 4f);
+            GameObject cg = new GameObject("Core");
+            cg.transform.SetParent(g.transform, false);
+            LineRenderer core = cg.AddComponent<LineRenderer>();
+            core.positionCount = 2;
+            core.SetPosition(0, from); core.SetPosition(1, to);
+            core.sharedMaterial = GameMaterials.UnlitGlow(new Color(1f, 0.85f, 0.8f), 4f);
+            if (FXManager.Instance != null) FXManager.Instance.Burst(FxKind.Spark, from, 3, new Color(1f, 0.2f, 0.15f), 2.5f, 0.6f);
+            float t = 0f;
+            bool sparked = false;
+            while (t < 1f)
+            {
+                t += Time.deltaTime / 0.22f;
+                float w = Mathf.Lerp(1f, 0.1f, Mathf.Clamp01(t));
+                beam.startWidth = 0.34f * w; beam.endWidth = 0.24f * w;
+                core.startWidth = 0.13f * w; core.endWidth = 0.09f * w;
+                if (!sparked && t > 0.3f)
+                {
+                    sparked = true;
+                    if (FXManager.Instance != null) FXManager.Instance.Burst(FxKind.Spark, to, 5, new Color(1f, 0.25f, 0.15f), 3.5f, 0.8f);
+                }
+                yield return null;
+            }
+            Destroy(g);
+        }
+
+        /// <summary>Visual only: a little rocket that arcs up to the target, leaving a smoke trail, and bursts into flame.</summary>
+        private IEnumerator Missile(Vector3 from, Vector3 to, BlockColor color)
+        {
+            GameObject m = new GameObject("Missile");
+            m.transform.SetParent(root, false);
+            m.transform.position = from;
+            m.transform.localScale = Vector3.one * 2f;
+            Prims.Make("Body", m.transform, Prims.Capsule, GameMaterials.UnlitGlow(new Color(0.85f, 0.87f, 0.9f), 1.2f), Vector3.zero, new Vector3(0.13f, 0.17f, 0.13f), new Vector3(90f, 0f, 0f));
+            Prims.Make("Nose", m.transform, Prims.Sphere, GameMaterials.UnlitGlow(GameMaterials.ColorOf(color), 2.4f), new Vector3(0f, 0f, 0.15f), Vector3.one * 0.13f);
+            Prims.Make("Fin", m.transform, Prims.Cube, GameMaterials.UnlitGlow(new Color(0.9f, 0.15f, 0.1f), 1.6f), new Vector3(0f, 0f, -0.13f), new Vector3(0.26f, 0.03f, 0.08f));
+            Prims.Make("Fin2", m.transform, Prims.Cube, GameMaterials.UnlitGlow(new Color(0.9f, 0.15f, 0.1f), 1.6f), new Vector3(0f, 0f, -0.13f), new Vector3(0.03f, 0.26f, 0.08f));
+            Prims.Make("Flame", m.transform, Prims.Sphere, GameMaterials.UnlitGlow(new Color(1f, 0.6f, 0.1f), 4f), new Vector3(0f, 0f, -0.24f), new Vector3(0.09f, 0.09f, 0.16f));
+            Vector3 side = Vector3.Cross(Vector3.up, (to - from).normalized);
+            Vector3 ctrl = (from + to) * 0.5f + Vector3.up * 1.6f + side * UnityEngine.Random.Range(-0.8f, 0.8f);
+            float dur = Mathf.Clamp(Vector3.Distance(from, to) / 14f, 0.28f, 0.48f);
+            float t = 0f, puff = 0f;
+            Vector3 prev = from;
+            while (t < 1f)
+            {
+                t += Time.deltaTime / dur;
+                float u = Mathf.Clamp01(t);
+                Vector3 p = (1f - u) * (1f - u) * from + 2f * (1f - u) * u * ctrl + u * u * to;
+                if ((p - prev).sqrMagnitude > 1e-6f) m.transform.rotation = Quaternion.LookRotation(p - prev, Vector3.up);
+                m.transform.position = p;
+                puff -= Time.deltaTime;
+                if (puff <= 0f && FXManager.Instance != null)
+                {
+                    puff = 0.035f;
+                    FXManager.Instance.Burst(FxKind.Smoke, prev, 1, new Color(0.9f, 0.9f, 0.9f, 0.8f), 0.3f, 0.9f);
+                }
+                prev = p;
+                yield return null;
+            }
+            Destroy(m);
+            if (FXManager.Instance != null)
+            {
+                FXManager.Instance.Burst(FxKind.Fire, to, 7, new Color(1f, 0.55f, 0.1f), 2.4f, 0.8f);
+                FXManager.Instance.Burst(FxKind.Spark, to, 10, new Color(1f, 0.8f, 0.3f), 5f, 0.8f);
+                FXManager.Instance.Burst(FxKind.Smoke, to, 3, new Color(0.35f, 0.35f, 0.35f), 1.2f, 0.9f);
+            }
+            if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.Tnt, UnityEngine.Random.Range(1.5f, 1.8f), 0.3f);
         }
 
         private IEnumerator BreakSequence(List<int> destroyed, List<int> detonated, Vector3 impactPoint)

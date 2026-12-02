@@ -39,6 +39,7 @@ namespace ColorGateBlast
         private float scaleMul = 1f;
         private Vector3 pos;
         private float nextPing;
+        private int shotN;
 
         public Vector3 Position { get { return pos; } }
 
@@ -246,7 +247,10 @@ namespace ColorGateBlast
             if (flat.sqrMagnitude > 0.001f) head.rotation = Quaternion.LookRotation(flat.normalized, Vector3.up);
 
             Vector3 muzzle = head.position + head.forward * 0.9f;
-            bool hit = monument.Shoot(part, muzzle, Color, IsMega, Piercing);
+            // a mixture of shots: bullet, red laser, missile (looks only - every shot does the same one hit)
+            int style = ShotPattern[(shotN + (int)Color) % ShotPattern.Length];
+            bool hit = monument.Shoot(part, muzzle, Color, IsMega, Piercing, style);
+            if (hit) shotN++;
             if (hit)
             {
                 if (!track.FreeAmmoActive)
@@ -272,10 +276,22 @@ namespace ColorGateBlast
                         if (Random.value < 0.15f) FXManager.Instance.Burst(FxKind.Splinter, tp, 2, GameMaterials.ColorOf(Color), 3f, 0.7f);
                     }
                 }
-                if (SoundSynth.Instance != null) SoundSynth.Instance.Play(IsMega ? Sfx.Laser : Sfx.TurretShoot, IsMega ? Random.Range(0.95f, 1.1f) : Random.Range(0.9f, 1.15f), IsMega ? 0.5f : 0.6f);
+                if (SoundSynth.Instance != null)
+                {
+                    if (IsMega) SoundSynth.Instance.Play(Sfx.Laser, Random.Range(0.95f, 1.1f), 0.5f);
+                    else if (style == MonumentManager.ShotLaser) SoundSynth.Instance.Play(Sfx.Laser, Random.Range(1.3f, 1.5f), 0.45f);
+                    else if (style == MonumentManager.ShotMissile) SoundSynth.Instance.Play(Sfx.SteamHiss, Random.Range(1.4f, 1.7f), 0.4f);
+                    else SoundSynth.Instance.Play(Sfx.TurretShoot, Random.Range(0.9f, 1.15f), 0.6f);
+                }
             }
             fireTimer = IsMega ? 0.09f : (track.OverdriveActive ? 0.18f : 0.42f);
         }
+
+        private static readonly int[] ShotPattern =
+        {
+            MonumentManager.ShotBullet, MonumentManager.ShotLaser, MonumentManager.ShotBullet, MonumentManager.ShotMissile,
+            MonumentManager.ShotLaser, MonumentManager.ShotBullet, MonumentManager.ShotMissile, MonumentManager.ShotLaser,
+        };
 
         public IEnumerator MergePop()
         {
