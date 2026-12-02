@@ -308,6 +308,9 @@ namespace ColorGateBlast
             Img(tip.rectTransform, "Bulb", HudSkin.Disc, new Color(1f, 0.82f, 0.25f), new Vector2(62, 62), new Vector2(0f, 0.5f), new Vector2(70, 0));
             splashTip = Label(tip.rectTransform, Tips[0], 30, new Color(0.96f, 0.9f, 0.78f), new Vector2(0.5f, 0.5f), new Vector2(40, 0), new Vector2(740, 100), false);
             splashTip.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // kept simple: no "brain puzzle" pill and no tip under the loading bar
+            pill.gameObject.SetActive(false);
+            tip.gameObject.SetActive(false);
         }
 
         private RectTransform[] splashBuddies;
