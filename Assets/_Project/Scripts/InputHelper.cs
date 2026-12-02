@@ -9,6 +9,20 @@ namespace ColorGateBlast
     /// <summary>Single pointer abstraction (mouse or first touch) that works with either input backend.</summary>
     public static class InputHelper
     {
+        /// <summary>Android Back button (the Input System reports it as Escape), or Esc on a keyboard.</summary>
+        public static bool BackPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                Keyboard k = Keyboard.current;
+                return k != null && k.escapeKey.wasPressedThisFrame;
+#else
+                return Input.GetKeyDown(KeyCode.Escape);
+#endif
+            }
+        }
+
         public static bool PressedThisFrame
         {
             get

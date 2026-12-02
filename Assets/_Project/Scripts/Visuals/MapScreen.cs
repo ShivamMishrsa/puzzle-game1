@@ -27,6 +27,9 @@ namespace ColorGateBlast
             "Alarm Clock Alley", "Cassette Cove", "Rotary Ridge", "Pocket Watch Pond", "Espresso Estate", "Camera Canyon", "Typewriter Town",
             "Gramophone Glen", "Orrery Observatory", "Tourbillon Tower", "Clocktower Court", "Automaton Arcade", "Organ Loft", "Locomotive Yard", "Submarine Dock"
         };
+        /// <summary>Name of world <paramref name="i"/> (0-based, ten levels each).</summary>
+        public static string WorldName(int i) { return WorldNames[Mathf.Clamp(i, 0, WorldNames.Length - 1)]; }
+
         private static readonly Color[] WorldTints =
         {
             new Color(0.80f, 0.94f, 0.78f), new Color(0.98f, 0.90f, 0.74f), new Color(0.86f, 0.82f, 0.98f), new Color(0.78f, 0.90f, 0.98f),
@@ -511,6 +514,7 @@ namespace ColorGateBlast
             BuildSideButtons();
             BuildSettings();
             BuildAchievements();
+            BuildQuitCard();
         }
 
         private Image nodeBaseProxy;
@@ -673,9 +677,51 @@ namespace ColorGateBlast
             settingsPanel.gameObject.SetActive(false);
         }
 
+        /// <summary>Opens the settings card (used when the landing page's Settings button starts the game).</summary>
+        public void OpenSettings() { if (!settingsPanel.gameObject.activeSelf) ToggleSettings(); }
+
         private void ToggleSettings() { settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf); if (settingsPanel.gameObject.activeSelf) { settingsPanel.SetAsLastSibling(); RefreshSettingsLabels(); } }
 
-        private RectTransform achPanel, achList;
+        private RectTransform achPanel, achList, quitPanel;
+
+        /// <summary>True while the splash (loading) screen is showing.</summary>
+        public bool SplashShowing { get { return splash != null && splash.gameObject.activeSelf; } }
+
+        /// <summary>Back button on the map: closes the top-most overlay (quit card, awards, settings). False if none was open.</summary>
+        public bool CloseTopOverlay()
+        {
+            if (quitPanel != null && quitPanel.gameObject.activeSelf) { quitPanel.gameObject.SetActive(false); return true; }
+            if (achPanel != null && achPanel.gameObject.activeSelf) { achPanel.gameObject.SetActive(false); return true; }
+            if (settingsPanel != null && settingsPanel.gameObject.activeSelf) { settingsPanel.gameObject.SetActive(false); return true; }
+            return false;
+        }
+
+        /// <summary>Back button with nothing else open on the map: "Leave the workshop?" with STAY / QUIT.</summary>
+        public void AskQuit()
+        {
+            quitPanel.gameObject.SetActive(true);
+            quitPanel.SetAsLastSibling();
+        }
+
+        private void BuildQuitCard()
+        {
+            Image dim = Img(mapRoot, "QuitDim", null, new Color(0f, 0f, 0f, 0.6f), Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero);
+            dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one; dim.rectTransform.offsetMin = Vector2.zero; dim.rectTransform.offsetMax = Vector2.zero;
+            dim.raycastTarget = true;
+            quitPanel = dim.rectTransform;
+            Image card = Img(quitPanel, "Card", HudSkin.Plate, new Color(0.96f, 0.92f, 0.82f), new Vector2(820f, 560f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            card.type = Image.Type.Sliced;
+            Label(card.rectTransform, "LEAVE THE WORKSHOP?", 54, new Color(0.3f, 0.18f, 0.1f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(760f, 90f), false);
+            Label(card.rectTransform, "Your progress is saved.", 36, new Color(0.45f, 0.3f, 0.12f), new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(760f, 60f), false);
+            MakeButton(card.rectTransform, "STAY", 44, new Color(0.25f, 0.72f, 0.35f), new Vector2(0.5f, 0f), new Vector2(-180f, 110f), new Vector2(320f, 120f), delegate { quitPanel.gameObject.SetActive(false); });
+            MakeButton(card.rectTransform, "QUIT", 44, new Color(0.88f, 0.33f, 0.28f), new Vector2(0.5f, 0f), new Vector2(180f, 110f), new Vector2(320f, 120f), delegate
+            {
+                quitPanel.gameObject.SetActive(false);
+                PlayerPrefs.Save();
+                Application.Quit();
+            });
+            quitPanel.gameObject.SetActive(false);
+        }
         private Text achTitle;
 
         private void BuildAchievements()

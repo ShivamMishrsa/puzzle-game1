@@ -85,6 +85,9 @@ namespace ColorGateBlast
         /// index.html?pitch=55&amp;dist=27&amp;tx=0&amp;ty=0.8&amp;tz=1.5&amp;mz=4.5&amp;level=21
         /// (handy for tuning the camera without rebuilding).
         /// </summary>
+        private string urlOpen = "";
+        private bool urlGo;
+
         private void ApplyUrlOverrides()
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -96,6 +99,8 @@ namespace ColorGateBlast
             {
                 string[] kv = pairs[i].Split('=');
                 if (kv.Length != 2) continue;
+                if (kv[0] == "open") { urlOpen = kv[1]; continue; }   // from the landing page: map / howto / settings
+                if (kv[0] == "go") { urlGo = kv[1] == "1"; continue; } // from the landing page's Play button: straight into the saved level
                 float v;
                 if (!float.TryParse(kv[1], NumberStyles.Float, CultureInfo.InvariantCulture, out v)) continue;
                 switch (kv[0])
@@ -155,10 +160,11 @@ namespace ColorGateBlast
                 return;
             }
 
+            WebBridge.SaveProgress(PlayerPrefs.GetInt(LevelPref, 1), levels[levels.Length - 1].LevelNumber);
             int wanted = urlLevel > 0 ? urlLevel : PlayerPrefs.GetInt(LevelPref, 1);
             int start = 0;
             for (int i = 0; i < levels.Length; i++) if (levels[i].LevelNumber <= wanted) start = i;
-            skipMenu = urlLevel > 0;
+            skipMenu = urlLevel > 0 || urlGo;
 #if UNITY_EDITOR
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-cgbBot") >= 0) skipMenu = true;
 #endif
@@ -169,7 +175,12 @@ namespace ColorGateBlast
                 state = GameState.Preparing;
                 grid.InputEnabled = false;
                 ui.Map.SetBuiltLevels(levels != null ? levels.Length : 0);
-                ui.Map.ShowSplash(2.6f, delegate { OpenMap(); });
+                ui.Map.ShowSplash(2.6f, delegate
+                {
+                    OpenMap();
+                    if (urlOpen == "howto") OpenGuide();
+                    else if (urlOpen == "settings") ui.Map.OpenSettings();
+                });
             }
         }
 
@@ -288,7 +299,7 @@ namespace ColorGateBlast
             bool bo = ui != null && ui.Briefing != null && ui.Briefing.PrimaryButtonPoint(out bp);
             Vector2 np = Vector2.zero;
             bool hasNext = bo && ui.Briefing.NextButtonPoint(out np);
-            sb.Append("QADUMP {\"briefing\":" + (bo ? "true" : "false") + ",\"bx\":" + Mathf.RoundToInt(bp.x) + ",\"by\":" + Mathf.RoundToInt(bp.y)
+            sb.Append("QADUMP {\"map\":" + (ui.Map != null && ui.Map.IsOpen ? "true" : "false") + ",\"briefing\":" + (bo ? "true" : "false") + ",\"bx\":" + Mathf.RoundToInt(bp.x) + ",\"by\":" + Mathf.RoundToInt(bp.y)
                 + ",\"nx\":" + (hasNext ? Mathf.RoundToInt(np.x) : 0) + ",\"ny\":" + (hasNext ? Mathf.RoundToInt(np.y) : 0)
                 + ",\"page\":" + (bo ? ui.Briefing.PageIndex : -1) + ",\"pages\":" + (bo ? ui.Briefing.PageCount : 0) + ",\"level\":" + def.levelID + ",\"state\":\"" + state + "\",\"movesLeft\":" + movesLeft + ",\"w\":" + def.GridWidth + ",\"h\":" + def.GridHeight + ",\"sh\":" + Screen.height + ",\"cells\":[");
             for (int y = 0; y < def.GridHeight; y++)
@@ -461,8 +472,45 @@ namespace ColorGateBlast
 
         // ------------------------------------------------------------------ rules
 
+        /// <summary>
+        /// Android Back button (Esc on a keyboard), one step at a time:
+        /// an open overlay on the map closes; a How to Play / help card closes (a level's card goes back to the map);
+        /// inside a level it goes back to the map; on the map itself it asks before quitting (apps only, not the web).
+        /// </summary>
+        private void HandleBack()
+        {
+            if (ui == null || ui.Map == null || levels == null || levels.Length == 0) return;
+            if (ui.Map.SplashShowing) return;
+            if (ui.Map.IsOpen && ui.Map.CloseTopOverlay()) return;
+            if (ui.Briefing != null && ui.Briefing.IsOpen)
+            {
+                if (cardKind == CardKind.Level)
+                {
+                    ui.Briefing.Hide();
+                    cardKind = CardKind.None;
+                    OpenMap();
+                }
+                else ui.Briefing.Close();
+                return;
+            }
+            if (ui.Map.IsOpen)
+            {
+#if !UNITY_WEBGL || UNITY_EDITOR
+                ui.Map.AskQuit();
+#endif
+                return;
+            }
+            OpenMap();
+        }
+
+        /// <summary>QA hook: acts as if the Back button was pressed.</summary>
+        public void QaBack(string unused) { HandleBack(); }
+        /// <summary>QA hook: shows the quit card (the web build never asks, so screenshots need this).</summary>
+        public void QaAskQuit(string unused) { if (ui != null && ui.Map != null && ui.Map.IsOpen) ui.Map.AskQuit(); }
+
         private void Update()
         {
+            if (InputHelper.BackPressed) HandleBack();
             if (state != GameState.Playing || grid.Board == null) return;
 
             bool boardCleared = grid.RemainingBlocks == 0;
@@ -537,6 +585,7 @@ namespace ColorGateBlast
             {
                 PlayerPrefs.SetInt(LevelPref, next);
                 PlayerPrefs.Save();
+                WebBridge.SaveProgress(next, levels[levels.Length - 1].LevelNumber);
             }
             if (def.tier == LevelTier.ChapterBoss)
             {
