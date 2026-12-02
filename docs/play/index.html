@@ -6,18 +6,18 @@
   <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Color Gate Blast</title>
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; background: #120f0f; overflow: hidden; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 24%, #5a3214 0%, #2a160a 45%, #0d0704 100%); }
     body { display: flex; align-items: center; justify-content: center; font-family: system-ui, Segoe UI, Arial, sans-serif; color: #f3eadf; }
     #unity-container { position: relative; }
     #unity-canvas { display: block; background: #120f0f; touch-action: none; }
     #unity-loading-bar { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
       background: radial-gradient(ellipse at 50% 22%, #7a4519 0%, #3a1f0d 38%, #170c06 78%, #0d0704 100%); }
     #unity-loading-bar::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 2px, transparent 2px 46px); opacity: .55; }
-    .gear { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 18px dotted rgba(230,165,60,.22); animation: spin 14s linear infinite; }
-    .gear::after { content: ""; position: absolute; inset: 24px; border-radius: 50%; border: 6px solid rgba(230,165,60,.20); }
-    .g1 { left: -50px; top: 28px; width: 190px; height: 190px; }
-    .g2 { right: -40px; top: 36%; animation-direction: reverse; animation-duration: 10s; }
-    .g3 { left: -30px; bottom: 120px; width: 120px; height: 120px; animation-duration: 9s; }
+    .gear { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 14px dotted rgba(230,165,60,.12); animation: spin 16s linear infinite; }
+    .gear::after { content: ""; position: absolute; inset: 24px; border-radius: 50%; border: 5px solid rgba(230,165,60,.10); }
+    .g1 { left: -80px; top: -70px; width: 200px; height: 200px; }
+    .g2 { right: -70px; bottom: -60px; width: 180px; height: 180px; animation-direction: reverse; animation-duration: 12s; }
+    .g3 { display: none; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .plate { position: relative; padding: 18px 30px 20px; border-radius: 18px; text-align: center; background: linear-gradient(#2a160c, #160b06); border: 5px solid #b98a3a; box-shadow: 0 0 0 3px #5e3a14, 0 14px 40px rgba(0,0,0,.65), 0 0 60px rgba(255,160,50,.25); }
     .plate::before, .plate::after { content: ""; position: absolute; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: #ffd98a; box-shadow: inset -2px -2px 0 #b9852d; }
@@ -30,7 +30,9 @@
     @keyframes bob { 50% { transform: translateY(-10px) rotate(-4deg); } }
     #unity-progress-bar-empty { margin-top: 28px; width: 62%; max-width: 330px; height: 18px; border-radius: 10px; background: #1d1511; border: 3px solid #6a4a22; overflow: hidden; box-shadow: inset 0 3px 6px rgba(0,0,0,.7); }
     #unity-progress-bar-full { width: 0%; height: 100%; background: linear-gradient(#ffcf6a, #ff9a14); box-shadow: 0 0 14px rgba(255,160,40,.8); }
-    #unity-hint { margin-top: 16px; font-size: .85rem; color: #f3dcb0; opacity: .8; letter-spacing: .03em; }
+    .ribbon { margin-top: 14px; padding: 6px 16px; border-radius: 10px; font-size: .8rem; font-weight: 800; letter-spacing: .12em; color: #ffeccc; background: linear-gradient(#8a5a26, #5e3a14); border: 2px solid #b98a3a; }
+    #unity-pct { margin-top: 8px; font-size: .95rem; font-weight: 800; color: #ffc35a; }
+    #unity-hint { margin-top: 10px; padding: 0 24px; font-size: .82rem; color: #f3dcb0; opacity: .75; text-align: center; }
     #unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; color: #111; padding: 10px; display: none; }
     #unity-fullscreen { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 8px; background: #ffffff22; cursor: pointer; text-align: center; line-height: 32px; font-size: 18px; user-select: none; }
   </style>
@@ -42,8 +44,10 @@
       <div class="gear g1"></div><div class="gear g2"></div><div class="gear g3"></div>
       <div class="blocks"><div class="blk"></div><div class="blk"></div><div class="blk"></div></div>
       <div class="plate"><div class="t1">COLOR GATE</div><div class="t2">BLAST</div></div>
+      <div class="ribbon">BRAIN PUZZLE &middot; 150 LEVELS</div>
       <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
-      <div id="unity-hint">Warming up your gears... tap the game once to enable sound.</div>
+      <div id="unity-pct">Loading 0%</div>
+      <div id="unity-hint">Tap the game once to enable sound</div>
     </div>
     <div id="unity-warning"></div>
     <div id="unity-fullscreen" title="Fullscreen">&#x26F6;</div>
@@ -94,6 +98,7 @@
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         document.querySelector("#unity-progress-bar-full").style.width = (100 * progress) + "%";
+        document.querySelector("#unity-pct").textContent = "Loading " + Math.round(100 * progress) + "%";
       }).then(function (unityInstance) {
         document.querySelector("#unity-loading-bar").style.display = "none";
         window.unityInstance = unityInstance;
