@@ -130,7 +130,7 @@ namespace ColorGateBlast
             track.SlotsChanged += RefreshTrackUi;
             track.TurretIdle += OnTurretIdle;
             monument.PartDestroyed += delegate (int p) { ui.SetTargets(monument.AliveCount); };
-            ui.RestartClicked += delegate { StartLevel(levelIndex, false); };
+            ui.RestartClicked += delegate { StartLevel(levelIndex, true); }; // the How to Play screen opens on every start, retries included
             ui.NextClicked += OnNextClicked;
             ui.MapClicked += OpenMap;
             ui.Map.LevelChosen += OnMapLevelChosen;
@@ -138,7 +138,6 @@ namespace ColorGateBlast
             ui.HintClicked += OnHintClicked;
             ui.HelpClicked += OnHelpClicked;
             ui.Briefing.Closed += OnBriefingClosed;
-            ui.Briefing.SkipAllClicked += delegate { PlayerPrefs.SetInt(MapScreen.BriefingsPref, 0); PlayerPrefs.Save(); ui.ShowToast("Briefings off. Turn them back on in Settings."); };
             ui.Map.GuideRequested += OpenGuide;
             ui.ExtraSlotClicked += OnExtraSlotClicked;
             ui.ReviveClicked += OnReviveClicked;
@@ -353,7 +352,7 @@ namespace ColorGateBlast
             grid.InputEnabled = true;
             state = GameState.Playing;
             checkTimer = 0f;
-            if (briefing && !BriefingsOff && MapScreen.BriefingsOn) OpenLevelBriefing();
+            if (briefing && !BriefingsOff) OpenLevelBriefing();
             else
             {
                 // restarts and "briefings off": a one-line reminder (the first sentence of the longer tip when the level has one)

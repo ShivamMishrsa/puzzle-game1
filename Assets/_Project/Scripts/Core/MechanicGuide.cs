@@ -79,6 +79,45 @@ namespace ColorGateBlast
             return i;
         }
 
+        /// <summary>Id of the always-shown "basics" tile on the level briefing (drag a block into its colour gate).</summary>
+        public const int Basics = 99;
+
+        /// <summary>One very short line per mechanic for the picture tiles on the level briefing.</summary>
+        public static string Short(int id)
+        {
+            switch (id)
+            {
+                case Basics: return "Drag each block into the gate of its colour";
+                case Scrap: return "Never moves - go around it";
+                case Big: return "The whole block needs a clear path";
+                case Arrow: return "Slides only along its arrow";
+                case Tnt: return "Hit it: the blast wrecks nearby parts";
+                case Layers: return "Break the outer parts first";
+                case Screw: return "Unscrew it with the screw's colour first";
+                case Chain: return "Each screw needs its own colour";
+                case Ice: return "Frozen until a neighbour leaves";
+                case Crate: return "Can't exit until a neighbour leaves";
+                case Prism: return "Changes colour after every exit";
+                case Key: return "Key block out = padlock opens";
+                case Shutter: return "Opens / closes after every exit";
+                case Pierce: return "Its shots hit two layers deep";
+                case Steam: return "Exit while pressurized: bonus ammo";
+                case Weld: return "Two blocks move as one";
+                case Peel: return "Leaves a small core block behind";
+                case Portal: return "1x1 blocks jump to the twin pad";
+                case Magnet: return "Pulls a resting block one tile in";
+                case Carriage: return "Row shifts one tile after each exit";
+                case Ratchet: return "Enter only in the arrow's direction";
+                case Repulsor: return "Pushes a resting block away";
+                case Coil: return "Pulls or pushes - flips every exit";
+                case Mega: return "Merged turrets pierce a layer";
+                case Overdrive: return "3 same colours in a row = surge";
+                default: return "";
+            }
+        }
+
+        public static string ShortName(int id) { return id == Basics ? "GATES" : (Get(id) != null ? Get(id).name : ""); }
+
         public static Info Get(int id) { return id >= 0 && id < all.Count ? all[id] : null; }
         public static IList<Info> HowTo { get { return howTo; } }
 

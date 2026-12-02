@@ -625,25 +625,17 @@ namespace ColorGateBlast
             dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one; dim.rectTransform.offsetMin = Vector2.zero; dim.rectTransform.offsetMax = Vector2.zero;
             dim.raycastTarget = true;
             settingsPanel = dim.rectTransform;
-            Image card = Img(settingsPanel, "Card", HudSkin.Plate, new Color(0.96f, 0.92f, 0.82f), new Vector2(820f, 920f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            Image card = Img(settingsPanel, "Card", HudSkin.Plate, new Color(0.96f, 0.92f, 0.82f), new Vector2(820f, 800f), new Vector2(0.5f, 0.5f), Vector2.zero);
             card.type = Image.Type.Sliced;
             Label(card.rectTransform, "SETTINGS", 64, new Color(0.3f, 0.18f, 0.1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(700f, 90f), false);
-            Button snd = MakeButton(card.rectTransform, "SOUND: ON", 44, new Color(0.35f, 0.62f, 0.95f), new Vector2(0.5f, 0.5f), new Vector2(0f, 190f), new Vector2(600f, 110f), delegate
+            Button snd = MakeButton(card.rectTransform, "SOUND: ON", 44, new Color(0.35f, 0.62f, 0.95f), new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(600f, 110f), delegate
             {
                 AudioListener.volume = AudioListener.volume > 0.01f ? 0f : 1f;
                 soundLabel.text = AudioListener.volume > 0.01f ? "SOUND: ON" : "SOUND: OFF";
             });
             soundLabel = snd.GetComponentInChildren<Text>();
-            Button brf = MakeButton(card.rectTransform, "LEVEL BRIEFINGS: ON", 36, new Color(0.3f, 0.7f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 50f), new Vector2(600f, 110f), delegate
-            {
-                PlayerPrefs.SetInt(BriefingsPref, BriefingsOn ? 0 : 1);
-                PlayerPrefs.Save();
-                briefingLabel.text = BriefingsOn ? "LEVEL BRIEFINGS: ON" : "LEVEL BRIEFINGS: OFF";
-            });
-            briefingLabel = brf.GetComponentInChildren<Text>();
-            briefingLabel.text = BriefingsOn ? "LEVEL BRIEFINGS: ON" : "LEVEL BRIEFINGS: OFF";
-            MakeButton(card.rectTransform, "HOW TO PLAY", 44, new Color(0.62f, 0.45f, 0.85f), new Vector2(0.5f, 0.5f), new Vector2(0f, -90f), new Vector2(600f, 110f), delegate { if (GuideRequested != null) GuideRequested(); });
-            MakeButton(card.rectTransform, "UNLOCK ALL (TESTING)", 36, new Color(0.9f, 0.55f, 0.25f), new Vector2(0.5f, 0.5f), new Vector2(0f, -230f), new Vector2(600f, 110f), delegate
+            MakeButton(card.rectTransform, "HOW TO PLAY", 44, new Color(0.62f, 0.45f, 0.85f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(600f, 110f), delegate { if (GuideRequested != null) GuideRequested(); });
+            MakeButton(card.rectTransform, "UNLOCK ALL (TESTING)", 36, new Color(0.9f, 0.55f, 0.25f), new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(600f, 110f), delegate
             {
                 PlayerPrefs.SetInt(UnlockAllPref, UnlockAll ? 0 : 1);
                 PlayerPrefs.Save();
@@ -654,7 +646,7 @@ namespace ColorGateBlast
             settingsPanel.gameObject.SetActive(false);
         }
 
-        private void ToggleSettings() { settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf); if (settingsPanel.gameObject.activeSelf) { settingsPanel.SetAsLastSibling(); briefingLabel.text = BriefingsOn ? "LEVEL BRIEFINGS: ON" : "LEVEL BRIEFINGS: OFF"; } }
+        private void ToggleSettings() { settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf); if (settingsPanel.gameObject.activeSelf) settingsPanel.SetAsLastSibling(); }
 
         private int reachedLevel = 1;
 
