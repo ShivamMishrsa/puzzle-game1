@@ -36,6 +36,21 @@ namespace ColorGateBlast
 
         public float MasterVolume = 0.85f;
 
+        // ---- player volume settings (Settings menu): 100% / 60% / 30% / off, saved on this device ----
+        private const string SfxPref = "cgb_vol_sfx", MusicPref = "cgb_vol_music";
+        private static readonly float[] VolumeSteps = { 1f, 0.6f, 0.3f, 0f };
+        private const float BaseSfx = 0.85f, BaseMusic = 0.32f;
+        public int SfxStep { get { return PlayerPrefs.GetInt(SfxPref, 0); } }
+        public int MusicStep { get { return PlayerPrefs.GetInt(MusicPref, 0); } }
+        public static string StepLabel(int step) { return step >= 3 ? "OFF" : Mathf.RoundToInt(VolumeSteps[step] * 100f) + "%"; }
+        public void CycleSfx() { PlayerPrefs.SetInt(SfxPref, (SfxStep + 1) % VolumeSteps.Length); PlayerPrefs.Save(); ApplyVolumes(); }
+        public void CycleMusic() { PlayerPrefs.SetInt(MusicPref, (MusicStep + 1) % VolumeSteps.Length); PlayerPrefs.Save(); ApplyVolumes(); }
+        private void ApplyVolumes()
+        {
+            MasterVolume = BaseSfx * VolumeSteps[Mathf.Clamp(SfxStep, 0, 3)];
+            if (musicSource != null) musicSource.volume = BaseMusic * VolumeSteps[Mathf.Clamp(MusicStep, 0, 3)];
+        }
+
         private AudioSource[] sources;
         private int next;
         private readonly Dictionary<Sfx, AudioClip[]> clips = new Dictionary<Sfx, AudioClip[]>();
@@ -54,6 +69,7 @@ namespace ColorGateBlast
                 sources[i] = s;
             }
             Build();
+            ApplyVolumes();
         }
 
         // ------------------------------------------------------------------ public API

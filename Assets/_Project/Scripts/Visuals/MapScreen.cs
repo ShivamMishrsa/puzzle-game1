@@ -48,7 +48,7 @@ namespace ColorGateBlast
         private RectTransform splash, mapRoot, content, settingsPanel;
         private ScrollRect scroll;
         private Image splashFill;
-        private Text splashText, starsText, trophyText, playText, soundLabel, briefingLabel;
+        private Text splashText, starsText, trophyText, playText, soundLabel, musicLabel, dailyDot, streakDot;
         private Button playButton;
         private RectTransform buddy;
         private readonly Image[] nodeImage = new Image[TotalLevels + 1];
@@ -507,6 +507,7 @@ namespace ColorGateBlast
             BuildBottomBar();
             BuildSideButtons();
             BuildSettings();
+            BuildAchievements();
         }
 
         private Image nodeBaseProxy;
@@ -539,7 +540,7 @@ namespace ColorGateBlast
             Image lvBadge = Img(top, "AvatarLevel", HudSkin.Disc, new Color(0.3f, 0.35f, 0.7f), new Vector2(40f, 40f), new Vector2(0f, 0.5f), new Vector2(76f, -62f));
             avatarLevel = Label(lvBadge.rectTransform, "1", 24, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f), false);
             Color chipCol = new Color(0.42f, 0.24f, 0.12f);
-            Chip(top, "CoinChip", chipCol, new Vector2(0f, 0.5f), new Vector2(330f, 0f), new Vector2(300f, 84f), out coinsText, delegate { if (Toast != null) Toast("Coins come from stars: 10 per star, 50 per chapter boss!"); }, true);
+            Chip(top, "CoinChip", chipCol, new Vector2(0f, 0.5f), new Vector2(330f, 0f), new Vector2(300f, 84f), out coinsText, delegate { if (Toast != null) Toast("Coins: 10 per star, 50 per chapter boss, +" + Progress.DailyReward + " per daily challenge!"); }, true);
             Img(top, "CoinIcon", HudSkin.Disc, new Color(1f, 0.8f, 0.2f), new Vector2(50f, 50f), new Vector2(0f, 0.5f), new Vector2(205f, 0f));
             Chip(top, "StarChip", chipCol, new Vector2(0f, 0.5f), new Vector2(610f, 0f), new Vector2(200f, 84f), out starsText, null, false);
             Img(top, "StarIcon", HudSkin.Star, new Color(1f, 0.84f, 0.2f), new Vector2(54f, 54f), new Vector2(0f, 0.5f), new Vector2(536f, 0f));
@@ -576,8 +577,7 @@ namespace ColorGateBlast
             }
             else
             {
-                Img(t, "Head", HudSkin.Disc, ic, new Vector2(24f, 24f), new Vector2(0.5f, 0.5f), new Vector2(0f, 14f));
-                Img(t, "Body", HudSkin.Blob, ic, new Vector2(46f, 30f), new Vector2(0.5f, 0.5f), new Vector2(0f, -10f));
+                Img(t, "Award", HudSkin.Star, ic, new Vector2(56f, 56f), new Vector2(0.5f, 0.5f), new Vector2(0f, 2f));
             }
             Label(bar, label, 26, selected ? Color.white : new Color(1f, 0.9f, 0.75f), new Vector2(0.5f, 0.5f), new Vector2(x, selected ? -50f : -54f), new Vector2(200f, 36f), false);
         }
@@ -591,9 +591,9 @@ namespace ColorGateBlast
             bar.raycastTarget = true;
             RectTransform br = bar.rectTransform;
             NavTab(br, "Map", 0, true, null);
-            NavTab(br, "Daily", 1, false, delegate { if (Toast != null) Toast("Daily challenges are coming soon!"); });
+            NavTab(br, "Daily", 1, false, OpenDaily);
             NavTab(br, "Shop", 2, false, delegate { if (Toast != null) Toast("The shop is coming soon!"); });
-            NavTab(br, "Profile", 3, false, delegate { if (Toast != null) Toast("Profiles are coming soon!"); });
+            NavTab(br, "Awards", 3, false, ShowAchievements);
             playButton = MakeButton(mapRoot, "PLAY", 60, new Color(0.3f, 0.82f, 0.36f), new Vector2(0.5f, 0f), new Vector2(0f, 215f), new Vector2(760f, 130f), delegate { OnNode(current); });
             playText = playButton.GetComponentInChildren<Text>();
             Img(playButton.GetComponent<Image>().rectTransform, "PlayTri", HudSkin.Star, new Color(1f, 1f, 1f, 0f), Vector2.one, new Vector2(0f, 0.5f), Vector2.zero);
@@ -601,11 +601,15 @@ namespace ColorGateBlast
 
         private void BuildSideButtons()
         {
-            SideBadge("Daily", new Color(0.55f, 0.4f, 0.95f), new Vector2(0f, 1f), new Vector2(80f, -240f), "!", delegate { if (Toast != null) Toast("Daily challenges are coming soon!"); });
-            SideBadge("Streak", new Color(1f, 0.6f, 0.25f), new Vector2(0f, 1f), new Vector2(80f, -400f), "0", delegate { if (Toast != null) Toast("Play every day to build a streak - coming soon!"); });
+            dailyDot = SideBadge("Daily", new Color(0.55f, 0.4f, 0.95f), new Vector2(0f, 1f), new Vector2(80f, -240f), "!", OpenDaily);
+            streakDot = SideBadge("Streak", new Color(1f, 0.6f, 0.25f), new Vector2(0f, 1f), new Vector2(80f, -400f), "0", delegate
+            {
+                int st = Progress.Streak;
+                if (Toast != null) Toast(st > 0 ? "Daily streak: " + st + (st == 1 ? " day" : " days") + " in a row. Keep it going tomorrow!" : "Finish the daily challenge every day to build a streak!");
+            });
         }
 
-        private void SideBadge(string label, Color col, Vector2 anchor, Vector2 pos, string badge, Action click)
+        private Text SideBadge(string label, Color col, Vector2 anchor, Vector2 pos, string badge, Action click)
         {
             Image b = Img(mapRoot, "Side" + label, HudSkin.Plate, col, new Vector2(112f, 112f), anchor, pos);
             b.type = Image.Type.Sliced;
@@ -616,7 +620,21 @@ namespace ColorGateBlast
             Img(b.rectTransform, "Icon", HudSkin.Disc, new Color(1f, 1f, 1f, 0.9f), new Vector2(46f, 46f), new Vector2(0.5f, 0.5f), new Vector2(0f, 6f));
             Label(b.rectTransform, label, 22, Color.white, new Vector2(0.5f, 0f), new Vector2(0f, -16f), new Vector2(150f, 30f), true);
             Image dot = Img(b.rectTransform, "Dot", HudSkin.Disc, label == "Daily" ? new Color(1f, 0.3f, 0.35f) : new Color(0.4f, 0.3f, 0.7f), new Vector2(40f, 40f), new Vector2(1f, 1f), new Vector2(-6f, -6f));
-            Label(dot.rectTransform, badge, 24, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f), false);
+            return Label(dot.rectTransform, badge, 24, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f), false);
+        }
+
+        /// <summary>Daily challenge: replay today's level (one already beaten, picked by the date) for bonus coins and the streak.</summary>
+        private void OpenDaily()
+        {
+            if (Progress.DailyDoneToday)
+            {
+                if (Toast != null) Toast("Today's challenge is done! Come back tomorrow. Streak: " + Progress.Streak);
+                return;
+            }
+            int lv = Progress.DailyLevel();
+            if (lv > available) lv = 1;
+            if (Toast != null) Toast("Daily challenge: win level " + lv + " today for +" + Progress.DailyReward + " coins!");
+            if (LevelChosen != null) LevelChosen(lv);
         }
 
         private void BuildSettings()
@@ -625,17 +643,23 @@ namespace ColorGateBlast
             dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one; dim.rectTransform.offsetMin = Vector2.zero; dim.rectTransform.offsetMax = Vector2.zero;
             dim.raycastTarget = true;
             settingsPanel = dim.rectTransform;
-            Image card = Img(settingsPanel, "Card", HudSkin.Plate, new Color(0.96f, 0.92f, 0.82f), new Vector2(820f, 800f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            Image card = Img(settingsPanel, "Card", HudSkin.Plate, new Color(0.96f, 0.92f, 0.82f), new Vector2(820f, 960f), new Vector2(0.5f, 0.5f), Vector2.zero);
             card.type = Image.Type.Sliced;
             Label(card.rectTransform, "SETTINGS", 64, new Color(0.3f, 0.18f, 0.1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(700f, 90f), false);
-            Button snd = MakeButton(card.rectTransform, "SOUND: ON", 44, new Color(0.35f, 0.62f, 0.95f), new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(600f, 110f), delegate
+            Button sfx = MakeButton(card.rectTransform, "SOUND FX: 100%", 42, new Color(0.35f, 0.62f, 0.95f), new Vector2(0.5f, 0.5f), new Vector2(0f, 240f), new Vector2(600f, 110f), delegate
             {
-                AudioListener.volume = AudioListener.volume > 0.01f ? 0f : 1f;
-                soundLabel.text = AudioListener.volume > 0.01f ? "SOUND: ON" : "SOUND: OFF";
+                if (SoundSynth.Instance != null) SoundSynth.Instance.CycleSfx();
+                RefreshSettingsLabels();
             });
-            soundLabel = snd.GetComponentInChildren<Text>();
-            MakeButton(card.rectTransform, "HOW TO PLAY", 44, new Color(0.62f, 0.45f, 0.85f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(600f, 110f), delegate { if (GuideRequested != null) GuideRequested(); });
-            MakeButton(card.rectTransform, "UNLOCK ALL (TESTING)", 36, new Color(0.9f, 0.55f, 0.25f), new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(600f, 110f), delegate
+            soundLabel = sfx.GetComponentInChildren<Text>();
+            Button mus = MakeButton(card.rectTransform, "MUSIC: 100%", 42, new Color(0.3f, 0.7f, 0.6f), new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(600f, 110f), delegate
+            {
+                if (SoundSynth.Instance != null) SoundSynth.Instance.CycleMusic();
+                RefreshSettingsLabels();
+            });
+            musicLabel = mus.GetComponentInChildren<Text>();
+            MakeButton(card.rectTransform, "HOW TO PLAY", 44, new Color(0.62f, 0.45f, 0.85f), new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(600f, 110f), delegate { if (GuideRequested != null) GuideRequested(); });
+            MakeButton(card.rectTransform, "UNLOCK ALL (TESTING)", 36, new Color(0.9f, 0.55f, 0.25f), new Vector2(0.5f, 0.5f), new Vector2(0f, -180f), new Vector2(600f, 110f), delegate
             {
                 PlayerPrefs.SetInt(UnlockAllPref, UnlockAll ? 0 : 1);
                 PlayerPrefs.Save();
@@ -646,7 +670,60 @@ namespace ColorGateBlast
             settingsPanel.gameObject.SetActive(false);
         }
 
-        private void ToggleSettings() { settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf); if (settingsPanel.gameObject.activeSelf) settingsPanel.SetAsLastSibling(); }
+        private void ToggleSettings() { settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf); if (settingsPanel.gameObject.activeSelf) { settingsPanel.SetAsLastSibling(); RefreshSettingsLabels(); } }
+
+        private RectTransform achPanel, achList;
+        private Text achTitle;
+
+        private void BuildAchievements()
+        {
+            Image dim = Img(mapRoot, "AchDim", null, new Color(0f, 0f, 0f, 0.6f), Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero);
+            dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one; dim.rectTransform.offsetMin = Vector2.zero; dim.rectTransform.offsetMax = Vector2.zero;
+            dim.raycastTarget = true;
+            achPanel = dim.rectTransform;
+            Image card = Img(achPanel, "Card", HudSkin.Plate, new Color(0.96f, 0.92f, 0.82f), new Vector2(960f, 1620f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f));
+            card.type = Image.Type.Sliced;
+            achTitle = Label(card.rectTransform, "ACHIEVEMENTS", 58, new Color(0.3f, 0.18f, 0.1f), new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(880f, 90f), false);
+            GameObject lg = new GameObject("List", typeof(RectTransform));
+            lg.transform.SetParent(card.rectTransform, false);
+            achList = lg.GetComponent<RectTransform>();
+            achList.anchorMin = Vector2.zero; achList.anchorMax = Vector2.one; achList.offsetMin = Vector2.zero; achList.offsetMax = Vector2.zero;
+            MakeButton(card.rectTransform, "CLOSE", 44, new Color(0.45f, 0.45f, 0.5f), new Vector2(0.5f, 0f), new Vector2(0f, 80f), new Vector2(400f, 100f), delegate { achPanel.gameObject.SetActive(false); });
+            achPanel.gameObject.SetActive(false);
+        }
+
+        private void ShowAchievements()
+        {
+            for (int i = achList.childCount - 1; i >= 0; i--) Destroy(achList.GetChild(i).gameObject);
+            int done = 0;
+            for (int i = 0; i < Progress.All.Length; i++)
+            {
+                Progress.Achievement a = Progress.All[i];
+                int v = Mathf.Min(a.value(), a.goal);
+                bool ok = v >= a.goal;
+                if (ok) done++;
+                Image row = Img(achList, "Row" + i, HudSkin.Plate, ok ? new Color(1f, 0.93f, 0.7f) : new Color(0.88f, 0.84f, 0.76f), new Vector2(880f, 104f), new Vector2(0.5f, 1f), new Vector2(0f, -190f - i * 114f));
+                row.type = Image.Type.Sliced;
+                Img(row.rectTransform, "Medal", HudSkin.Disc, ok ? new Color(1f, 0.75f, 0.2f) : new Color(0.6f, 0.58f, 0.55f), new Vector2(76f, 76f), new Vector2(0f, 0.5f), new Vector2(60f, 0f));
+                Img(row.rectTransform, "Star", HudSkin.Star, ok ? Color.white : new Color(1f, 1f, 1f, 0.45f), new Vector2(50f, 50f), new Vector2(0f, 0.5f), new Vector2(60f, 0f));
+                Text n = Label(row.rectTransform, a.name, 34, new Color(0.3f, 0.18f, 0.1f), new Vector2(0f, 0.5f), new Vector2(370f, 20f), new Vector2(500f, 44f), false);
+                n.alignment = TextAnchor.MiddleLeft;
+                Text d = Label(row.rectTransform, a.desc, 26, new Color(0.45f, 0.3f, 0.12f), new Vector2(0f, 0.5f), new Vector2(370f, -22f), new Vector2(500f, 36f), false);
+                d.alignment = TextAnchor.MiddleLeft;
+                Text p = Label(row.rectTransform, ok ? "DONE" : v + " / " + a.goal, 32, ok ? new Color(0.2f, 0.55f, 0.2f) : new Color(0.4f, 0.3f, 0.2f), new Vector2(1f, 0.5f), new Vector2(-90f, 0f), new Vector2(160f, 44f), false);
+                p.alignment = TextAnchor.MiddleRight;
+            }
+            achTitle.text = "ACHIEVEMENTS  " + done + " / " + Progress.All.Length;
+            achPanel.gameObject.SetActive(true);
+            achPanel.SetAsLastSibling();
+        }
+
+        private void RefreshSettingsLabels()
+        {
+            SoundSynth ss = SoundSynth.Instance;
+            soundLabel.text = "SOUND FX: " + SoundSynth.StepLabel(ss != null ? ss.SfxStep : 0);
+            musicLabel.text = "MUSIC: " + SoundSynth.StepLabel(ss != null ? ss.MusicStep : 0);
+        }
 
         private int reachedLevel = 1;
 
@@ -695,7 +772,9 @@ namespace ColorGateBlast
                 }
             }
             starsText.text = stars.ToString();
-            coinsText.text = (stars * 10 + trophies * 50).ToString("N0");
+            coinsText.text = (stars * 10 + trophies * 50 + Progress.BonusCoins).ToString("N0");
+            if (dailyDot != null) dailyDot.text = Progress.DailyDoneToday ? "OK" : "!";
+            if (streakDot != null) streakDot.text = Progress.Streak.ToString();
             trophyText.text = trophies + " / 15";
             avatarLevel.text = Mathf.Max(1, Mathf.Min(reachedLevel, TotalLevels)).ToString();
             playText.text = current <= available ? "PLAY LEVEL " + current : "COMING SOON";
