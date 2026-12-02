@@ -80,9 +80,9 @@
     var buildUrl = "Build";
     var config = {
       arguments: [],
-      dataUrl: buildUrl + "/webout.data.unityweb",
-      frameworkUrl: buildUrl + "/webout.framework.js.unityweb",
-      codeUrl: buildUrl + "/webout.wasm.unityweb",
+      dataUrl: buildUrl + "/d4e1b22b28a09ca1b73162bd22f7ef18.data.unityweb",
+      frameworkUrl: buildUrl + "/86c6f13de9803e503cecf18a1b05fb0a.framework.js.unityweb",
+      codeUrl: buildUrl + "/e7c69e762f083e065d292d1fe5b4a6f6.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "Color Gate Blast",
@@ -93,7 +93,7 @@
 
     document.querySelector("#unity-loading-bar").style.display = "flex";
     var script = document.createElement("script");
-    script.src = buildUrl + "/webout.loader.js";
+    script.src = buildUrl + "/682d1c06b948ee750bd8199f433029ab.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         document.querySelector("#unity-progress-bar-full").style.width = (100 * progress) + "%";

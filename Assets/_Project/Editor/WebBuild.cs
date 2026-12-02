@@ -46,6 +46,7 @@ namespace ColorGateBlast.EditorTools
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
             PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.nameFilesAsHashes = true; // every build gets new file names, so a half-updated site can never mix two versions
             PlayerSettings.WebGL.template = "PROJECT:ColorGateBlast";
             PlayerSettings.defaultWebScreenWidth = 540;
             PlayerSettings.defaultWebScreenHeight = 960;
