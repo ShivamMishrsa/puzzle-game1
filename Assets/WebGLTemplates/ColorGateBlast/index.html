@@ -10,47 +10,163 @@
     body { display: flex; align-items: center; justify-content: center; font-family: system-ui, Segoe UI, Arial, sans-serif; color: #f3eadf; }
     #unity-container { position: relative; }
     #unity-canvas { display: block; background: #120f0f; touch-action: none; }
-    #unity-loading-bar { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
-      background: radial-gradient(ellipse at 50% 22%, #7a4519 0%, #3a1f0d 38%, #170c06 78%, #0d0704 100%); }
-    #unity-loading-bar::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0 2px, transparent 2px 46px); opacity: .55; }
-    .gear { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 14px dotted rgba(230,165,60,.12); animation: spin 16s linear infinite; }
-    .gear::after { content: ""; position: absolute; inset: 24px; border-radius: 50%; border: 5px solid rgba(230,165,60,.10); }
-    .g1 { left: -80px; top: -70px; width: 200px; height: 200px; }
-    .g2 { right: -70px; bottom: -60px; width: 180px; height: 180px; animation-direction: reverse; animation-duration: 12s; }
-    .g3 { display: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .plate { position: relative; padding: 18px 30px 20px; border-radius: 18px; text-align: center; background: linear-gradient(#2a160c, #160b06); border: 5px solid #b98a3a; box-shadow: 0 0 0 3px #5e3a14, 0 14px 40px rgba(0,0,0,.65), 0 0 60px rgba(255,160,50,.25); }
-    .plate::before, .plate::after { content: ""; position: absolute; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: #ffd98a; box-shadow: inset -2px -2px 0 #b9852d; }
-    .plate::before { left: 10px; } .plate::after { right: 10px; }
-    .plate .t1 { font-size: 1.15rem; font-weight: 900; letter-spacing: .18em; color: #ffeccc; text-shadow: 0 2px 0 #4a2a0c; }
-    .plate .t2 { font-size: 2.6rem; font-weight: 900; letter-spacing: .08em; color: #ffa524; text-shadow: 0 3px 0 #5b2e0a, 0 0 22px rgba(255,150,30,.55); line-height: 1.05; }
-    .blocks { display: flex; gap: 10px; margin-bottom: 26px; }
-    .blk { width: 46px; height: 46px; border-radius: 10px; box-shadow: inset 0 0 0 3px rgba(255,255,255,.22), inset 0 -6px 0 rgba(0,0,0,.2), 0 8px 16px rgba(0,0,0,.5); animation: bob 1.6s ease-in-out infinite; }
-    .blk:nth-child(1) { background: #f0a63a; } .blk:nth-child(2) { background: #f06b7e; animation-delay: .25s; } .blk:nth-child(3) { background: #62b8f2; animation-delay: .5s; }
-    @keyframes bob { 50% { transform: translateY(-10px) rotate(-4deg); } }
-    #unity-progress-bar-empty { margin-top: 28px; width: 62%; max-width: 330px; height: 18px; border-radius: 10px; background: #1d1511; border: 3px solid #6a4a22; overflow: hidden; box-shadow: inset 0 3px 6px rgba(0,0,0,.7); }
-    #unity-progress-bar-full { width: 0%; height: 100%; background: linear-gradient(#ffcf6a, #ff9a14); box-shadow: 0 0 14px rgba(255,160,40,.8); }
-    .ribbon { margin-top: 14px; padding: 6px 16px; border-radius: 10px; font-size: .8rem; font-weight: 800; letter-spacing: .12em; color: #ffeccc; background: linear-gradient(#8a5a26, #5e3a14); border: 2px solid #b98a3a; }
-    #unity-pct { margin-top: 8px; font-size: .95rem; font-weight: 800; color: #ffc35a; }
-    #unity-hint { margin-top: 10px; padding: 0 24px; font-size: .82rem; color: #f3dcb0; opacity: .75; text-align: center; }
+    /* full-window wood behind the 412x915 loading design, so no dark strips show around it */
+    #cgb-loading { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(180deg, #B97239 0%, #A9652F 100%); }
+    /* after loading, the full-screen button moves onto the game canvas */
+    #unity-container > #unity-fullscreen { position: absolute !important; right: 8px !important; bottom: 8px !important; width: 36px !important; height: 36px !important; z-index: 2; cursor: pointer; }
     #unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; color: #111; padding: 10px; display: none; }
-    #unity-fullscreen { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 8px; background: #ffffff22; cursor: pointer; text-align: center; line-height: 32px; font-size: 18px; user-select: none; }
   </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFE9C9}a:hover{color:#FFFFFF}
+@keyframes nextPulse{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,178,62,0.25)}50%{box-shadow:inset 0 0 0 2px rgba(255,178,62,0.9),0 0 10px rgba(255,178,62,0.5)}}
+@keyframes gateGlow{0%,100%{opacity:.7}50%{opacity:1}}
+.cg-cell{border-radius:6px;background:#3B4046}
+.cg-next{animation:nextPulse 1.2s ease-in-out infinite}
+@keyframes beltRun{from{transform:translateX(0)}to{transform:translateX(-412px)}}
+@keyframes beltLine{from{background-position:0 0}to{background-position:-24px 0}}
+@keyframes exitRight{0%{transform:translateX(0);opacity:0}10%{opacity:1}30%{transform:translateX(0)}58%{transform:translateX(88px);opacity:1}72%{transform:translateX(140px);opacity:0}100%{transform:translateX(140px);opacity:0}}
+@keyframes exitLeft{0%{transform:translateX(0);opacity:0}10%{opacity:1}30%{transform:translateX(0)}50%{transform:translateX(-44px);opacity:1}64%{transform:translateX(-96px);opacity:0}100%{transform:translateX(-96px);opacity:0}}
+@keyframes gateHitR{0%,52%,80%,100%{opacity:.7;transform:scaleY(1)}62%{opacity:1;transform:scaleY(1.15)}}
+@keyframes gateHitL{0%,44%,72%,100%{opacity:.7;transform:scaleY(1)}54%{opacity:1;transform:scaleY(1.15)}}
+.cg-blk{position:absolute;width:40px;height:40px;box-sizing:border-box;border-radius:9px}
+.cg-blk::after{content:"";position:absolute;inset:6px;background:radial-gradient(circle,rgba(255,255,255,.75) 0 1.6px,rgba(0,0,0,0) 2.2px) 0 0/28px 28px no-repeat,radial-gradient(circle,rgba(255,255,255,.75) 0 1.6px,rgba(0,0,0,0) 2.2px) 100% 0/28px 28px no-repeat;background-size:5px 5px;background-repeat:no-repeat;background-position:0 0,100% 0,0 100%,100% 100%;background-image:radial-gradient(circle,rgba(255,255,255,.7) 1.4px,rgba(0,0,0,0) 2px),radial-gradient(circle,rgba(255,255,255,.7) 1.4px,rgba(0,0,0,0) 2px),radial-gradient(circle,rgba(0,0,0,.25) 1.4px,rgba(0,0,0,0) 2px),radial-gradient(circle,rgba(0,0,0,.25) 1.4px,rgba(0,0,0,0) 2px)}
+.b-red{background:linear-gradient(180deg,#FF7A64,#E5432F);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 #B32E1E,0 3px 4px rgba(0,0,0,.35)}
+.b-yel{background:linear-gradient(180deg,#FFDA5C,#F2B91E);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 #C08C0B,0 3px 4px rgba(0,0,0,.35)}
+.b-blu{background:linear-gradient(180deg,#66ADFF,#2F86E8);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 #1F62B3,0 3px 4px rgba(0,0,0,.35)}
+.b-pur{background:linear-gradient(180deg,#D18BFF,#A24FE0);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 #7A33AE,0 3px 4px rgba(0,0,0,.35)}
+.b-cya{background:linear-gradient(180deg,#8AE6FA,#3EC6E8);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -4px 0 #2394B0,0 3px 4px rgba(0,0,0,.35)}
+.b-iron{background:repeating-linear-gradient(135deg,#9AA2AA 0 6px,#7E868E 6px 12px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 #5C636A,0 3px 4px rgba(0,0,0,.35)}
+.b-iron::after{display:none}
+.motion-off *{animation:none !important}
+@media (prefers-reduced-motion: reduce){.cgb-root *{animation:none !important}}
+.cg-fs:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+</style>
+<style>
+#unity-loading-bar{position:absolute!important;left:50%;top:50%;transform-origin:center center}
+</style>
 </head>
 <body>
   <div id="unity-container">
     <canvas id="unity-canvas" tabindex="-1"></canvas>
-    <div id="unity-loading-bar">
-      <div class="gear g1"></div><div class="gear g2"></div><div class="gear g3"></div>
-      <div class="blocks"><div class="blk"></div><div class="blk"></div><div class="blk"></div></div>
-      <div class="plate"><div class="t1">COLOR GATE</div><div class="t2">BLAST</div></div>
-      <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
-      <div id="unity-pct">Loading 0%</div>
-      <div id="unity-hint">Tap the game once to enable sound</div>
-    </div>
     <div id="unity-warning"></div>
-    <div id="unity-fullscreen" title="Fullscreen">&#x26F6;</div>
   </div>
+  <div id="cgb-loading">
+<div id="unity-loading-bar" class="cgb-root" style="width: 412px; height: 915px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'Rubik', system-ui, sans-serif; color: #FFE9C9; background: radial-gradient(360px 420px at 50% 40%, rgba(255,214,160,0.30), rgba(255,214,160,0) 70%), radial-gradient(130% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(70,30,8,0.45) 100%), repeating-linear-gradient(91deg, rgba(110,50,15,0.12) 0px, rgba(110,50,15,0.12) 2px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 11px), repeating-linear-gradient(89deg, rgba(255,225,180,0.07) 0px, rgba(255,225,180,0.07) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 27px), linear-gradient(180deg, #B97239 0%, #A9652F 100%);">
+
+  <!-- loose screws -->
+  <div aria-hidden="true" style="position: absolute; left: 22px; top: 140px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F2F4F6, #9AA2AA); box-shadow: 0 2px 2px rgba(0,0,0,0.35);"><div style="position: absolute; left: 2px; top: 5px; width: 8px; height: 2px; background: #6E767E; transform: rotate(35deg);"></div></div>
+  <div aria-hidden="true" style="position: absolute; left: 380px; top: 700px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F2F4F6, #9AA2AA); box-shadow: 0 2px 2px rgba(0,0,0,0.35);"><div style="position: absolute; left: 1px; top: 4px; width: 8px; height: 2px; background: #6E767E; transform: rotate(-20deg);"></div></div>
+
+
+  <!-- live: conveyor belt carrying blocks -->
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 140px; height: 64px; overflow: hidden; background: linear-gradient(180deg, #C9CFD4 0px, #9AA2AA 5px, #6B7279 6px, #5F666D 58px, #9AA2AA 59px, #C9CFD4 64px); box-shadow: 0 8px 14px -6px rgba(40,15,0,0.55);">
+    <div style="position: absolute; left: 0; right: 0; top: 31px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 12px, rgba(0,0,0,0) 12px 24px); animation: beltLine 0.9s linear infinite;"></div>
+    <div style="position: absolute; left: 0; top: 0; width: 824px; height: 64px; animation: beltRun 9s linear infinite;"><div class="cg-blk b-red" style="left: 31px; top: 12px;"></div><div class="cg-blk b-yel" style="left: 134px; top: 12px;"></div><div class="cg-blk b-blu" style="left: 237px; top: 12px;"></div><div class="cg-blk b-pur" style="left: 340px; top: 12px;"></div><div class="cg-blk b-red" style="left: 443px; top: 12px;"></div><div class="cg-blk b-yel" style="left: 546px; top: 12px;"></div><div class="cg-blk b-blu" style="left: 649px; top: 12px;"></div><div class="cg-blk b-pur" style="left: 752px; top: 12px;"></div></div>
+  </div>
+
+  <!-- nameplate, same as the start screen -->
+  <div style="position: absolute; left: 44px; right: 44px; top: 260px; height: 150px; box-sizing: border-box; padding: 10px; border-radius: 20px; background: linear-gradient(180deg, #EEF1F3 0%, #C3CAD0 55%, #A9B1B8 100%); box-shadow: 0 3px 0 #7E868E, 0 14px 24px -10px rgba(40,15,0,0.6);">
+    <div aria-hidden="true" style="position: absolute; left: 9px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF, #8D959D);"></div>
+    <div aria-hidden="true" style="position: absolute; right: 9px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF, #8D959D);"></div>
+    <div aria-hidden="true" style="position: absolute; left: 9px; bottom: 9px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF, #8D959D);"></div>
+    <div aria-hidden="true" style="position: absolute; right: 9px; bottom: 9px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF, #8D959D);"></div>
+    <div style="height: 100%; border-radius: 12px; background: linear-gradient(180deg, #1B1F23 0%, #262B30 100%); box-shadow: inset 0 3px 6px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; justify-content: center;">
+      <div style="font-family: 'Russo One', sans-serif; font-size: 17px; letter-spacing: 0.3em; margin-left: 0.3em; color: #C5CBD1;">COLOR GATE</div>
+      <h1 style="margin: 2px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 64px; line-height: 1; letter-spacing: 0.04em; color: #FFB23E; text-shadow: 0 0 14px rgba(255,160,40,0.55), 0 0 2px rgba(255,200,120,0.9);">BLAST</h1>
+    </div>
+  </div>
+
+  <!-- progress: a steel tray filling with blocks, ending at a gate -->
+  <div role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" id="unity-progress-bar-empty" aria-valuenow="0" style="position: absolute; left: 36px; top: 470px; width: 340px; height: 52px; box-sizing: border-box; padding: 8px 22px 8px 10px; border-radius: 14px; background: linear-gradient(160deg, #E6EAED 0%, #C2C9CF 100%); box-shadow: 0 4px 0 #8F979F, 0 10px 16px -6px rgba(40,15,0,0.55);">
+    <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; height: 100%;">
+              <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+        <div class="cg-cell"></div>
+    </div>
+    <div aria-hidden="true" style="position: absolute; right: 7px; top: 10px; width: 8px; height: 32px; border-radius: 4px; background: #4FD6F5; box-shadow: 0 0 10px #4FD6F5; animation: gateGlow 1.6s ease-in-out infinite;"></div>
+  </div>
+
+  <!-- amber counter, like the in-game HUD -->
+  <div style="position: absolute; left: 0; right: 0; top: 546px; display: flex; justify-content: center;">
+    <div style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 8px 0 16px; border-radius: 12px; background: linear-gradient(180deg, #EEF1F3 0%, #B9C0C7 100%); box-shadow: 0 3px 0 #7E868E;">
+      <span style="font-weight: 600; font-size: 15px; color: #2B3138;">Warming up your gears</span>
+      <span style="min-width: 58px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; background: #1E2226; display: flex; align-items: center; justify-content: center; font-family: 'Russo One', sans-serif; font-size: 17px; color: #FFB23E; text-shadow: 0 0 8px rgba(255,160,40,0.6);" id="unity-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- live: mini board, blocks leaving through matching gates -->
+  <div aria-hidden="true" style="position: absolute; left: 72px; top: 612px; width: 268px; height: 136px; border-radius: 18px; background: #6B7279; box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 10px 18px -8px rgba(40,15,0,0.6);">
+    <div style="position: absolute; left: 254px; top: 26px; width: 8px; height: 40px; border-radius: 4px; background: #FF5A43; box-shadow: 0 0 10px #FF5A43; animation: gateHitR 5s ease-in-out infinite;"></div>
+    <div style="position: absolute; left: 6px; top: 70px; width: 8px; height: 40px; border-radius: 4px; background: #3D95FF; box-shadow: 0 0 10px #3D95FF; animation: gateHitL 5s ease-in-out 2.5s infinite;"></div>
+    <div style="position: absolute; left: 16px; top: 16px; width: 236px; height: 104px; border-radius: 12px; background: linear-gradient(160deg, #E6EAED 0%, #B9C0C7 100%); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);">
+      <div style="position: absolute; left: 6px; top: 6px; display: grid; grid-template-columns: repeat(5, 40px); grid-auto-rows: 40px; gap: 4px; padding: 4px;">
+        <div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div>
+        <div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div>
+      </div>
+      <div class="cg-blk b-yel" style="left: 10px; top: 10px;"></div>
+      <div class="cg-blk b-red" style="left: 98px; top: 10px; animation: exitRight 5s ease-in-out infinite;"></div>
+      <div class="cg-blk b-blu" style="left: 54px; top: 54px; animation: exitLeft 5s ease-in-out 2.5s infinite;"></div>
+      <div class="cg-blk b-cya" style="left: 98px; top: 54px;"></div>
+      <div class="cg-blk b-pur" style="left: 142px; top: 54px;"></div>
+      <div class="cg-blk b-iron" style="left: 186px; top: 54px;"></div>
+    </div>
+  </div>
+
+  <p id="unity-hint" style="position: absolute; left: 0; right: 0; top: 820px; margin: 0; text-align: center; font-size: 13px; font-weight: 500; color: #FFE9C9; text-shadow: 0 1px 2px rgba(40,15,0,0.8);">Tap the game once to enable sound</p>
+
+  <button id="unity-fullscreen" class="cg-fs" aria-label="Full screen" style="position: absolute; right: 16px; bottom: 20px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(30,14,4,0.55); display: flex; align-items: center; justify-content: center; color: #FFE9C9;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg>
+  </button>
+</div>
+  </div>
+<script>
+(function () {
+  var COLORS = [
+    ['#FF7A64', '#E5432F', '#B32E1E'],
+    ['#FFDA5C', '#F2B91E', '#C08C0B'],
+    ['#66ADFF', '#2F86E8', '#1F62B3'],
+    ['#D18BFF', '#A24FE0', '#7A33AE'],
+    ['#8AE6FA', '#3EC6E8', '#2394B0']
+  ];
+
+  window.cgbSetProgress = function (p) {
+    var pct = Math.max(0, Math.min(100, Math.round(p * 100)));
+    var filled = Math.floor(pct / 10);
+    document.querySelectorAll('#unity-loading-bar .cg-cell').forEach(function (cell, i) {
+      cell.classList.toggle('cg-next', i === filled);
+      if (i < filled) {
+        var c = COLORS[i % COLORS.length];
+        cell.style.background = 'linear-gradient(180deg,' + c[0] + ' 0%,' + c[1] + ' 100%)';
+        cell.style.boxShadow = 'inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 ' + c[2] + ', 0 2px 3px rgba(0,0,0,.3)';
+      } else {
+        cell.style.background = '#3B4046';
+        cell.style.boxShadow = 'none';
+      }
+    });
+    document.getElementById('unity-pct').textContent = pct + '%';
+    document.getElementById('unity-progress-bar-empty').setAttribute('aria-valuenow', pct);
+  };
+
+  window.cgbFit = function () {
+    var s = Math.min(window.innerWidth / 412, window.innerHeight / 915);
+    document.getElementById('unity-loading-bar').style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  };
+
+  window.addEventListener('resize', cgbFit);
+  cgbFit();
+  cgbSetProgress(0);
+})();
+</script>
   <script>
     var canvas = document.querySelector("#unity-canvas");
     var container = document.querySelector("#unity-container");
@@ -91,17 +207,35 @@
       showBanner: unityShowBanner
     };
 
-    document.querySelector("#unity-loading-bar").style.display = "flex";
+    document.querySelector("#unity-loading-bar").style.display = "block";
+    // full screen (toggle) for the whole page; if the browser refuses (e.g. iPhone), nothing happens - no error pop-up
+    function cgbFullscreen() {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) { var q = ex.call(document); if (q && q.catch) q.catch(function () {}); }
+          return;
+        }
+        var el = document.documentElement;
+        var p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) { }
+    }
+    document.querySelector("#unity-fullscreen").onclick = cgbFullscreen;
     var script = document.createElement("script");
     script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
-        document.querySelector("#unity-progress-bar-full").style.width = (100 * progress) + "%";
-        document.querySelector("#unity-pct").textContent = "Loading " + Math.round(100 * progress) + "%";
+        cgbSetProgress(progress);
       }).then(function (unityInstance) {
+        cgbSetProgress(1);
         document.querySelector("#unity-loading-bar").style.display = "none";
+        document.querySelector("#cgb-loading").style.display = "none";
         window.unityInstance = unityInstance;
-        document.querySelector("#unity-fullscreen").onclick = function () { unityInstance.SetFullscreen(1); };
+        // keep the full-screen button for the game: move it from the loading screen onto the canvas
+        var fs = document.querySelector("#unity-fullscreen");
+        container.appendChild(fs);
+        fs.onclick = cgbFullscreen; // the canvas re-fits itself on resize
       }).catch(function (message) { alert(message); });
     };
     document.body.appendChild(script);

@@ -175,12 +175,17 @@ namespace ColorGateBlast
                 state = GameState.Preparing;
                 grid.InputEnabled = false;
                 ui.Map.SetBuiltLevels(levels != null ? levels.Length : 0);
-                ui.Map.ShowSplash(2.6f, delegate
+                Action afterSplash = delegate
                 {
                     OpenMap();
                     if (urlOpen == "howto") OpenGuide();
                     else if (urlOpen == "settings") ui.Map.OpenSettings();
-                });
+                };
+#if UNITY_WEBGL && !UNITY_EDITOR
+                afterSplash(); // the web page's own workshop loading screen has just been shown: straight to the map
+#else
+                ui.Map.ShowSplash(2.6f, afterSplash); // apps: the in-game splash is the loading screen
+#endif
             }
         }
 
