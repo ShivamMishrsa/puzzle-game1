@@ -364,6 +364,9 @@ namespace ColorGateBlast
 
         // ------------------------------------------------------------------ briefing cards
 
+        private bool justFailed;
+        private string winExtra = "";
+
         private void OpenLevelBriefing()
         {
             int present = MechanicGuide.Detect(def);
@@ -374,7 +377,8 @@ namespace ColorGateBlast
             PlayerPrefs.Save();
             cardKind = CardKind.Level;
             grid.InputEnabled = false;
-            ui.Briefing.ShowLevel(def, present & ~seen, present, howTo);
+            ui.Briefing.ShowLevel(def, present & ~seen, present, howTo, Progress.FirstMovesUnlocked(def.levelID), justFailed);
+            justFailed = false;
         }
 
         /// <summary>The "?" button: reread this level's briefing; the board and the clock pause while it is open.</summary>
@@ -383,7 +387,7 @@ namespace ColorGateBlast
             if (state != GameState.Playing || cardKind != CardKind.None || adBusy || grid.IsDragging) return;
             cardKind = CardKind.Review;
             grid.InputEnabled = false;
-            ui.Briefing.ShowReview(def, MechanicGuide.Detect(def));
+            ui.Briefing.ShowReview(def, MechanicGuide.Detect(def), Progress.FirstMovesUnlocked(def.levelID));
         }
 
         private void OpenGuide()
@@ -519,6 +523,11 @@ namespace ColorGateBlast
             int stars = movesUsed <= par ? 3 : (movesUsed <= par + (def.moveLimit - par) / 2 ? 2 : 1);
 
             MapScreen.SetStars(def.levelID, stars);
+            winExtra = "";
+            if (def.levelID == Progress.DailyLevel() && Progress.CompleteDaily())
+                winExtra += "\nDAILY CHALLENGE DONE!  +" + Progress.DailyReward + " coins  -  streak " + Progress.Streak + (Progress.Streak == 1 ? " day" : " days");
+            List<string> ach = Progress.NewlyUnlocked();
+            if (ach.Count > 0) winExtra += "\nACHIEVEMENT" + (ach.Count > 1 ? "S" : "") + ": " + string.Join(", ", ach.ToArray());
             int next = def.levelID + 1;
             if (next > PlayerPrefs.GetInt(LevelPref, 1))
             {
@@ -551,13 +560,16 @@ namespace ColorGateBlast
                 for (int c = 1; c <= 15; c++) if (PlayerPrefs.GetInt("cgb_trophy_" + c, 0) == 1) trophies++;
                 reward += "\nTrophy shelf: " + trophies + " chapter trophies";
             }
-            ui.ShowWin(stars, movesUsed, def.parMoves, levelIndex + 1 < levels.Length, reward);
+            reward = (reward ?? "") + winExtra;
+            ui.ShowWin(stars, movesUsed, def.parMoves, levelIndex + 1 < levels.Length, reward.TrimStart('\n'));
         }
 
         private void Lose(LoseKind kind)
         {
             state = GameState.Lost;
             loseKind = kind;
+            Progress.RecordFail(def.levelID); // a failed try unlocks the "first moves" pictures for this level
+            justFailed = true;
             LastLoseReason = kind.ToString() + " (movesLeft=" + movesLeft + ", timeLeft=" + timeLeft.ToString("F1") + ", blocksLeft=" + grid.RemainingBlocks + ", partsAlive=" + monument.AliveCount + ", slots=" + track.UsedSlots + "/" + track.MaxSlots + ")";
             grid.InputEnabled = false;
             hint.ClearHint();

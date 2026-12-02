@@ -214,6 +214,7 @@ namespace ColorGateBlast
             lastToast = message;
             lastToastTime = Time.unscaledTime;
             toastText.text = message;
+            toastText.transform.SetAsLastSibling(); // above the map, the briefing and the win / lose panels
             toastText.gameObject.SetActive(true);
             toastUntil = Time.unscaledTime + 1.8f;
         }

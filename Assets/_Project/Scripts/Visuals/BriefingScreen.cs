@@ -86,19 +86,19 @@ namespace ColorGateBlast
         // ------------------------------------------------------------------ show
 
         /// <summary>Before every level: the picture tiles of everything on the level, then the first moves on the real board.</summary>
-        public void ShowLevel(LevelDefinition d, int unseenMask, int allMask, bool firstEver)
+        public void ShowLevel(LevelDefinition d, int unseenMask, int allMask, bool firstEver, bool movesUnlocked, bool startOnMoves)
         {
             mode = Mode.Level; def = d; newMask = unseenMask;
-            BuildLevelPages(allMask, firstEver);
-            Open();
+            BuildLevelPages(allMask, firstEver, movesUnlocked);
+            Open(startOnMoves && movesUnlocked ? pages.Count - 1 : 0);
         }
 
         /// <summary>The "?" button: the same two pages for the level being played.</summary>
-        public void ShowReview(LevelDefinition d, int allMask)
+        public void ShowReview(LevelDefinition d, int allMask, bool movesUnlocked)
         {
             mode = Mode.Review; def = d; newMask = 0;
-            BuildLevelPages(allMask, false);
-            Open();
+            BuildLevelPages(allMask, false, movesUnlocked);
+            Open(0);
         }
 
         /// <summary>Settings > How to play: the basics and every mechanic in the game, as picture tiles.</summary>
@@ -109,10 +109,10 @@ namespace ColorGateBlast
             List<int> all = new List<int> { 100, 101, 102, 103 };
             for (int i = 0; i < MechanicGuide.Count; i++) all.Add(i);
             AddTilePages(all, false);
-            Open();
+            Open(0);
         }
 
-        private void BuildLevelPages(int allMask, bool firstEver)
+        private void BuildLevelPages(int allMask, bool firstEver, bool movesUnlocked)
         {
             pages.Clear();
             List<int> tiles = new List<int>();
@@ -129,7 +129,9 @@ namespace ColorGateBlast
                     tiles.Add(i);
                 }
             AddTilePages(tiles, true);
-            if (def != null && def.solution != null && def.solution.Length > 0) { Page m = new Page(); m.moves = true; pages.Add(m); }
+            movesLocked = !movesUnlocked;
+            // the first-moves pictures stay hidden until the player has tried (and failed) the level once
+            if (movesUnlocked && def != null && def.solution != null && def.solution.Length > 0) { Page m = new Page(); m.moves = true; pages.Add(m); }
         }
 
         private void AddTilePages(List<int> tiles, bool withChips)
@@ -144,11 +146,13 @@ namespace ColorGateBlast
             }
         }
 
-        private void Open()
+        private bool movesLocked;
+
+        private void Open(int startPage)
         {
             panel.gameObject.SetActive(true);
             panel.SetAsLastSibling();
-            GoTo(0);
+            GoTo(startPage);
         }
 
         private void Finish()
@@ -207,6 +211,15 @@ namespace ColorGateBlast
                 int col = i % 2, row = i / 2;
                 Vector2 pos = new Vector2(col == 0 ? -232f : 232f, top - tileH * 0.5f - row * (tileH + gap));
                 Tile(pos, new Vector2(452f, tileH), p.tiles[i]);
+            }
+            bool lastTilePage = pageIndex == pages.Count - 1 || pages[pageIndex + 1].moves;
+            if (mode != Mode.Guide && movesLocked && lastTilePage)
+            {
+                Image strip = Img(content, "Locked", HudSkin.Plate, new Color(0.17f, 0.14f, 0.12f), new Vector2(920f, 96f), new Vector2(0.5f, 0f), new Vector2(0f, 300f));
+                strip.type = Image.Type.Sliced;
+                Img(strip.rectTransform, "Lock", HudSkin.Padlock, new Color(1f, 0.8f, 0.35f), new Vector2(58f, 58f), new Vector2(0f, 0.5f), new Vector2(56f, 0f));
+                Text lt = Txt(strip.rectTransform, "T", 30, TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(480f, 0f), new Vector2(780f, 80f), new Color(1f, 0.92f, 0.75f), true);
+                lt.text = "Stuck? The first moves unlock after your first try.";
             }
         }
 
