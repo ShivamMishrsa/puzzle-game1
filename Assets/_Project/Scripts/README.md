@@ -50,10 +50,13 @@ One look for every `LevelData` (1-40 today, 41-150 automatically): `Assets/_Proj
 | 15 | 141-150 | Brass Submarine | EXTREME++: 12x12 trays, hill-climbed layouts with 47-66 move exact solutions, 3 track slots (a tighter clock: par x 1.5 + 5 s, min 45 s), every mechanic stacked: polarity coils, repulsors, ratchets, coupled screws, welded pairs, ice/crates/prisms, key-locks, shutters and a piercing gate. 4-layer submarine (hull + periscope, portholes + propeller, ballast tanks, reactor dynamite); L145 mini-boss, L150 final boss. Chapter 15 has no portals (long portal slides are awkward with a finger). |
 
 ## How to play (in-game guidance)
-- **Before each level** a briefing card shows the goal, moves / track slots / clock, the 3-star target, the level's tip, and one card for every mechanic you meet for the first time (what it is and what to do about it). The very first level also shows 4 "how to play" cards. **START** begins; the clock still starts at your first drag.
-- **? button** (top right in a level): reread this level's briefing and every mechanic on it; the board and the clock pause while it is open.
-- **Settings > HOW TO PLAY** opens the full guide; **Settings > LEVEL BRIEFINGS** turns the cards off (or press TURN OFF BRIEFINGS on a card). A restart never shows the card again.
-- Code: `Scripts/Core/MechanicGuide.cs` (texts + which mechanics a level uses, detected automatically) and `Scripts/Visuals/BriefingScreen.cs`.
+- **Before every level** (restarts included) the How to Play screen opens:
+  - **Page 1 - In this level:** a drawn icon for every block type and feature on the level, each with its name and one short line; a red NEW badge marks the ones the player meets for the first time. Moves / slots / time chips on top. The very first level also shows the 4 basics (slide, shoot, track slots, win).
+  - **Page 2 - Your first moves:** up to four little pictures of the real level board, each highlighting the block to drag with an arrow showing where it goes (portal jumps drawn as a dotted line) and a caption like "1 [colour] -> OUT".
+  - **START** begins the level; the clock still starts at your first drag.
+- **? button** (top right in a level): opens the same two pages; the board and the clock pause while it is open.
+- **Settings > HOW TO PLAY** opens the full guide: the basics and every block type, as picture tiles.
+- Code: `Scripts/Core/MechanicGuide.cs` (names, short lines, which mechanics a level uses) and `Scripts/Visuals/BriefingScreen.cs` (icons and board pictures, all drawn from code).
 
 ## Front end
 Splash screen, then a scrolling story map with all 150 level nodes (stars, padlocks, a bobbing buddy on the current level, a world banner per chapter). `MAP` button in game and on the win / lose panels. Gear button: sound on/off and an "unlock all levels (testing)" switch. Code: `Visuals/MapScreen.cs`.

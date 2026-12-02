@@ -142,15 +142,13 @@ moment on those. The 4-colour levels (25, 35, 39, 40) and the 2-slot level 10 ca
 - [ ] **More than one route:** every level has at least 3 verified winning routes inside its limit (`docs/ROUTES.md`).
 - [ ] **Clock:** the clock formula includes the spare moves, plus +5 s (levels 1-40) / +10 s (levels 41-150) of breathing room.
 
-## Briefing cards and guide
+## How to Play screen (every level)
 
-- [ ] **First launch:** Level 1 shows 4 how-to cards, the overview (goal, moves, slots, clock, 3-star target, tip) and a card for each new mechanic. START closes it; the board does not react to drags while a card is open.
-- [ ] **New mechanics:** a mechanic's card appears once, the first time it is on a level you play (every later level only lists it as a reminder).
-- [ ] **? button:** reopens this level's briefing (all of its mechanics); RESUME continues and the clock was paused meanwhile.
-- [ ] **Settings:** LEVEL BRIEFINGS ON/OFF and HOW TO PLAY (14 pages, every mechanic). TURN OFF BRIEFINGS on a card does the same as the switch.
-- [ ] **Restart** goes straight back into the level without the card.
-- [ ] **Tips (all 150 levels):** levels 1-60 keep their hand-written hint and add the specific facts below.
-- [ ] **Tips (levels 61-150):** each card shows a specific tip written from the level's own data: which colours to send out first, which block carries a key and which gate it opens, which screws pin which plate, which colours can be hit at the start, prism cycles, welded pairs, shutters, ice/crates, slots and coils.
+- [ ] **Every start:** the screen opens before every level, restarts included, and cannot be switched off. START begins the level; the board ignores drags while it is open.
+- [ ] **Page 1:** one picture tile per block type / feature on the level (icon, name, one short line), NEW badge on first-time ones, moves / slots / time chips.
+- [ ] **Page 2:** the first (up to) four moves drawn on the real board: highlighted block, arrow to where it goes, dotted line for a portal jump, caption with step number, colour and OUT / MOVE.
+- [ ] **? button:** opens the same pages; RESUME continues (the clock was paused).
+- [ ] **Settings > HOW TO PLAY:** picture tiles for the basics and all 24 mechanics.
 
 ## Level 78 hint fix
 
