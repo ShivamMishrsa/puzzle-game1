@@ -16,6 +16,8 @@ namespace ColorGateBlast
     public sealed class BriefingScreen : MonoBehaviour
     {
         public event Action Closed;
+        /// <summary>The "&lt; MAP" button on a level's card: leave the level and go back to the map.</summary>
+        public event Action BackToMapClicked;
 #pragma warning disable 0067
         public event Action SkipAllClicked; // kept for API compatibility: the screen can no longer be switched off
 #pragma warning restore 0067
@@ -41,7 +43,7 @@ namespace ColorGateBlast
         private Image headerBand, headerFill;
         private Font font;
         private Text titleText, pageText;
-        private Button prevBtn, nextBtn, primaryBtn;
+        private Button prevBtn, nextBtn, primaryBtn, mapBtn;
         private Text primaryLabel;
 
         private readonly List<Page> pages = new List<Page>();
@@ -75,7 +77,7 @@ namespace ColorGateBlast
             headerBand.type = Image.Type.Sliced;
             Img(card, "HeaderFill", null, Header, new Vector2(1000f, 40f), new Vector2(0.5f, 1f), new Vector2(0f, -130f)).raycastTarget = false;
             headerFill = card.Find("HeaderFill").GetComponent<Image>();
-            titleText = Txt(card, "Title", 54, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -74f), new Vector2(930f, 110f), Color.white, true);
+            titleText = Txt(card, "Title", 54, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(60f, -74f), new Vector2(760f, 110f), Color.white, true);
             titleText.resizeTextMinSize = 28;
 
             GameObject cg = new GameObject("Content", typeof(RectTransform));
@@ -88,6 +90,11 @@ namespace ColorGateBlast
             nextBtn = Btn(card, "NextButton", "NEXT >", 34, new Color(0.27f, 0.56f, 0.98f), new Vector2(0.5f, 0f), new Vector2(340f, 130f), new Vector2(250f, 100f), delegate { GoTo(pageIndex + 1); });
             primaryBtn = Btn(card, "PrimaryButton", "START", 48, new Color(0.18f, 0.78f, 0.4f), new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(380f, 124f), Finish);
             primaryLabel = primaryBtn.GetComponentInChildren<Text>();
+            mapBtn = Btn(card, "MapButton", "< MAP", 32, new Color(0.1f, 0.2f, 0.45f, 0.35f), new Vector2(0f, 1f), new Vector2(105f, -75f), new Vector2(160f, 84f), delegate
+            {
+                panel.gameObject.SetActive(false);
+                if (BackToMapClicked != null) BackToMapClicked();
+            });
             panel.gameObject.SetActive(false);
         }
 
@@ -187,7 +194,13 @@ namespace ColorGateBlast
             prevBtn.gameObject.SetActive(pageIndex > 0);
             nextBtn.gameObject.SetActive(pageIndex < pages.Count - 1);
             primaryLabel.text = mode == Mode.Level ? "START" : (mode == Mode.Review ? "RESUME" : "CLOSE");
+            mapBtn.gameObject.SetActive(mode == Mode.Level);
+            titleText.rectTransform.anchoredPosition = new Vector2(mode == Mode.Level ? 60f : 0f, -74f);
+            titleText.rectTransform.sizeDelta = new Vector2(mode == Mode.Level ? 760f : 930f, 110f);
         }
+
+        /// <summary>Test hook: presses the "&lt; MAP" button.</summary>
+        public void QaPressMap() { if (IsOpen && mapBtn.gameObject.activeSelf) mapBtn.onClick.Invoke(); }
 
         private string LevelTitle()
         {

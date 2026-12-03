@@ -143,6 +143,7 @@ namespace ColorGateBlast
             ui.HintClicked += OnHintClicked;
             ui.HelpClicked += OnHelpClicked;
             ui.Briefing.Closed += OnBriefingClosed;
+            ui.Briefing.BackToMapClicked += LeaveLevelCardToMap;
             ui.Map.GuideRequested += OpenGuide;
             ui.ExtraSlotClicked += OnExtraSlotClicked;
             ui.ReviveClicked += OnReviveClicked;
@@ -489,12 +490,7 @@ namespace ColorGateBlast
             if (ui.Map.IsOpen && ui.Map.CloseTopOverlay()) return;
             if (ui.Briefing != null && ui.Briefing.IsOpen)
             {
-                if (cardKind == CardKind.Level)
-                {
-                    ui.Briefing.Hide();
-                    cardKind = CardKind.None;
-                    OpenMap();
-                }
+                if (cardKind == CardKind.Level) LeaveLevelCardToMap();
                 else ui.Briefing.Close();
                 return;
             }
@@ -507,6 +503,17 @@ namespace ColorGateBlast
             }
             OpenMap();
         }
+
+        /// <summary>A level's How to Play card: "&lt; MAP" (or the phone's Back button) leaves the level for the map.</summary>
+        private void LeaveLevelCardToMap()
+        {
+            ui.Briefing.Hide();
+            cardKind = CardKind.None;
+            OpenMap();
+        }
+
+        /// <summary>QA hook: presses the "&lt; MAP" button on the open card.</summary>
+        public void QaCardMap(string unused) { if (ui != null && ui.Briefing != null) ui.Briefing.QaPressMap(); }
 
         /// <summary>QA hook: acts as if the Back button was pressed.</summary>
         public void QaBack(string unused) { HandleBack(); }
