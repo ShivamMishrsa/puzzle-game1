@@ -176,6 +176,7 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
       var w = window.innerWidth, h = window.innerHeight;
       var cw = Math.min(w, h * 9 / 16);
       var ch = cw * 16 / 9;
+      if (/[?&]fill=1/.test(location.search)) { cw = w; ch = h; } // testing: use the whole window, like a tall phone
       canvas.style.width = Math.floor(cw) + "px";
       canvas.style.height = Math.floor(ch) + "px";
       container.style.width = Math.floor(cw) + "px";
@@ -196,9 +197,9 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
     var buildUrl = "Build";
     var config = {
       arguments: [],
-      dataUrl: buildUrl + "/d59dfadd9776b2ee5b27b6be359b4063.data.unityweb",
-      frameworkUrl: buildUrl + "/86c6f13de9803e503cecf18a1b05fb0a.framework.js.unityweb",
-      codeUrl: buildUrl + "/da1b0b5157806811fa11d0335154737b.wasm.unityweb",
+      dataUrl: buildUrl + "/e641fb831078f3e847e74091b8e7cd56.data.unityweb",
+      frameworkUrl: buildUrl + "/7e26859e7d637f7188013fec5e7077f5.framework.js.unityweb",
+      codeUrl: buildUrl + "/915c22c5e03ca71aef1c686dba23e40c.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "Color Gate Blast",
@@ -223,7 +224,7 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
     }
     document.querySelector("#unity-fullscreen").onclick = cgbFullscreen;
     var script = document.createElement("script");
-    script.src = buildUrl + "/b8f3dadf4c7ae01ff87c5f6a1f0e326b.loader.js";
+    script.src = buildUrl + "/af6c6f78e89bd0d7c165805fa74c7b77.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (progress) {
         cgbSetProgress(progress);

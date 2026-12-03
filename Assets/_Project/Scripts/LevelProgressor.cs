@@ -515,6 +515,33 @@ namespace ColorGateBlast
         /// <summary>QA hook: presses the "&lt; MAP" button on the open card.</summary>
         public void QaCardMap(string unused) { if (ui != null && ui.Briefing != null) ui.Briefing.QaPressMap(); }
 
+        /// <summary>QA hook (map tests): pretend the player has reached level n (stars 3,2,3,1,... on the levels before it) and open the map.</summary>
+        public void QaMapProgress(string n)
+        {
+            int lv = Mathf.Clamp(int.Parse(n), 1, MapScreen.TotalLevels + 1);
+            int[] pattern = { 3, 2, 3, 1, 3, 2, 3, 3, 2, 1 };
+            for (int i = 1; i < lv; i++) MapScreen.SetStars(i, pattern[(i - 1) % 10]);
+            PlayerPrefs.SetInt(LevelPref, lv);
+            PlayerPrefs.Save();
+            OpenMap();
+        }
+
+        /// <summary>QA hook (map tests): logs "QAMAP {json}" with on-screen points of some levels and the culling state.</summary>
+        public void QaMapInfo(string levels)
+        {
+            if (ui == null || ui.Map == null) return;
+            System.Text.StringBuilder sb = new System.Text.StringBuilder("QAMAP {\"open\":" + (ui.Map.IsOpen ? "true" : "false") + ",\"cull\":\"" + ui.Map.MapCullInfo() + "\",\"sw\":" + Screen.width + ",\"sh\":" + Screen.height + ",\"nodes\":{");
+            string[] ls = levels.Split(',');
+            for (int i = 0; i < ls.Length; i++)
+            {
+                int lv; if (!int.TryParse(ls[i], out lv)) continue;
+                Vector2 p; bool vis = ui.Map.LevelNodeScreenPoint(lv, out p);
+                sb.Append((i > 0 ? "," : "") + "\"" + lv + "\":[" + Mathf.RoundToInt(p.x) + "," + Mathf.RoundToInt(p.y) + "," + (vis ? 1 : 0) + "]");
+            }
+            sb.Append("}}");
+            Debug.Log(sb.ToString());
+        }
+
         /// <summary>QA hook: acts as if the Back button was pressed.</summary>
         public void QaBack(string unused) { HandleBack(); }
         /// <summary>QA hook: shows the quit card (the web build never asks, so screenshots need this).</summary>

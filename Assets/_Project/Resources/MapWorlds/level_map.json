@@ -1,0 +1,1346 @@
+{
+ "designWidth": 412,
+ "mapHeight": 13800,
+ "levelSpacing": 90,
+ "pngScale": 3,
+ "yAxis": "up from map bottom",
+ "worlds": [
+  {
+   "index": 1,
+   "name": "Alarm Clock Alley",
+   "subtitle": "World 1",
+   "theme": "forest",
+   "ringColor": "#E5432F",
+   "firstLevel": 1,
+   "lastLevel": 10,
+   "image": "world_01.png",
+   "bandBottom": 0,
+   "bandHeight": 1005.0,
+   "sign": {
+    "x": 236,
+    "y": 180,
+    "width": 160,
+    "height": 80,
+    "side": "right"
+   }
+  },
+  {
+   "index": 2,
+   "name": "Cassette Cove",
+   "subtitle": "World 2",
+   "theme": "lakes",
+   "ringColor": "#2F86E8",
+   "firstLevel": 11,
+   "lastLevel": 20,
+   "image": "world_02.png",
+   "bandBottom": 1005.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 16,
+    "y": 1080,
+    "width": 160,
+    "height": 80,
+    "side": "left"
+   }
+  },
+  {
+   "index": 3,
+   "name": "Rotary Ridge",
+   "subtitle": "World 3",
+   "theme": "mountains",
+   "ringColor": "#A24FE0",
+   "firstLevel": 21,
+   "lastLevel": 30,
+   "image": "world_03.png",
+   "bandBottom": 1905.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 16,
+    "y": 1980,
+    "width": 160,
+    "height": 80,
+    "side": "left"
+   }
+  },
+  {
+   "index": 4,
+   "name": "Pocket Watch Pond",
+   "subtitle": "World 4",
+   "theme": "snow",
+   "ringColor": "#3EC6E8",
+   "firstLevel": 31,
+   "lastLevel": 40,
+   "image": "world_04.png",
+   "bandBottom": 2805.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 236,
+    "y": 2880,
+    "width": 160,
+    "height": 80,
+    "side": "right"
+   }
+  },
+  {
+   "index": 5,
+   "name": "Espresso Estate",
+   "subtitle": "World 5",
+   "theme": "canyon",
+   "ringColor": "#F2B91E",
+   "firstLevel": 41,
+   "lastLevel": 50,
+   "image": "world_05.png",
+   "bandBottom": 3705.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 236,
+    "y": 3780,
+    "width": 160,
+    "height": 80,
+    "side": "right"
+   }
+  },
+  {
+   "index": 6,
+   "name": "Camera Canyon",
+   "subtitle": "World 6",
+   "theme": "autumn",
+   "ringColor": "#E5432F",
+   "firstLevel": 51,
+   "lastLevel": 60,
+   "image": "world_06.png",
+   "bandBottom": 4605.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 16,
+    "y": 4680,
+    "width": 160,
+    "height": 80,
+    "side": "left"
+   }
+  },
+  {
+   "index": 7,
+   "name": "Typewriter Town",
+   "subtitle": "World 7",
+   "theme": "forest",
+   "ringColor": "#A24FE0",
+   "firstLevel": 61,
+   "lastLevel": 70,
+   "image": "world_07.png",
+   "bandBottom": 5505.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 16,
+    "y": 5580,
+    "width": 160,
+    "height": 80,
+    "side": "left"
+   }
+  },
+  {
+   "index": 8,
+   "name": "Gramophone Glen",
+   "subtitle": "World 8",
+   "theme": "lakes",
+   "ringColor": "#2F86E8",
+   "firstLevel": 71,
+   "lastLevel": 80,
+   "image": "world_08.png",
+   "bandBottom": 6405.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 236,
+    "y": 6480,
+    "width": 160,
+    "height": 80,
+    "side": "right"
+   }
+  },
+  {
+   "index": 9,
+   "name": "Orrery Observatory",
+   "subtitle": "World 9",
+   "theme": "mountains",
+   "ringColor": "#3EC6E8",
+   "firstLevel": 81,
+   "lastLevel": 90,
+   "image": "world_09.png",
+   "bandBottom": 7305.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 236,
+    "y": 7380,
+    "width": 160,
+    "height": 80,
+    "side": "right"
+   }
+  },
+  {
+   "index": 10,
+   "name": "Tourbillon Tower",
+   "subtitle": "World 10",
+   "theme": "snow",
+   "ringColor": "#2F86E8",
+   "firstLevel": 91,
+   "lastLevel": 100,
+   "image": "world_10.png",
+   "bandBottom": 8205.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 16,
+    "y": 8280,
+    "width": 160,
+    "height": 80,
+    "side": "left"
+   }
+  },
+  {
+   "index": 11,
+   "name": "Clocktower Court",
+   "subtitle": "World 11",
+   "theme": "canyon",
+   "ringColor": "#E5432F",
+   "firstLevel": 101,
+   "lastLevel": 110,
+   "image": "world_11.png",
+   "bandBottom": 9105.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 16,
+    "y": 9180,
+    "width": 160,
+    "height": 80,
+    "side": "left"
+   }
+  },
+  {
+   "index": 12,
+   "name": "Automaton Arcade",
+   "subtitle": "World 12",
+   "theme": "autumn",
+   "ringColor": "#F2B91E",
+   "firstLevel": 111,
+   "lastLevel": 120,
+   "image": "world_12.png",
+   "bandBottom": 10005.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 236,
+    "y": 10080,
+    "width": 160,
+    "height": 80,
+    "side": "right"
+   }
+  },
+  {
+   "index": 13,
+   "name": "Organ Loft",
+   "subtitle": "World 13",
+   "theme": "lakes",
+   "ringColor": "#3EC6E8",
+   "firstLevel": 121,
+   "lastLevel": 130,
+   "image": "world_13.png",
+   "bandBottom": 10905.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 236,
+    "y": 10980,
+    "width": 160,
+    "height": 80,
+    "side": "right"
+   }
+  },
+  {
+   "index": 14,
+   "name": "Locomotive Yard",
+   "subtitle": "World 14",
+   "theme": "mountains",
+   "ringColor": "#A24FE0",
+   "firstLevel": 131,
+   "lastLevel": 140,
+   "image": "world_14.png",
+   "bandBottom": 11805.0,
+   "bandHeight": 900.0,
+   "sign": {
+    "x": 16,
+    "y": 11880,
+    "width": 160,
+    "height": 80,
+    "side": "left"
+   }
+  },
+  {
+   "index": 15,
+   "name": "Submarine Dock",
+   "subtitle": "World 15",
+   "theme": "snow",
+   "ringColor": "#F2B91E",
+   "firstLevel": 141,
+   "lastLevel": 150,
+   "image": "world_15.png",
+   "bandBottom": 12705.0,
+   "bandHeight": 1095.0,
+   "sign": {
+    "x": 16,
+    "y": 12780,
+    "width": 160,
+    "height": 80,
+    "side": "left"
+   }
+  }
+ ],
+ "levels": [
+  {
+   "level": 1,
+   "x": 206.0,
+   "y": 150,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 2,
+   "x": 289.0,
+   "y": 240,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 3,
+   "x": 324.0,
+   "y": 330,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 4,
+   "x": 290.8,
+   "y": 420,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 5,
+   "x": 208.5,
+   "y": 510,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 6,
+   "x": 124.8,
+   "y": 600,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 7,
+   "x": 88.1,
+   "y": 690,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 8,
+   "x": 119.5,
+   "y": 780,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 9,
+   "x": 200.9,
+   "y": 870,
+   "world": 1,
+   "milestone": false
+  },
+  {
+   "level": 10,
+   "x": 285.3,
+   "y": 960,
+   "world": 1,
+   "milestone": true
+  },
+  {
+   "level": 11,
+   "x": 323.8,
+   "y": 1050,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 12,
+   "x": 294.2,
+   "y": 1140,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 13,
+   "x": 213.6,
+   "y": 1230,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 14,
+   "x": 128.6,
+   "y": 1320,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 15,
+   "x": 88.3,
+   "y": 1410,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 16,
+   "x": 116.1,
+   "y": 1500,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 17,
+   "x": 195.8,
+   "y": 1590,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 18,
+   "x": 281.4,
+   "y": 1680,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 19,
+   "x": 323.4,
+   "y": 1770,
+   "world": 2,
+   "milestone": false
+  },
+  {
+   "level": 20,
+   "x": 297.5,
+   "y": 1860,
+   "world": 2,
+   "milestone": true
+  },
+  {
+   "level": 21,
+   "x": 218.7,
+   "y": 1950,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 22,
+   "x": 132.5,
+   "y": 2040,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 23,
+   "x": 88.8,
+   "y": 2130,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 24,
+   "x": 112.9,
+   "y": 2220,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 25,
+   "x": 190.8,
+   "y": 2310,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 26,
+   "x": 277.5,
+   "y": 2400,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 27,
+   "x": 322.8,
+   "y": 2490,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 28,
+   "x": 300.7,
+   "y": 2580,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 29,
+   "x": 223.8,
+   "y": 2670,
+   "world": 3,
+   "milestone": false
+  },
+  {
+   "level": 30,
+   "x": 136.6,
+   "y": 2760,
+   "world": 3,
+   "milestone": true
+  },
+  {
+   "level": 31,
+   "x": 89.5,
+   "y": 2850,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 32,
+   "x": 109.8,
+   "y": 2940,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 33,
+   "x": 185.7,
+   "y": 3030,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 34,
+   "x": 273.3,
+   "y": 3120,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 35,
+   "x": 322.0,
+   "y": 3210,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 36,
+   "x": 303.6,
+   "y": 3300,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 37,
+   "x": 228.8,
+   "y": 3390,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 38,
+   "x": 140.8,
+   "y": 3480,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 39,
+   "x": 90.5,
+   "y": 3570,
+   "world": 4,
+   "milestone": false
+  },
+  {
+   "level": 40,
+   "x": 107.0,
+   "y": 3660,
+   "world": 4,
+   "milestone": true
+  },
+  {
+   "level": 41,
+   "x": 180.7,
+   "y": 3750,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 42,
+   "x": 269.1,
+   "y": 3840,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 43,
+   "x": 321.0,
+   "y": 3930,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 44,
+   "x": 306.4,
+   "y": 4020,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 45,
+   "x": 233.8,
+   "y": 4110,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 46,
+   "x": 145.1,
+   "y": 4200,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 47,
+   "x": 91.6,
+   "y": 4290,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 48,
+   "x": 104.3,
+   "y": 4380,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 49,
+   "x": 175.8,
+   "y": 4470,
+   "world": 5,
+   "milestone": false
+  },
+  {
+   "level": 50,
+   "x": 264.7,
+   "y": 4560,
+   "world": 5,
+   "milestone": true
+  },
+  {
+   "level": 51,
+   "x": 319.7,
+   "y": 4650,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 52,
+   "x": 309.0,
+   "y": 4740,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 53,
+   "x": 238.7,
+   "y": 4830,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 54,
+   "x": 149.5,
+   "y": 4920,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 55,
+   "x": 93.0,
+   "y": 5010,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 56,
+   "x": 101.8,
+   "y": 5100,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 57,
+   "x": 170.9,
+   "y": 5190,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 58,
+   "x": 260.2,
+   "y": 5280,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 59,
+   "x": 318.3,
+   "y": 5370,
+   "world": 6,
+   "milestone": false
+  },
+  {
+   "level": 60,
+   "x": 311.4,
+   "y": 5460,
+   "world": 6,
+   "milestone": true
+  },
+  {
+   "level": 61,
+   "x": 243.6,
+   "y": 5550,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 62,
+   "x": 154.0,
+   "y": 5640,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 63,
+   "x": 94.5,
+   "y": 5730,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 64,
+   "x": 99.5,
+   "y": 5820,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 65,
+   "x": 166.0,
+   "y": 5910,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 66,
+   "x": 255.7,
+   "y": 6000,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 67,
+   "x": 316.6,
+   "y": 6090,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 68,
+   "x": 313.6,
+   "y": 6180,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 69,
+   "x": 248.3,
+   "y": 6270,
+   "world": 7,
+   "milestone": false
+  },
+  {
+   "level": 70,
+   "x": 158.6,
+   "y": 6360,
+   "world": 7,
+   "milestone": true
+  },
+  {
+   "level": 71,
+   "x": 96.3,
+   "y": 6450,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 72,
+   "x": 97.4,
+   "y": 6540,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 73,
+   "x": 161.3,
+   "y": 6630,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 74,
+   "x": 251.0,
+   "y": 6720,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 75,
+   "x": 314.7,
+   "y": 6810,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 76,
+   "x": 315.6,
+   "y": 6900,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 77,
+   "x": 253.1,
+   "y": 6990,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 78,
+   "x": 163.4,
+   "y": 7080,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 79,
+   "x": 98.3,
+   "y": 7170,
+   "world": 8,
+   "milestone": false
+  },
+  {
+   "level": 80,
+   "x": 95.5,
+   "y": 7260,
+   "world": 8,
+   "milestone": true
+  },
+  {
+   "level": 81,
+   "x": 156.6,
+   "y": 7350,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 82,
+   "x": 246.3,
+   "y": 7440,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 83,
+   "x": 312.6,
+   "y": 7530,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 84,
+   "x": 317.3,
+   "y": 7620,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 85,
+   "x": 257.7,
+   "y": 7710,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 86,
+   "x": 168.1,
+   "y": 7800,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 87,
+   "x": 100.5,
+   "y": 7890,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 88,
+   "x": 93.8,
+   "y": 7980,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 89,
+   "x": 152.0,
+   "y": 8070,
+   "world": 9,
+   "milestone": false
+  },
+  {
+   "level": 90,
+   "x": 241.4,
+   "y": 8160,
+   "world": 9,
+   "milestone": true
+  },
+  {
+   "level": 91,
+   "x": 310.3,
+   "y": 8250,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 92,
+   "x": 318.9,
+   "y": 8340,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 93,
+   "x": 262.2,
+   "y": 8430,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 94,
+   "x": 173.0,
+   "y": 8520,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 95,
+   "x": 102.9,
+   "y": 8610,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 96,
+   "x": 92.4,
+   "y": 8700,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 97,
+   "x": 147.6,
+   "y": 8790,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 98,
+   "x": 236.5,
+   "y": 8880,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 99,
+   "x": 307.9,
+   "y": 8970,
+   "world": 10,
+   "milestone": false
+  },
+  {
+   "level": 100,
+   "x": 320.3,
+   "y": 9060,
+   "world": 10,
+   "milestone": true
+  },
+  {
+   "level": 101,
+   "x": 266.6,
+   "y": 9150,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 102,
+   "x": 177.9,
+   "y": 9240,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 103,
+   "x": 105.4,
+   "y": 9330,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 104,
+   "x": 91.1,
+   "y": 9420,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 105,
+   "x": 143.2,
+   "y": 9510,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 106,
+   "x": 231.6,
+   "y": 9600,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 107,
+   "x": 305.2,
+   "y": 9690,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 108,
+   "x": 321.5,
+   "y": 9780,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 109,
+   "x": 271.0,
+   "y": 9870,
+   "world": 11,
+   "milestone": false
+  },
+  {
+   "level": 110,
+   "x": 182.9,
+   "y": 9960,
+   "world": 11,
+   "milestone": true
+  },
+  {
+   "level": 111,
+   "x": 108.2,
+   "y": 10050,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 112,
+   "x": 90.0,
+   "y": 10140,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 113,
+   "x": 138.9,
+   "y": 10230,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 114,
+   "x": 226.6,
+   "y": 10320,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 115,
+   "x": 302.4,
+   "y": 10410,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 116,
+   "x": 322.4,
+   "y": 10500,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 117,
+   "x": 275.2,
+   "y": 10590,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 118,
+   "x": 187.9,
+   "y": 10680,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 119,
+   "x": 111.1,
+   "y": 10770,
+   "world": 12,
+   "milestone": false
+  },
+  {
+   "level": 120,
+   "x": 89.2,
+   "y": 10860,
+   "world": 12,
+   "milestone": true
+  },
+  {
+   "level": 121,
+   "x": 134.8,
+   "y": 10950,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 122,
+   "x": 221.6,
+   "y": 11040,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 123,
+   "x": 299.3,
+   "y": 11130,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 124,
+   "x": 323.1,
+   "y": 11220,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 125,
+   "x": 279.2,
+   "y": 11310,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 126,
+   "x": 193.0,
+   "y": 11400,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 127,
+   "x": 114.3,
+   "y": 11490,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 128,
+   "x": 88.6,
+   "y": 11580,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 129,
+   "x": 130.8,
+   "y": 11670,
+   "world": 13,
+   "milestone": false
+  },
+  {
+   "level": 130,
+   "x": 216.5,
+   "y": 11760,
+   "world": 13,
+   "milestone": true
+  },
+  {
+   "level": 131,
+   "x": 296.1,
+   "y": 11850,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 132,
+   "x": 323.6,
+   "y": 11940,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 133,
+   "x": 283.1,
+   "y": 12030,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 134,
+   "x": 198.0,
+   "y": 12120,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 135,
+   "x": 117.5,
+   "y": 12210,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 136,
+   "x": 88.2,
+   "y": 12300,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 137,
+   "x": 126.9,
+   "y": 12390,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 138,
+   "x": 211.4,
+   "y": 12480,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 139,
+   "x": 292.7,
+   "y": 12570,
+   "world": 14,
+   "milestone": false
+  },
+  {
+   "level": 140,
+   "x": 323.9,
+   "y": 12660,
+   "world": 14,
+   "milestone": true
+  },
+  {
+   "level": 141,
+   "x": 286.9,
+   "y": 12750,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 142,
+   "x": 203.1,
+   "y": 12840,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 143,
+   "x": 121.0,
+   "y": 12930,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 144,
+   "x": 88.0,
+   "y": 13020,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 145,
+   "x": 123.2,
+   "y": 13110,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 146,
+   "x": 206.3,
+   "y": 13200,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 147,
+   "x": 289.2,
+   "y": 13290,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 148,
+   "x": 324.0,
+   "y": 13380,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 149,
+   "x": 290.6,
+   "y": 13470,
+   "world": 15,
+   "milestone": false
+  },
+  {
+   "level": 150,
+   "x": 208.2,
+   "y": 13560,
+   "world": 15,
+   "milestone": true
+  }
+ ]
+}

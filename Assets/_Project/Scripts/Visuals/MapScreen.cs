@@ -7,11 +7,11 @@ using UnityEngine.UI;
 namespace ColorGateBlast
 {
     /// <summary>
-    /// Friendly front end: a splash / loading screen followed by a scrolling story map with one node for each of the 150 levels
-    /// (stars earned, the current level highlighted by a bobbing buddy, padlocks on levels not reached yet, a world banner per
-    /// chapter). Everything is drawn from code on top of the HUD canvas.
+    /// Friendly front end: a splash / loading screen followed by a scrolling story map with one wooden medallion for each of the
+    /// 150 levels on painted world backgrounds (see MapScreen.LevelMap.cs), plus the top bar, side buttons, Play button and
+    /// bottom navigation. Everything except the background art is drawn from code on top of the HUD canvas.
     /// </summary>
-    public sealed class MapScreen : MonoBehaviour
+    public sealed partial class MapScreen : MonoBehaviour
     {
         public const int TotalLevels = 150;
         private const string StarPref = "cgb_star_";
@@ -30,13 +30,6 @@ namespace ColorGateBlast
         /// <summary>Name of world <paramref name="i"/> (0-based, ten levels each).</summary>
         public static string WorldName(int i) { return WorldNames[Mathf.Clamp(i, 0, WorldNames.Length - 1)]; }
 
-        private static readonly Color[] WorldTints =
-        {
-            new Color(0.80f, 0.94f, 0.78f), new Color(0.98f, 0.90f, 0.74f), new Color(0.86f, 0.82f, 0.98f), new Color(0.78f, 0.90f, 0.98f),
-            new Color(0.97f, 0.84f, 0.74f), new Color(0.84f, 0.94f, 0.92f), new Color(0.96f, 0.86f, 0.92f), new Color(0.90f, 0.90f, 0.92f),
-            new Color(0.90f, 0.90f, 0.92f), new Color(0.90f, 0.90f, 0.92f), new Color(0.90f, 0.90f, 0.92f), new Color(0.90f, 0.90f, 0.92f),
-            new Color(0.90f, 0.90f, 0.92f), new Color(0.90f, 0.90f, 0.92f), new Color(0.90f, 0.90f, 0.92f)
-        };
         private static readonly string[] Tips =
         {
             "Drag a block into the gate of its own colour - it becomes a turret!",
@@ -53,18 +46,8 @@ namespace ColorGateBlast
         private Image splashFill;
         private Text splashText, starsText, trophyText, playText, soundLabel, musicLabel, dailyDot, streakDot;
         private Button playButton;
-        private RectTransform buddy;
-        private readonly Image[] nodeImage = new Image[TotalLevels + 1];
-        private readonly Image[] nodeBase = new Image[TotalLevels + 1];
-        private readonly Image[] nodeRing = new Image[TotalLevels + 1];
-        private readonly Text[] nodeSubLabel = new Text[TotalLevels + 1];
         private Text coinsText, avatarLevel;
-        private readonly Text[] nodeLabel = new Text[TotalLevels + 1];
-        private readonly Image[] nodeLock = new Image[TotalLevels + 1];
-        private readonly Image[][] nodeStars = new Image[TotalLevels + 1][];
-        private readonly Vector2[] nodePos = new Vector2[TotalLevels + 1];
         private int current = 1, available = 70;
-        private float contentHeight;
 
         // ------------------------------------------------------------------ persistence
         public static int GetStars(int level) { return PlayerPrefs.GetInt(StarPref + level, 0); }
@@ -130,22 +113,6 @@ namespace ColorGateBlast
             b.onClick.AddListener(delegate { if (click != null) click(); });
             Text t = Label(im.rectTransform, label, fontSize, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, size, true);
             return b;
-        }
-
-        private static Sprite GradientSprite()
-        {
-            Texture2D t = new Texture2D(2, 64, TextureFormat.RGBA32, false);
-            t.wrapMode = TextureWrapMode.Clamp;
-            Color[] px = new Color[128];
-            for (int y = 0; y < 64; y++)
-            {
-                float k = y / 63f;
-                Color c = Color.Lerp(new Color(0.9f, 0.9f, 0.9f), Color.white, k);
-                px[y * 2] = c; px[y * 2 + 1] = c;
-            }
-            t.SetPixels(px);
-            t.Apply();
-            return Sprite.Create(t, new Rect(0, 0, 2, 64), new Vector2(0.5f, 0.5f), 100f);
         }
 
         // ------------------------------------------------------------------ build
@@ -364,9 +331,9 @@ namespace ColorGateBlast
         // ------------------------------------------------------------------ the story map
         private void BuildMap()
         {
-            mapRoot = Panel("StoryMap", new Color(0.82f, 0.94f, 0.82f));
+            mapRoot = Panel("StoryMap", new Color(0.75f, 0.87f, 0.63f));
 
-            // scroll view
+            // scroll view (above the bottom navigation bar)
             GameObject sv = new GameObject("Scroll", typeof(RectTransform));
             sv.transform.SetParent(mapRoot, false);
             RectTransform svr = sv.GetComponent<RectTransform>();
@@ -375,139 +342,26 @@ namespace ColorGateBlast
             Image svBg = sv.AddComponent<Image>();
             svBg.color = new Color(0f, 0f, 0f, 0f);
             sv.AddComponent<RectMask2D>();
+            // own canvas: scrolling the map does not rebuild the top bar, buttons or other panels
+            sv.AddComponent<Canvas>();
+            sv.AddComponent<GraphicRaycaster>();
             scroll = sv.AddComponent<ScrollRect>();
             scroll.horizontal = false; scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 60f;
             scroll.viewport = svr;
 
-            // golden-hour wash over the whole map: warm lamp glow top-right and a soft brown fade at the bottom, so it matches the workshop
-            Image glow = Img(mapRoot, "WarmGlow", RadialSprite(), new Color(1f, 0.74f, 0.34f, 0.30f), new Vector2(1700, 1500), new Vector2(0.92f, 0.96f), Vector2.zero);
-            glow.raycastTarget = false;
-            Image fade = Img(mapRoot, "WarmFade", VGradient(new Color(0.35f, 0.18f, 0.06f, 0f), new Color(0.35f, 0.18f, 0.06f, 0.34f)), Color.white, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero);
-            fade.rectTransform.anchorMin = Vector2.zero; fade.rectTransform.anchorMax = Vector2.one; fade.rectTransform.offsetMin = Vector2.zero; fade.rectTransform.offsetMax = Vector2.zero;
-            fade.raycastTarget = false;
-
-            contentHeight = 240f + TotalLevels * 170f + 700f;
             GameObject c = new GameObject("Content", typeof(RectTransform));
             c.transform.SetParent(svr, false);
             content = c.GetComponent<RectTransform>();
             content.anchorMin = new Vector2(0f, 0f); content.anchorMax = new Vector2(1f, 0f);
             content.pivot = new Vector2(0.5f, 0f);
-            content.sizeDelta = new Vector2(0f, contentHeight);
+            content.sizeDelta = new Vector2(0f, 13800f);
             content.anchoredPosition = Vector2.zero;
             scroll.content = content;
 
-            for (int i = 1; i <= TotalLevels; i++)
-                nodePos[i] = new Vector2(540f + 290f * Mathf.Sin((i - 1) * 0.62f), 300f + (i - 1) * 170f);
-
-            System.Random rng = new System.Random(5);
-            // world bands, scenery and banners
-            for (int w = 0; w < 15; w++)
-            {
-                float y0 = w == 0 ? 0f : nodePos[w * 10 + 1].y - 120f;
-                float y1 = w == 14 ? contentHeight : nodePos[(w + 1) * 10 + 1].y - 120f;
-                Image band = Img(content, "World" + (w + 1), GradientSprite(), WorldTints[w], new Vector2(0f, y1 - y0), new Vector2(0.5f, 0f), Vector2.zero);
-                band.rectTransform.anchorMin = new Vector2(0f, 0f); band.rectTransform.anchorMax = new Vector2(1f, 0f);
-                band.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-                band.rectTransform.offsetMin = new Vector2(0f, y0); band.rectTransform.offsetMax = new Vector2(0f, y1);
-                // ponds first, then trees and flowers, so nothing grows out of the water
-                for (int k = 0; k < 2; k++)
-                {
-                    float py = y0 + 250f + k * ((y1 - y0 - 500f) * 0.55f) + (float)rng.NextDouble() * 120f;
-                    bool left = (w + k) % 2 == 0;
-                    float px = left ? 40f : 1040f;
-                    Img(content, "PondEdge", HudSkin.Blob, new Color(0.45f, 0.72f, 0.92f), new Vector2(360f, 230f), Vector2.zero, new Vector2(px, py));
-                    Img(content, "Pond", HudSkin.Blob, new Color(0.62f, 0.84f, 0.98f), new Vector2(330f, 205f), Vector2.zero, new Vector2(px, py + 4f));
-                    Img(content, "Glint", HudSkin.Blob, new Color(1f, 1f, 1f, 0.55f), new Vector2(120f, 34f), Vector2.zero, new Vector2(px + (left ? 40f : -40f), py + 38f));
-                }
-                for (int k = 0; k < 16; k++)
-                {
-                    float ty = y0 + 90f + (float)rng.NextDouble() * (y1 - y0 - 180f);
-                    bool left = rng.NextDouble() < 0.5;
-                    float tx = left ? 60f + (float)rng.NextDouble() * 170f : 1020f - (float)rng.NextDouble() * 170f;
-                    float ps = 76f + (float)rng.NextDouble() * 56f;
-                    if (k % 6 == 5)
-                    {
-                        for (int f = 0; f < 3; f++)
-                            Img(content, "Flower", HudSkin.Blob, new Color(1f, 0.8f + 0.2f * (float)rng.NextDouble(), 0.4f + 0.5f * (float)rng.NextDouble()), Vector2.one * 14f, Vector2.zero, new Vector2(tx + f * 20f, ty + (f % 2) * 10f));
-                        continue;
-                    }
-                    Img(content, "TreeShadow", HudSkin.Blob, new Color(0.3f, 0.5f, 0.3f, 0.35f), new Vector2(ps * 0.9f, ps * 0.3f), Vector2.zero, new Vector2(tx, ty - ps * 0.62f));
-                    Img(content, "Trunk", HudSkin.Plate, new Color(0.5f, 0.32f, 0.18f), new Vector2(16f, 40f), Vector2.zero, new Vector2(tx, ty - ps * 0.42f));
-                    Img(content, "Tree", HudSkin.Blob, new Color(0.34f + 0.1f * (float)rng.NextDouble(), 0.72f, 0.38f), new Vector2(ps, ps), Vector2.zero, new Vector2(tx, ty));
-                    Img(content, "TreeLight", HudSkin.Blob, new Color(0.62f, 0.9f, 0.5f, 0.8f), new Vector2(ps * 0.45f, ps * 0.45f), Vector2.zero, new Vector2(tx - ps * 0.12f, ty + ps * 0.14f));
-                }
-            }
-            // winding path: Catmull-Rom curve through the nodes, drawn as short overlapping plates
-            for (int i = 1; i < TotalLevels; i++)
-            {
-                Vector2 p0 = nodePos[Mathf.Max(1, i - 1)], p1 = nodePos[i], p2 = nodePos[i + 1], p3 = nodePos[Mathf.Min(TotalLevels, i + 2)];
-                const int sub = 5;
-                Vector2 prev = p1;
-                for (int s = 1; s <= sub; s++)
-                {
-                    float t = s / (float)sub, t2 = t * t, t3 = t2 * t;
-                    Vector2 cur = 0.5f * ((2f * p1) + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
-                    Vector2 mid = (prev + cur) * 0.5f;
-                    float len = Vector2.Distance(prev, cur);
-                    float ang = Mathf.Atan2(cur.y - prev.y, cur.x - prev.x) * Mathf.Rad2Deg;
-                    Image edge = Img(content, "PathEdge", HudSkin.Blob, new Color(0.88f, 0.72f, 0.46f), new Vector2(len + 30f, 60f), Vector2.zero, mid);
-                    edge.rectTransform.localRotation = Quaternion.Euler(0, 0, ang);
-                    Image road = Img(content, "Path", HudSkin.Blob, new Color(1f, 0.96f, 0.82f), new Vector2(len + 24f, 42f), Vector2.zero, mid);
-                    road.rectTransform.localRotation = Quaternion.Euler(0, 0, ang);
-                    prev = cur;
-                }
-            }
-            // world banners
-            for (int w = 0; w < 15; w++)
-            {
-                Vector2 p = nodePos[w * 10 + 1];
-                Image pill = Img(content, "Banner" + w, HudSkin.Plate, new Color(0.2f, 0.22f, 0.36f), new Vector2(600f, 70f), Vector2.zero, new Vector2(540f, p.y - 105f));
-                pill.type = Image.Type.Sliced;
-                Img(pill.rectTransform, "Globe", HudSkin.Disc, new Color(0.5f, 0.75f, 0.95f), new Vector2(34f, 34f), new Vector2(0f, 0.5f), new Vector2(44f, 0f));
-                Label(pill.rectTransform, "World " + (w + 1) + "  -  " + WorldNames[w], 30, Color.white, new Vector2(0.5f, 0.5f), new Vector2(22f, 0f), new Vector2(520f, 60f), false);
-            }
-            // nodes: raised 3D buttons with a ring, golden stars above, padlocks on the locked ones
-            for (int i = 1; i <= TotalLevels; i++)
-            {
-                int level = i;
-                bool boss = i % 10 == 0;
-                nodeBase[i] = Img(content, "NodeBase" + i, HudSkin.Disc, Color.white, new Vector2(124f, 124f), Vector2.zero, nodePos[i] + new Vector2(0f, -10f));
-                nodeRing[i] = Img(content, "NodeRing" + i, HudSkin.Disc, Color.white, new Vector2(132f, 132f), Vector2.zero, nodePos[i]);
-                Image n = Img(content, "Node" + i, HudSkin.Disc, Color.white, new Vector2(120f, 120f), Vector2.zero, nodePos[i]);
-                n.raycastTarget = true;
-                Button b = n.gameObject.AddComponent<Button>();
-                b.targetGraphic = n;
-                b.onClick.AddListener(delegate { OnNode(level); });
-                nodeImage[i] = n;
-                nodeLabel[i] = Label(n.rectTransform, "" + i, boss ? 52 : 58, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(120f, 120f), true);
-                nodeLock[i] = Img(n.rectTransform, "Lock", HudSkin.Padlock, new Color(0.95f, 0.95f, 1f), new Vector2(58f, 58f), new Vector2(0.5f, 0.5f), Vector2.zero);
-                nodeSubLabel[i] = Label(content, "" + i, 26, new Color(0.45f, 0.48f, 0.58f), Vector2.zero, nodePos[i] + new Vector2(0f, -82f), new Vector2(100f, 36f), false);
-                nodeStars[i] = new Image[3];
-                for (int s = 0; s < 3; s++)
-                    nodeStars[i][s] = Img(n.rectTransform, "Star" + s, HudSkin.Star, Color.white, new Vector2(48f, 48f), new Vector2(0.5f, 1f), new Vector2((s - 1) * 46f, 14f - Mathf.Abs(s - 1) * 14f + 12f));
-                if (boss)
-                {
-                    // treasure chest beside every chapter-boss node
-                    float side = nodePos[i].x > 540f ? -1f : 1f;
-                    Vector2 cp = nodePos[i] + new Vector2(side * 150f, 20f);
-                    Img(content, "ChestBody", HudSkin.Plate, new Color(0.62f, 0.36f, 0.16f), new Vector2(84f, 58f), Vector2.zero, cp).type = Image.Type.Sliced;
-                    Img(content, "ChestLid", HudSkin.Plate, new Color(0.74f, 0.45f, 0.2f), new Vector2(88f, 30f), Vector2.zero, cp + new Vector2(0f, 26f)).type = Image.Type.Sliced;
-                    Img(content, "ChestBand", HudSkin.Plate, new Color(1f, 0.82f, 0.3f), new Vector2(16f, 66f), Vector2.zero, cp + new Vector2(0f, 8f));
-                    Img(content, "ChestLock", HudSkin.Disc, new Color(1f, 0.9f, 0.4f), new Vector2(20f, 20f), Vector2.zero, cp + new Vector2(0f, 12f));
-                    Image tag = Img(content, "ChestTag", HudSkin.Plate, new Color(0.2f, 0.22f, 0.36f), new Vector2(86f, 30f), Vector2.zero, cp + new Vector2(0f, -44f));
-                    tag.type = Image.Type.Sliced;
-                    Label(tag.rectTransform, "LV " + i, 20, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(86f, 30f), false);
-                }
-            }
-            // the buddy in a speech bubble above the current level
-            Image bubble = Img(content, "Bubble", HudSkin.Blob, Color.white, new Vector2(120f, 120f), Vector2.zero, Vector2.zero);
-            Image tail = Img(bubble.rectTransform, "Tail", HudSkin.Blob, Color.white, new Vector2(34f, 34f), new Vector2(0.5f, 0f), new Vector2(0f, 2f));
-            tail.rectTransform.localRotation = Quaternion.Euler(0, 0, 45f);
-            RectTransform face = MakeBuddy(bubble.rectTransform, 84f, new Color(1f, 0.72f, 0.32f));
-            buddy = bubble.rectTransform;
-            buddy.SetAsLastSibling();
+            // the painted worlds, level medallions and signposts
+            BuildLevelMap();
 
             BuildTopBar();
             BuildBottomBar();
@@ -516,8 +370,6 @@ namespace ColorGateBlast
             BuildAchievements();
             BuildQuitCard();
         }
-
-        private Image nodeBaseProxy;
 
         private Button Chip(RectTransform parent, string name, Color color, Vector2 anchor, Vector2 pos, Vector2 size, out Text value, Action click, bool plus)
         {
@@ -796,30 +648,8 @@ namespace ColorGateBlast
                 int st = GetStars(i);
                 stars += st;
                 if (i % 10 == 0 && st > 0) trophies++;
-                bool reach = Reachable(i);
-                bool isCurrent = i == current;
-                bool boss = i % 10 == 0;
-                Color col;
-                if (!reach) col = new Color(0.74f, 0.77f, 0.86f);
-                else if (isCurrent) col = new Color(0.52f, 0.36f, 0.96f);
-                else if (st > 0) col = boss ? new Color(0.96f, 0.46f, 0.2f) : new Color(1f, 0.62f, 0.2f);
-                else col = new Color(0.98f, 0.72f, 0.3f);
-                float size = isCurrent ? 150f : (boss ? 136f : 120f);
-                nodeImage[i].color = col;
-                nodeImage[i].rectTransform.sizeDelta = Vector2.one * size;
-                nodeBase[i].color = new Color(col.r * 0.62f, col.g * 0.62f, col.b * 0.62f);
-                nodeBase[i].rectTransform.sizeDelta = Vector2.one * (size + 4f);
-                nodeRing[i].color = reach ? Color.white : new Color(0.9f, 0.92f, 0.97f);
-                nodeRing[i].rectTransform.sizeDelta = Vector2.one * (size + 12f);
-                nodeLock[i].gameObject.SetActive(!reach);
-                nodeLabel[i].gameObject.SetActive(reach);
-                nodeSubLabel[i].gameObject.SetActive(!reach);
-                for (int s = 0; s < 3; s++)
-                {
-                    nodeStars[i][s].gameObject.SetActive(reach && i <= available && !isCurrent);
-                    nodeStars[i][s].color = s < st ? new Color(1f, 0.84f, 0.2f) : new Color(0.62f, 0.5f, 0.42f, 0.5f);
-                }
             }
+            RefreshLevelMap();
             starsText.text = stars.ToString();
             coinsText.text = (stars * 10 + trophies * 50 + Progress.BonusCoins).ToString("N0");
             if (dailyDot != null) dailyDot.text = Progress.DailyDoneToday ? "OK" : "!";
@@ -827,7 +657,6 @@ namespace ColorGateBlast
             trophyText.text = trophies + " / 15";
             avatarLevel.text = Mathf.Max(1, Mathf.Min(reachedLevel, TotalLevels)).ToString();
             playText.text = current <= available ? "PLAY LEVEL " + current : "COMING SOON";
-            buddy.anchoredPosition = nodePos[current] + new Vector2(0f, 150f);
         }
 
         public void ShowMap(int reached, int levelsAvailable, int focus)
@@ -840,25 +669,15 @@ namespace ColorGateBlast
             Refresh();
             mapRoot.gameObject.SetActive(true);
             mapRoot.SetAsLastSibling();
-            StartCoroutine(FocusNextFrame());
-        }
-
-        private IEnumerator FocusNextFrame()
-        {
-            yield return null;
-            yield return null;
-            float viewH = ((RectTransform)scroll.viewport).rect.height;
-            float target = nodePos[current].y - viewH * 0.4f;
-            float denom = Mathf.Max(1f, contentHeight - viewH);
-            scroll.verticalNormalizedPosition = Mathf.Clamp01(target / denom);
+            if (focusRoutine != null) StopCoroutine(focusRoutine);
+            focusRoutine = StartCoroutine(FocusCurrentLevel());
         }
 
         public void Hide() { mapRoot.gameObject.SetActive(false); splash.gameObject.SetActive(false); }
 
         private void Update()
         {
-            if (buddy != null && mapRoot != null && mapRoot.gameObject.activeSelf)
-                buddy.anchoredPosition = nodePos[current] + new Vector2(0f, 150f + 12f * Mathf.Sin(Time.unscaledTime * 3.2f));
+            if (mapRoot != null && mapRoot.gameObject.activeSelf) UpdateLevelMap();
         }
     }
 }

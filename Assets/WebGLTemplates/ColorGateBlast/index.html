@@ -176,6 +176,7 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
       var w = window.innerWidth, h = window.innerHeight;
       var cw = Math.min(w, h * 9 / 16);
       var ch = cw * 16 / 9;
+      if (/[?&]fill=1/.test(location.search)) { cw = w; ch = h; } // testing: use the whole window, like a tall phone
       canvas.style.width = Math.floor(cw) + "px";
       canvas.style.height = Math.floor(ch) + "px";
       container.style.width = Math.floor(cw) + "px";
