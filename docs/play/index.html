@@ -26,11 +26,18 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
 .cg-cell{border-radius:6px;background:#3B4046}
 .cg-next{animation:nextPulse 1.2s ease-in-out infinite}
 @keyframes beltRun{from{transform:translateX(0)}to{transform:translateX(-412px)}}
+@keyframes beltRunBack{from{transform:translateX(-412px)}to{transform:translateX(0)}}
+@keyframes beltLineBack{from{background-position:-24px 0}to{background-position:0 0}}
 @keyframes beltLine{from{background-position:0 0}to{background-position:-24px 0}}
-@keyframes exitRight{0%{transform:translateX(0);opacity:0}10%{opacity:1}30%{transform:translateX(0)}58%{transform:translateX(88px);opacity:1}72%{transform:translateX(140px);opacity:0}100%{transform:translateX(140px);opacity:0}}
-@keyframes exitLeft{0%{transform:translateX(0);opacity:0}10%{opacity:1}30%{transform:translateX(0)}50%{transform:translateX(-44px);opacity:1}64%{transform:translateX(-96px);opacity:0}100%{transform:translateX(-96px);opacity:0}}
-@keyframes gateHitR{0%,52%,80%,100%{opacity:.7;transform:scaleY(1)}62%{opacity:1;transform:scaleY(1.15)}}
-@keyframes gateHitL{0%,44%,72%,100%{opacity:.7;transform:scaleY(1)}54%{opacity:1;transform:scaleY(1.15)}}
+@keyframes exitRight{0%{transform:translateX(0) scale(.4);opacity:0}12%{transform:translateX(0) scale(1.08);opacity:1}18%{transform:translateX(0) scale(1)}24%{transform:translateX(0)}58%{transform:translateX(88px);opacity:1}72%{transform:translateX(140px);opacity:0}100%{transform:translateX(140px);opacity:0}}
+@keyframes exitLeft{0%{transform:translateX(0) scale(.4);opacity:0}12%{transform:translateX(0) scale(1.08);opacity:1}18%{transform:translateX(0) scale(1)}24%{transform:translateX(0)}50%{transform:translateX(-44px);opacity:1}64%{transform:translateX(-96px);opacity:0}100%{transform:translateX(-96px);opacity:0}}
+@keyframes shuffle{0%,15%{transform:translateX(0)}35%,65%{transform:translateX(44px)}85%,100%{transform:translateX(0)}}
+@keyframes hop{0%,40%,100%{transform:translateY(0)}20%{transform:translateY(-9px)}}
+@keyframes cellHop{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-5px)}}
+@keyframes blastGlow{0%,100%{text-shadow:0 0 14px rgba(255,160,40,0.55),0 0 2px rgba(255,200,120,0.9)}50%{text-shadow:0 0 26px rgba(255,160,40,0.95),0 0 4px rgba(255,220,150,1)}}
+.cg-full{animation:cellHop 1.1s ease-in-out infinite}
+@keyframes gateHitR{0%,56%,84%,100%{opacity:.7;transform:scaleY(1)}66%{opacity:1;transform:scaleY(1.25)}}
+@keyframes gateHitL{0%,48%,76%,100%{opacity:.7;transform:scaleY(1)}58%{opacity:1;transform:scaleY(1.25)}}
 .cg-blk{position:absolute;width:40px;height:40px;box-sizing:border-box;border-radius:9px}
 .cg-blk::after{content:"";position:absolute;inset:6px;background:radial-gradient(circle,rgba(255,255,255,.75) 0 1.6px,rgba(0,0,0,0) 2.2px) 0 0/28px 28px no-repeat,radial-gradient(circle,rgba(255,255,255,.75) 0 1.6px,rgba(0,0,0,0) 2.2px) 100% 0/28px 28px no-repeat;background-size:5px 5px;background-repeat:no-repeat;background-position:0 0,100% 0,0 100%,100% 100%;background-image:radial-gradient(circle,rgba(255,255,255,.7) 1.4px,rgba(0,0,0,0) 2px),radial-gradient(circle,rgba(255,255,255,.7) 1.4px,rgba(0,0,0,0) 2px),radial-gradient(circle,rgba(0,0,0,.25) 1.4px,rgba(0,0,0,0) 2px),radial-gradient(circle,rgba(0,0,0,.25) 1.4px,rgba(0,0,0,0) 2px)}
 .b-red{background:linear-gradient(180deg,#FF7A64,#E5432F);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 #B32E1E,0 3px 4px rgba(0,0,0,.35)}
@@ -61,10 +68,16 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
   <div aria-hidden="true" style="position: absolute; left: 380px; top: 700px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F2F4F6, #9AA2AA); box-shadow: 0 2px 2px rgba(0,0,0,0.35);"><div style="position: absolute; left: 1px; top: 4px; width: 8px; height: 2px; background: #6E767E; transform: rotate(-20deg);"></div></div>
 
 
+  <!-- live: a second belt at the top, running the other way -->
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 46px; height: 64px; overflow: hidden; background: linear-gradient(180deg, #C9CFD4 0px, #9AA2AA 5px, #6B7279 6px, #5F666D 58px, #9AA2AA 59px, #C9CFD4 64px); box-shadow: 0 8px 14px -6px rgba(40,15,0,0.55);">
+    <div style="position: absolute; left: 0; right: 0; top: 31px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 12px, rgba(0,0,0,0) 12px 24px); animation: beltLineBack 0.3s linear infinite;"></div>
+    <div style="position: absolute; left: 0; top: 0; width: 824px; height: 64px; animation: beltRunBack 3s linear infinite;"><div class="cg-blk b-cya" style="left: 60px; top: 12px;"></div><div class="cg-blk b-pur" style="left: 163px; top: 12px;"></div><div class="cg-blk b-yel" style="left: 266px; top: 12px;"></div><div class="cg-blk b-blu" style="left: 369px; top: 12px;"></div><div class="cg-blk b-cya" style="left: 472px; top: 12px;"></div><div class="cg-blk b-pur" style="left: 575px; top: 12px;"></div><div class="cg-blk b-yel" style="left: 678px; top: 12px;"></div><div class="cg-blk b-blu" style="left: 781px; top: 12px;"></div></div>
+  </div>
+
   <!-- live: conveyor belt carrying blocks -->
   <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 140px; height: 64px; overflow: hidden; background: linear-gradient(180deg, #C9CFD4 0px, #9AA2AA 5px, #6B7279 6px, #5F666D 58px, #9AA2AA 59px, #C9CFD4 64px); box-shadow: 0 8px 14px -6px rgba(40,15,0,0.55);">
-    <div style="position: absolute; left: 0; right: 0; top: 31px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 12px, rgba(0,0,0,0) 12px 24px); animation: beltLine 0.9s linear infinite;"></div>
-    <div style="position: absolute; left: 0; top: 0; width: 824px; height: 64px; animation: beltRun 9s linear infinite;"><div class="cg-blk b-red" style="left: 31px; top: 12px;"></div><div class="cg-blk b-yel" style="left: 134px; top: 12px;"></div><div class="cg-blk b-blu" style="left: 237px; top: 12px;"></div><div class="cg-blk b-pur" style="left: 340px; top: 12px;"></div><div class="cg-blk b-red" style="left: 443px; top: 12px;"></div><div class="cg-blk b-yel" style="left: 546px; top: 12px;"></div><div class="cg-blk b-blu" style="left: 649px; top: 12px;"></div><div class="cg-blk b-pur" style="left: 752px; top: 12px;"></div></div>
+    <div style="position: absolute; left: 0; right: 0; top: 31px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0 12px, rgba(0,0,0,0) 12px 24px); animation: beltLine 0.35s linear infinite;"></div>
+    <div style="position: absolute; left: 0; top: 0; width: 824px; height: 64px; animation: beltRun 3.6s linear infinite;"><div class="cg-blk b-red" style="left: 31px; top: 12px;"></div><div class="cg-blk b-yel" style="left: 134px; top: 12px;"></div><div class="cg-blk b-blu" style="left: 237px; top: 12px;"></div><div class="cg-blk b-pur" style="left: 340px; top: 12px;"></div><div class="cg-blk b-red" style="left: 443px; top: 12px;"></div><div class="cg-blk b-yel" style="left: 546px; top: 12px;"></div><div class="cg-blk b-blu" style="left: 649px; top: 12px;"></div><div class="cg-blk b-pur" style="left: 752px; top: 12px;"></div></div>
   </div>
 
   <!-- nameplate, same as the start screen -->
@@ -75,7 +88,7 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
     <div aria-hidden="true" style="position: absolute; right: 9px; bottom: 9px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF, #8D959D);"></div>
     <div style="height: 100%; border-radius: 12px; background: linear-gradient(180deg, #1B1F23 0%, #262B30 100%); box-shadow: inset 0 3px 6px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; justify-content: center;">
       <div style="font-family: 'Russo One', sans-serif; font-size: 17px; letter-spacing: 0.3em; margin-left: 0.3em; color: #C5CBD1;">COLOR GATE</div>
-      <h1 style="margin: 2px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 64px; line-height: 1; letter-spacing: 0.04em; color: #FFB23E; text-shadow: 0 0 14px rgba(255,160,40,0.55), 0 0 2px rgba(255,200,120,0.9);">BLAST</h1>
+      <h1 style="margin: 2px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 64px; line-height: 1; letter-spacing: 0.04em; color: #FFB23E; text-shadow: 0 0 14px rgba(255,160,40,0.55), 0 0 2px rgba(255,200,120,0.9); animation: blastGlow 1.6s ease-in-out infinite;">BLAST</h1>
     </div>
   </div>
 
@@ -106,18 +119,18 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
 
   <!-- live: mini board, blocks leaving through matching gates -->
   <div aria-hidden="true" style="position: absolute; left: 72px; top: 612px; width: 268px; height: 136px; border-radius: 18px; background: #6B7279; box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 10px 18px -8px rgba(40,15,0,0.6);">
-    <div style="position: absolute; left: 254px; top: 26px; width: 8px; height: 40px; border-radius: 4px; background: #FF5A43; box-shadow: 0 0 10px #FF5A43; animation: gateHitR 5s ease-in-out infinite;"></div>
-    <div style="position: absolute; left: 6px; top: 70px; width: 8px; height: 40px; border-radius: 4px; background: #3D95FF; box-shadow: 0 0 10px #3D95FF; animation: gateHitL 5s ease-in-out 2.5s infinite;"></div>
+    <div style="position: absolute; left: 254px; top: 26px; width: 8px; height: 40px; border-radius: 4px; background: #FF5A43; box-shadow: 0 0 10px #FF5A43; animation: gateHitR 2.4s ease-in-out infinite;"></div>
+    <div style="position: absolute; left: 6px; top: 70px; width: 8px; height: 40px; border-radius: 4px; background: #3D95FF; box-shadow: 0 0 10px #3D95FF; animation: gateHitL 2.4s ease-in-out 1.2s infinite;"></div>
     <div style="position: absolute; left: 16px; top: 16px; width: 236px; height: 104px; border-radius: 12px; background: linear-gradient(160deg, #E6EAED 0%, #B9C0C7 100%); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);">
       <div style="position: absolute; left: 6px; top: 6px; display: grid; grid-template-columns: repeat(5, 40px); grid-auto-rows: 40px; gap: 4px; padding: 4px;">
         <div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div>
         <div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div><div style="border-radius: 7px; background: #3B4046;"></div>
       </div>
-      <div class="cg-blk b-yel" style="left: 10px; top: 10px;"></div>
-      <div class="cg-blk b-red" style="left: 98px; top: 10px; animation: exitRight 5s ease-in-out infinite;"></div>
-      <div class="cg-blk b-blu" style="left: 54px; top: 54px; animation: exitLeft 5s ease-in-out 2.5s infinite;"></div>
-      <div class="cg-blk b-cya" style="left: 98px; top: 54px;"></div>
-      <div class="cg-blk b-pur" style="left: 142px; top: 54px;"></div>
+      <div class="cg-blk b-yel" style="left: 10px; top: 10px; animation: shuffle 2.4s ease-in-out infinite;"></div>
+      <div class="cg-blk b-red" style="left: 98px; top: 10px; animation: exitRight 2.4s ease-in-out infinite;"></div>
+      <div class="cg-blk b-blu" style="left: 54px; top: 54px; animation: exitLeft 2.4s ease-in-out 1.2s infinite;"></div>
+      <div class="cg-blk b-cya" style="left: 98px; top: 54px; animation: hop 1.2s ease-in-out infinite;"></div>
+      <div class="cg-blk b-pur" style="left: 142px; top: 54px; animation: hop 1.2s ease-in-out 0.6s infinite;"></div>
       <div class="cg-blk b-iron" style="left: 186px; top: 54px;"></div>
     </div>
   </div>
@@ -144,6 +157,8 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
     var filled = Math.floor(pct / 10);
     document.querySelectorAll('#unity-loading-bar .cg-cell').forEach(function (cell, i) {
       cell.classList.toggle('cg-next', i === filled);
+      cell.classList.toggle('cg-full', i < filled);
+      cell.style.animationDelay = i < filled ? (i * 0.09) + 's' : '';
       if (i < filled) {
         var c = COLORS[i % COLORS.length];
         cell.style.background = 'linear-gradient(180deg,' + c[0] + ' 0%,' + c[1] + ' 100%)';
@@ -197,7 +212,7 @@ a{color:#FFE9C9}a:hover{color:#FFFFFF}
     var buildUrl = "Build";
     var config = {
       arguments: [],
-      dataUrl: buildUrl + "/ef45d57da7d44d59038c4798ba6b91c3.data.unityweb",
+      dataUrl: buildUrl + "/5e20dd1e67beb9d0785728dc4e0f093e.data.unityweb",
       frameworkUrl: buildUrl + "/7e26859e7d637f7188013fec5e7077f5.framework.js.unityweb",
       codeUrl: buildUrl + "/5ba4c7afd8dcc8dfd34449bee4a13a53.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
