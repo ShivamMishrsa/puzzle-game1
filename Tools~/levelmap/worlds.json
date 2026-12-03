@@ -1,0 +1,126 @@
+{
+ "_note": "Edit names, level ranges, themes (forest, autumn, lakes, mountains, snow, canyon) and ring colours to match the game. Ranges must be continuous from level 1.",
+ "levelSpacing": 90,
+ "worlds": [
+  {
+   "name": "Alarm Clock Alley",
+   "subtitle": "World 1",
+   "first": 1,
+   "last": 10,
+   "theme": "forest",
+   "ring": "#E5432F"
+  },
+  {
+   "name": "Cassette Cove",
+   "subtitle": "World 2",
+   "first": 11,
+   "last": 20,
+   "theme": "lakes",
+   "ring": "#2F86E8"
+  },
+  {
+   "name": "Rotary Ridge",
+   "subtitle": "World 3",
+   "first": 21,
+   "last": 30,
+   "theme": "mountains",
+   "ring": "#A24FE0"
+  },
+  {
+   "name": "Pocket Watch Pond",
+   "subtitle": "World 4",
+   "first": 31,
+   "last": 40,
+   "theme": "snow",
+   "ring": "#3EC6E8"
+  },
+  {
+   "name": "Espresso Estate",
+   "subtitle": "World 5",
+   "first": 41,
+   "last": 50,
+   "theme": "canyon",
+   "ring": "#F2B91E"
+  },
+  {
+   "name": "Camera Canyon",
+   "subtitle": "World 6",
+   "first": 51,
+   "last": 60,
+   "theme": "autumn",
+   "ring": "#E5432F"
+  },
+  {
+   "name": "Typewriter Town",
+   "subtitle": "World 7",
+   "first": 61,
+   "last": 70,
+   "theme": "forest",
+   "ring": "#A24FE0"
+  },
+  {
+   "name": "Gramophone Glen",
+   "subtitle": "World 8",
+   "first": 71,
+   "last": 80,
+   "theme": "lakes",
+   "ring": "#2F86E8"
+  },
+  {
+   "name": "Orrery Observatory",
+   "subtitle": "World 9",
+   "first": 81,
+   "last": 90,
+   "theme": "mountains",
+   "ring": "#3EC6E8"
+  },
+  {
+   "name": "Tourbillon Tower",
+   "subtitle": "World 10",
+   "first": 91,
+   "last": 100,
+   "theme": "snow",
+   "ring": "#2F86E8"
+  },
+  {
+   "name": "Clocktower Court",
+   "subtitle": "World 11",
+   "first": 101,
+   "last": 110,
+   "theme": "canyon",
+   "ring": "#E5432F"
+  },
+  {
+   "name": "Automaton Arcade",
+   "subtitle": "World 12",
+   "first": 111,
+   "last": 120,
+   "theme": "autumn",
+   "ring": "#F2B91E"
+  },
+  {
+   "name": "Organ Loft",
+   "subtitle": "World 13",
+   "first": 121,
+   "last": 130,
+   "theme": "lakes",
+   "ring": "#3EC6E8"
+  },
+  {
+   "name": "Locomotive Yard",
+   "subtitle": "World 14",
+   "first": 131,
+   "last": 140,
+   "theme": "mountains",
+   "ring": "#A24FE0"
+  },
+  {
+   "name": "Submarine Dock",
+   "subtitle": "World 15",
+   "first": 141,
+   "last": 150,
+   "theme": "snow",
+   "ring": "#F2B91E"
+  }
+ ]
+}

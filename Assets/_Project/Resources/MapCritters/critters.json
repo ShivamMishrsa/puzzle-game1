@@ -1,0 +1,119 @@
+{
+ "items": [
+  {
+   "name": "deer",
+   "w": 44,
+   "h": 36
+  },
+  {
+   "name": "deer_graze",
+   "w": 44,
+   "h": 36
+  },
+  {
+   "name": "rabbit",
+   "w": 22,
+   "h": 18
+  },
+  {
+   "name": "rabbit_hop",
+   "w": 22,
+   "h": 18
+  },
+  {
+   "name": "rabbit_white",
+   "w": 22,
+   "h": 18
+  },
+  {
+   "name": "rabbit_white_hop",
+   "w": 22,
+   "h": 18
+  },
+  {
+   "name": "fox_a",
+   "w": 34,
+   "h": 22
+  },
+  {
+   "name": "fox_b",
+   "w": 34,
+   "h": 22
+  },
+  {
+   "name": "fox_white_a",
+   "w": 34,
+   "h": 22
+  },
+  {
+   "name": "fox_white_b",
+   "w": 34,
+   "h": 22
+  },
+  {
+   "name": "squirrel",
+   "w": 18,
+   "h": 18
+  },
+  {
+   "name": "hedgehog",
+   "w": 22,
+   "h": 14
+  },
+  {
+   "name": "goat",
+   "w": 36,
+   "h": 30
+  },
+  {
+   "name": "lizard",
+   "w": 26,
+   "h": 10
+  },
+  {
+   "name": "bird_up",
+   "w": 14,
+   "h": 10
+  },
+  {
+   "name": "bird_down",
+   "w": 14,
+   "h": 10
+  },
+  {
+   "name": "eagle",
+   "w": 40,
+   "h": 16
+  },
+  {
+   "name": "duck",
+   "w": 18,
+   "h": 13
+  },
+  {
+   "name": "fish_orange",
+   "w": 14,
+   "h": 7
+  },
+  {
+   "name": "fish_blue",
+   "w": 14,
+   "h": 7
+  },
+  {
+   "name": "butterfly_yellow",
+   "w": 12,
+   "h": 10
+  },
+  {
+   "name": "butterfly_purple",
+   "w": 12,
+   "h": 10
+  },
+  {
+   "name": "butterfly_blue",
+   "w": 12,
+   "h": 10
+  }
+ ]
+}

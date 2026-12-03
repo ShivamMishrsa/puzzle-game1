@@ -1,0 +1,165 @@
+"""Draws the level-map animals as small flat vector sprites (side view, facing right) in the same style as the scenery.
+Writes critters/<name>.svg and critters/critters.json ({name: [width, height]} in map design units).
+Render the SVGs to transparent PNGs with render_svgs.mjs, then copy them to Assets/_Project/Resources/MapCritters/."""
+import json, math, os
+
+PX = 4.5  # pixels per design unit in the PNG (the game shows the map at about 3 px per unit on a 1080-wide screen)
+SPR = {}
+
+def svg(name, w, h, body):
+    pw = int(math.ceil(w * PX / 4.0) * 4); ph = int(math.ceil(h * PX / 4.0) * 4)
+    SPR[name] = (w, h, pw, ph, body)
+
+SH = 'fill="rgba(30,40,10,0.25)"'
+
+# ---------------------------------------------------------------- deer
+def deer(name, graze, body_c='#B06C3A', belly='#D9A86E', leg='#7A4524', spot='#F3E2C4', snout='#C98A55'):
+    b = f'<ellipse cx="21" cy="33.6" rx="14" ry="2" {SH}/>'
+    for x, y in ((9.5, 19), (13, 19.5), (26, 19), (29.5, 19.5)):
+        b += f'<rect x="{x}" y="{y}" width="2" height="{33 - y}" rx="0.8" fill="{leg}"/><rect x="{x}" y="32" width="2" height="1.3" fill="#3A2416"/>'
+    b += f'<ellipse cx="7.5" cy="13.5" rx="2" ry="1.4" fill="{spot}"/>'
+    b += f'<ellipse cx="20" cy="17" rx="13" ry="6.5" fill="{body_c}"/><ellipse cx="20" cy="20.2" rx="10" ry="2.8" fill="{belly}"/>'
+    for x, y in ((15, 13.5), (19, 12.6), (23, 13.3), (17, 15.5), (21, 15.3), (25.5, 15)):
+        b += f'<circle cx="{x}" cy="{y}" r="0.8" fill="{spot}"/>'
+    if not graze:
+        b += f'<polygon points="27,15 30.5,6.5 35,7.8 33,17" fill="{body_c}"/>'
+        hx, hy, rot = 35, 7, 0
+    else:
+        b += f'<polygon points="27,14 35.5,26.5 38.8,24.5 32.5,13.5" fill="{body_c}"/>'
+        hx, hy, rot = 38.5, 27.5, 35
+    g = f'<g transform="rotate({rot} {hx} {hy})">'
+    g += f'<ellipse cx="{hx - 2.3}" cy="{hy - 3.2}" rx="1.2" ry="2.4" transform="rotate(-30 {hx - 2.3} {hy - 3.2})" fill="{leg}"/>'
+    g += f'<path d="M{hx - 1.5} {hy - 3} L{hx - 3} {hy - 6.5} M{hx - 2.2} {hy - 4.8} L{hx - 4.5} {hy - 5.8} M{hx} {hy - 3} L{hx + 1.5} {hy - 6.2} M{hx + 0.8} {hy - 4.8} L{hx + 3} {hy - 5.6}" stroke="#6B4423" stroke-width="1" stroke-linecap="round" fill="none"/>'
+    g += f'<ellipse cx="{hx}" cy="{hy}" rx="4.2" ry="3.2" fill="{body_c}"/><ellipse cx="{hx + 4}" cy="{hy + 1.2}" rx="2.6" ry="1.8" fill="{snout}"/>'
+    g += f'<circle cx="{hx + 6.2}" cy="{hy + 0.8}" r="0.7" fill="#2A1A10"/><circle cx="{hx + 0.8}" cy="{hy - 0.8}" r="0.6" fill="#1E140C"/></g>'
+    svg(name, 44, 36, b + g)
+
+deer('deer', False); deer('deer_graze', True)
+
+# ---------------------------------------------------------------- rabbit
+def rabbit(name, hop, c='#A58B76', dark='#8C7462', belly='#E8DCCD', ear='#E9A9A0'):
+    b = f'<ellipse cx="11" cy="16.6" rx="7" ry="1.1" {SH}/>'
+    if not hop:
+        b += f'<ellipse cx="8.5" cy="15.4" rx="4" ry="1.4" fill="{dark}"/><circle cx="3.6" cy="11" r="2" fill="#F4EEE6"/>'
+        b += f'<ellipse cx="9.5" cy="11" rx="6.5" ry="5" fill="{c}"/><ellipse cx="12" cy="13" rx="3" ry="2.6" fill="{belly}"/>'
+        b += f'<ellipse cx="15" cy="15.2" rx="1.6" ry="1" fill="{dark}"/>'
+        hx, hy = 15.5, 7.5
+    else:
+        b += f'<ellipse cx="3.5" cy="13.5" rx="4.2" ry="1.3" transform="rotate(25 3.5 13.5)" fill="{dark}"/><circle cx="3.8" cy="8.5" r="2" fill="#F4EEE6"/>'
+        b += f'<ellipse cx="10" cy="9.5" rx="7.4" ry="4.2" transform="rotate(-18 10 9.5)" fill="{c}"/><ellipse cx="12" cy="11.4" rx="3.4" ry="2" transform="rotate(-18 12 11.4)" fill="{belly}"/>'
+        b += f'<ellipse cx="17.5" cy="11.6" rx="1.8" ry="0.9" transform="rotate(30 17.5 11.6)" fill="{dark}"/>'
+        hx, hy = 16.5, 5.2
+    for ex, er in ((-1.9, -12), (-0.1, 8)):
+        b += f'<g transform="rotate({er} {hx + ex} {hy - 4.9})"><ellipse cx="{hx + ex}" cy="{hy - 4.9}" rx="1.1" ry="3.3" fill="{c}"/><ellipse cx="{hx + ex}" cy="{hy - 4.6}" rx="0.5" ry="2.3" fill="{ear}"/></g>'
+    b += f'<circle cx="{hx}" cy="{hy}" r="3.6" fill="{c}"/><circle cx="{hx + 1.5}" cy="{hy - 0.7}" r="0.6" fill="#2A1A10"/><circle cx="{hx + 3.4}" cy="{hy + 0.7}" r="0.5" fill="#D9827A"/>'
+    svg(name, 22, 18, b)
+
+rabbit('rabbit', False); rabbit('rabbit_hop', True)
+rabbit('rabbit_white', False, '#F1F3F5', '#D5DCE3', '#FFFFFF', '#E9B5B0'); rabbit('rabbit_white_hop', True, '#F1F3F5', '#D5DCE3', '#FFFFFF', '#E9B5B0')
+
+# ---------------------------------------------------------------- fox (two walking poses)
+def fox(name, pose, c='#D8662A', tip='#F7EEE4', leg='#3A2416', ear='#B8521F'):
+    b = f'<ellipse cx="16" cy="20.5" rx="11" ry="1.2" {SH}/>'
+    b += f'<ellipse cx="5" cy="10" rx="6" ry="3.2" transform="rotate(-25 5 10)" fill="{c}"/><ellipse cx="1.6" cy="11.6" rx="2.2" ry="1.7" fill="{tip}"/>'
+    legs = 'M9.8 14 L8.6 19.6 M12.6 14 L13.8 19.6 M21.8 14 L20.6 19.6 M24.6 14 L25.8 19.6' if pose == 0 else 'M9.8 14 L11 19.6 M12.6 14 L11.4 19.6 M21.8 14 L23 19.6 M24.6 14 L23.4 19.6'
+    b += f'<path d="{legs}" stroke="{leg}" stroke-width="1.6" stroke-linecap="round"/>'
+    b += f'<ellipse cx="17" cy="11.5" rx="9.5" ry="4.3" fill="{c}"/><ellipse cx="21" cy="13.8" rx="5" ry="2" fill="{tip}"/>'
+    b += f'<polygon points="25,6 25.6,2.2 27.4,5.4" fill="{ear}"/><polygon points="27.3,5.6 28.6,2 29.5,5.8" fill="{ear}"/>'
+    b += f'<circle cx="27.5" cy="8.5" r="3.6" fill="{c}"/><polygon points="29.5,7.4 33.6,9.6 29.5,11" fill="{c}"/><polygon points="27,9.6 33.2,10 29,11.8" fill="{tip}"/>'
+    b += '<circle cx="33.4" cy="9.6" r="0.6" fill="#2A1A10"/><circle cx="28.6" cy="7.8" r="0.55" fill="#1E140C"/>'
+    svg(name, 34, 22, b)
+
+fox('fox_a', 0); fox('fox_b', 1)
+fox('fox_white_a', 0, '#F4F6F8', '#FFFFFF', '#9AA6B2', '#DCE3EA'); fox('fox_white_b', 1, '#F4F6F8', '#FFFFFF', '#9AA6B2', '#DCE3EA')
+
+# ---------------------------------------------------------------- squirrel
+b = f'<ellipse cx="9" cy="16.6" rx="5" ry="0.9" {SH}/>'
+b += '<path d="M7.5 14 C 0.5 14.5, -0.6 5, 3.6 2.6 C 6.6 1, 8.8 3.8, 6.8 6 C 4.8 8, 4.4 11, 7.5 12.2 Z" fill="#C77735"/>'
+b += '<path d="M6.4 12.4 C 2.4 11.8, 2 6, 4.4 4.2 C 5.8 3.4, 6.6 4.8, 5.6 6.2 C 4.4 8, 4.6 10.6, 6.6 11.4 Z" fill="#DD995A"/>'
+b += '<ellipse cx="10" cy="11.5" rx="3.4" ry="4.2" fill="#B5652B"/><ellipse cx="11.4" cy="12.3" rx="1.7" ry="2.6" fill="#EBCB9F"/>'
+b += '<ellipse cx="11" cy="15.6" rx="1.8" ry="0.8" fill="#8E4A1E"/><ellipse cx="14" cy="10.6" rx="0.9" ry="1.1" fill="#8B5A2B"/><rect x="13.1" y="9.2" width="1.8" height="0.8" rx="0.4" fill="#5E3B1E"/>'
+b += '<polygon points="11,4.8 11.4,2.6 12.5,4.6" fill="#B5652B"/><circle cx="12.2" cy="6.8" r="2.6" fill="#B5652B"/><circle cx="13.2" cy="6.3" r="0.45" fill="#1E140C"/><circle cx="14.7" cy="7.2" r="0.35" fill="#2A1A10"/>'
+svg('squirrel', 18, 18, b)
+
+# ---------------------------------------------------------------- hedgehog
+pts = []
+for i in range(25):
+    a = math.pi * i / 24; r = 1.0 if i % 2 == 0 else 1.28
+    pts.append(f'{9.5 - 8 * r * math.cos(a):.2f},{11 - 6.6 * r * math.sin(a):.2f}')
+b = f'<ellipse cx="11" cy="12.8" rx="8" ry="1" {SH}/><ellipse cx="7" cy="12" rx="1.3" ry="0.8" fill="#5A4030"/><ellipse cx="14" cy="12" rx="1.3" ry="0.8" fill="#5A4030"/>'
+b += f'<polygon points="{" ".join(pts)}" fill="#5E3F2A"/><ellipse cx="9.5" cy="10.6" rx="7" ry="5.2" fill="#7E5B40"/>'
+for i in range(9):
+    a = math.pi * (i + 0.5) / 9
+    b += f'<line x1="{9.5 - 4.5 * math.cos(a):.2f}" y1="{10.8 - 3.6 * math.sin(a):.2f}" x2="{9.5 - 6 * math.cos(a):.2f}" y2="{10.8 - 4.8 * math.sin(a):.2f}" stroke="#A88460" stroke-width="0.5" stroke-linecap="round"/>'
+b += '<ellipse cx="16.4" cy="9.6" rx="3.6" ry="2.6" fill="#E3C9A0"/><circle cx="19.9" cy="9.5" r="0.7" fill="#2A1A10"/><circle cx="17" cy="8.7" r="0.45" fill="#1E140C"/>'
+svg('hedgehog', 22, 14, b)
+
+# ---------------------------------------------------------------- goat
+b = f'<ellipse cx="17" cy="28" rx="11" ry="1.3" {SH}/>'
+for x in (9, 12, 21, 24):
+    b += f'<rect x="{x}" y="17" width="2" height="10.4" rx="0.7" fill="#B7AA97"/><rect x="{x}" y="26.4" width="2" height="1.2" fill="#3A2E22"/>'
+b += '<ellipse cx="6.6" cy="11.8" rx="1.2" ry="2" transform="rotate(-30 6.6 11.8)" fill="#EFEAE2"/>'
+b += '<ellipse cx="17" cy="15" rx="10.5" ry="5.4" fill="#EFEAE2"/><ellipse cx="17" cy="17.6" rx="9" ry="2.6" fill="#D9D1C4"/>'
+b += '<polygon points="24,13 26.5,6.5 30,7.5 28,15.5" fill="#EFEAE2"/>'
+b += '<path d="M28.4 5 C 27 1.4, 24.4 1.4, 23.8 4.4" stroke="#8C7B66" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+b += '<ellipse cx="27.2" cy="6.6" rx="1.8" ry="0.8" transform="rotate(20 27.2 6.6)" fill="#D9D1C4"/>'
+b += '<ellipse cx="29.5" cy="7.2" rx="3.6" ry="2.6" transform="rotate(15 29.5 7.2)" fill="#EFEAE2"/><ellipse cx="32.3" cy="8.8" rx="2" ry="1.6" fill="#E2DACE"/>'
+b += '<polygon points="31,10 32,13.4 32.8,10" fill="#CFC6B8"/><circle cx="30" cy="6.6" r="0.5" fill="#1E140C"/><circle cx="33.6" cy="8.6" r="0.35" fill="#5A4E40"/>'
+svg('goat', 36, 30, b)
+
+# ---------------------------------------------------------------- lizard
+b = f'<ellipse cx="13" cy="9" rx="10" ry="0.9" {SH}/>'
+b += '<path d="M12 7.5 L10.8 9 M16.5 7.5 L17.8 9 M12.5 5.2 L11.6 3.8 M16.8 5.2 L18 3.8" stroke="#7E8636" stroke-width="0.8" stroke-linecap="round"/>'
+b += '<path d="M1.5 6.6 Q 7 5, 11 5.6 L 11 7.4 Q 7 7.6, 1.5 6.6 Z" fill="#B5A04A"/>'
+b += '<ellipse cx="14.5" cy="6.3" rx="4.6" ry="1.8" fill="#A9B24E"/><ellipse cx="20.2" cy="5.9" rx="2.6" ry="1.5" fill="#A9B24E"/>'
+b += '<circle cx="13" cy="6" r="0.5" fill="#7E8636"/><circle cx="15.6" cy="5.6" r="0.5" fill="#7E8636"/><circle cx="21" cy="5.4" r="0.35" fill="#1E140C"/>'
+svg('lizard', 26, 10, b)
+
+# ---------------------------------------------------------------- songbird (two wing poses)
+def bird(name, up):
+    b = '<polygon points="3.6,5.4 0.6,4 1,6.8" fill="#2F5F95"/><ellipse cx="7" cy="5.6" rx="3.6" ry="2" fill="#3E78B8"/><ellipse cx="7.6" cy="6.6" rx="2.4" ry="1" fill="#F2D59C"/>'
+    b += '<circle cx="10.6" cy="4.8" r="1.6" fill="#3E78B8"/><polygon points="12,4.5 13.8,5 12,5.6" fill="#F0A030"/><circle cx="11" cy="4.4" r="0.32" fill="#101820"/>'
+    b += '<polygon points="5.2,5 8.2,5 5.4,0.4" fill="#2F5F95"/>' if up else '<polygon points="5.2,5.8 8.2,5.8 5.8,9.8" fill="#2F5F95"/>'
+    svg(name, 14, 10, b)
+bird('bird_up', True); bird('bird_down', False)
+
+# ---------------------------------------------------------------- eagle (soaring)
+b = '<path d="M21 8 Q 30 1.5 39 3.6 L 36.5 5.4 L 38.4 6.6 L 34.5 7 L 36 8.2 Q 28 8 21 10 Z" fill="#4A2E18"/>'
+b += '<path d="M19 8 Q 10 2 1 4.5 L 4 6.2 L 2 7.4 L 6 7.8 L 4.5 9 Q 12 8.4 19 10 Z" fill="#5B3A21"/>'
+b += '<polygon points="16,9 12.5,8 12.5,10.8" fill="#F4F1EA"/><ellipse cx="20" cy="9" rx="4" ry="2.4" fill="#5B3A21"/>'
+b += '<circle cx="24" cy="7.6" r="1.8" fill="#F4F1EA"/><polygon points="25.6,7.6 27.2,8.3 25.6,8.9" fill="#F0B030"/><circle cx="24.6" cy="7.2" r="0.3" fill="#1E140C"/>'
+svg('eagle', 40, 16, b)
+
+# ---------------------------------------------------------------- duck (sitting on the water)
+b = '<ellipse cx="8.5" cy="11.2" rx="7.6" ry="0.9" fill="rgba(255,255,255,0.55)"/>'
+b += '<polygon points="2.6,7.6 0.6,5.8 3.4,7" fill="#3A3630"/><ellipse cx="8.5" cy="8.6" rx="6.5" ry="3" fill="#8E8A80"/><ellipse cx="7.5" cy="7.4" rx="5" ry="1.8" fill="#6E6A62"/>'
+b += '<ellipse cx="8" cy="8.2" rx="3" ry="1.3" fill="#5C5852"/><rect x="6.2" y="8.4" width="3.2" height="0.6" fill="#3D6FB5"/>'
+b += '<ellipse cx="13" cy="8.8" rx="2.6" ry="2.2" fill="#7A4E34"/><rect x="12.4" y="5.8" width="2.2" height="0.7" fill="#FFFFFF"/>'
+b += '<circle cx="14" cy="4" r="2.4" fill="#2E7D4F"/><circle cx="14.8" cy="3.6" r="0.35" fill="#101820"/><polygon points="15.8,4.2 18,4.8 15.8,5.7" fill="#F2C23A"/>'
+svg('duck', 18, 13, b)
+
+# ---------------------------------------------------------------- fish
+def fish(name, c, belly, tail):
+    b = f'<polygon points="3.4,3.5 0.4,1.1 0.4,5.9" fill="{tail}"/><ellipse cx="7.5" cy="3.5" rx="4.8" ry="2.2" fill="{c}"/>'
+    b += f'<ellipse cx="7.8" cy="4.4" rx="3.6" ry="1" fill="{belly}"/><polygon points="6.4,1.6 8.6,0.3 9,1.6" fill="{tail}"/>'
+    b += '<circle cx="10.4" cy="3" r="0.5" fill="#1E140C"/><circle cx="10.55" cy="2.85" r="0.15" fill="#FFFFFF"/>'
+    svg(name, 14, 7, b)
+fish('fish_orange', '#F08A3C', '#F8C27A', '#E06E28'); fish('fish_blue', '#6FA8D6', '#CFE6F5', '#4E88B8')
+
+# ---------------------------------------------------------------- butterflies (top view; the game flaps them by squashing)
+def butterfly(name, up, low, spot='#FFFFFF'):
+    b = f'<ellipse cx="3.6" cy="3.6" rx="3.4" ry="2.8" transform="rotate(-20 3.6 3.6)" fill="{up}"/><ellipse cx="8.4" cy="3.6" rx="3.4" ry="2.8" transform="rotate(20 8.4 3.6)" fill="{up}"/>'
+    b += f'<ellipse cx="4.2" cy="7" rx="2.2" ry="1.8" fill="{low}"/><ellipse cx="7.8" cy="7" rx="2.2" ry="1.8" fill="{low}"/>'
+    b += f'<circle cx="3" cy="3" r="0.7" fill="{spot}"/><circle cx="9" cy="3" r="0.7" fill="{spot}"/>'
+    b += '<ellipse cx="6" cy="5.2" rx="0.6" ry="3" fill="#3A2416"/><path d="M5.8 2.4 L4.8 0.4 M6.2 2.4 L7.2 0.4" stroke="#3A2416" stroke-width="0.35" stroke-linecap="round"/>'
+    svg(name, 12, 10, b)
+butterfly('butterfly_yellow', '#F5B342', '#E8902E'); butterfly('butterfly_purple', '#B98AE8', '#8F5FD0'); butterfly('butterfly_blue', '#6FB6F0', '#3E86D0')
+
+os.makedirs('critters', exist_ok=True)
+meta = {}
+for name, (w, h, pw, ph, body) in SPR.items():
+    open(f'critters/{name}.svg', 'w', encoding='utf-8').write(
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{pw}" height="{ph}" viewBox="0 0 {w} {h}" preserveAspectRatio="none">{body}</svg>')
+    meta[name] = [w, h]
+json.dump({'items': [{'name': k, 'w': v[0], 'h': v[1]} for k, v in meta.items()]}, open('critters/critters.json', 'w'), indent=1)
+print(len(SPR), 'sprites')

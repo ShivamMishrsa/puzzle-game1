@@ -1,0 +1,904 @@
+{
+ "lakes": [
+  {
+   "x": 170.2,
+   "y": 371.5,
+   "rx": 58,
+   "ry": 26,
+   "ice": false,
+   "world": 1,
+   "bridge": false
+  },
+  {
+   "x": 108.5,
+   "y": 1365.0,
+   "rx": 170,
+   "ry": 52,
+   "ice": false,
+   "world": 2,
+   "bridge": true
+  },
+  {
+   "x": 143.5,
+   "y": 1775.0,
+   "rx": 66,
+   "ry": 32,
+   "ice": false,
+   "world": 2,
+   "bridge": false
+  },
+  {
+   "x": 102.1,
+   "y": 1175.0,
+   "rx": 66,
+   "ry": 32,
+   "ice": false,
+   "world": 2,
+   "bridge": false
+  },
+  {
+   "x": 101.5,
+   "y": 1934.9,
+   "rx": 50,
+   "ry": 22,
+   "ice": false,
+   "world": 3,
+   "bridge": false
+  },
+  {
+   "x": 86.5,
+   "y": 3372.0,
+   "rx": 64,
+   "ry": 28,
+   "ice": true,
+   "world": 4,
+   "bridge": false
+  },
+  {
+   "x": 315.5,
+   "y": 3003.0,
+   "rx": 64,
+   "ry": 28,
+   "ice": true,
+   "world": 4,
+   "bridge": false
+  },
+  {
+   "x": 312.2,
+   "y": 5066.1,
+   "rx": 58,
+   "ry": 26,
+   "ice": false,
+   "world": 6,
+   "bridge": false
+  },
+  {
+   "x": 134.4,
+   "y": 6056.2,
+   "rx": 58,
+   "ry": 26,
+   "ice": false,
+   "world": 7,
+   "bridge": false
+  },
+  {
+   "x": 282.9,
+   "y": 6765.0,
+   "rx": 170,
+   "ry": 52,
+   "ice": false,
+   "world": 8,
+   "bridge": true
+  },
+  {
+   "x": 322.9,
+   "y": 7175.0,
+   "rx": 66,
+   "ry": 32,
+   "ice": false,
+   "world": 8,
+   "bridge": false
+  },
+  {
+   "x": 333.0,
+   "y": 6575.0,
+   "rx": 66,
+   "ry": 32,
+   "ice": false,
+   "world": 8,
+   "bridge": false
+  },
+  {
+   "x": 290.8,
+   "y": 7314.6,
+   "rx": 50,
+   "ry": 22,
+   "ice": false,
+   "world": 9,
+   "bridge": false
+  },
+  {
+   "x": 332.9,
+   "y": 8772.0,
+   "rx": 64,
+   "ry": 28,
+   "ice": true,
+   "world": 10,
+   "bridge": false
+  },
+  {
+   "x": 96.1,
+   "y": 8403.0,
+   "rx": 64,
+   "ry": 28,
+   "ice": true,
+   "world": 10,
+   "bridge": false
+  },
+  {
+   "x": 82.1,
+   "y": 10542.8,
+   "rx": 58,
+   "ry": 26,
+   "ice": false,
+   "world": 12,
+   "bridge": false
+  },
+  {
+   "x": 301.2,
+   "y": 11265.0,
+   "rx": 170,
+   "ry": 52,
+   "ice": false,
+   "world": 13,
+   "bridge": true
+  },
+  {
+   "x": 299.2,
+   "y": 11675.0,
+   "rx": 66,
+   "ry": 32,
+   "ice": false,
+   "world": 13,
+   "bridge": false
+  },
+  {
+   "x": 77.0,
+   "y": 11075.0,
+   "rx": 66,
+   "ry": 32,
+   "ice": false,
+   "world": 13,
+   "bridge": false
+  },
+  {
+   "x": 116.4,
+   "y": 11837.4,
+   "rx": 50,
+   "ry": 22,
+   "ice": false,
+   "world": 14,
+   "bridge": false
+  },
+  {
+   "x": 106.0,
+   "y": 13394.9,
+   "rx": 64,
+   "ry": 28,
+   "ice": true,
+   "world": 15,
+   "bridge": false
+  },
+  {
+   "x": 272.6,
+   "y": 12945.9,
+   "rx": 64,
+   "ry": 28,
+   "ice": true,
+   "world": 15,
+   "bridge": false
+  }
+ ],
+ "spots": [
+  {
+   "kind": "rabbit",
+   "x": 249.7,
+   "y": 820.4,
+   "world": 1,
+   "range": 9.6,
+   "flip": false
+  },
+  {
+   "kind": "fox",
+   "x": 358.7,
+   "y": 448.6,
+   "world": 1,
+   "range": 4.6,
+   "flip": false
+  },
+  {
+   "kind": "squirrel",
+   "x": 201.8,
+   "y": 959.9,
+   "world": 1,
+   "range": 7.2,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 343.1,
+   "y": 930.2,
+   "world": 1,
+   "range": 8.3,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 212.9,
+   "y": 408.8,
+   "world": 1,
+   "range": 11.1,
+   "flip": true
+  },
+  {
+   "kind": "rabbit",
+   "x": 251.0,
+   "y": 556.4,
+   "world": 1,
+   "range": 4.0,
+   "flip": false
+  },
+  {
+   "kind": "deer",
+   "x": 353.0,
+   "y": 1224.1,
+   "world": 2,
+   "range": 16.1,
+   "flip": true
+  },
+  {
+   "kind": "rabbit",
+   "x": 194.6,
+   "y": 1040.9,
+   "world": 2,
+   "range": 25.6,
+   "flip": false
+  },
+  {
+   "kind": "butterfly",
+   "x": 99.9,
+   "y": 1265.8,
+   "world": 2,
+   "range": 8.4,
+   "flip": false
+  },
+  {
+   "kind": "butterfly",
+   "x": 230.0,
+   "y": 1817.6,
+   "world": 2,
+   "range": 23.0,
+   "flip": false
+  },
+  {
+   "kind": "fox",
+   "x": 88.1,
+   "y": 1841.4,
+   "world": 2,
+   "range": 22.2,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 73.3,
+   "y": 2556.9,
+   "world": 3,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 216.7,
+   "y": 2134.3,
+   "world": 3,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "rabbit",
+   "x": 160.5,
+   "y": 2488.2,
+   "world": 3,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 293.3,
+   "y": 2745.6,
+   "world": 3,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "deer",
+   "x": 238.2,
+   "y": 3602.5,
+   "world": 4,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "fox_white",
+   "x": 281.8,
+   "y": 3527.8,
+   "world": 4,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "rabbit_white",
+   "x": 217.8,
+   "y": 3224.3,
+   "world": 4,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "rabbit_white",
+   "x": 312.5,
+   "y": 3638.5,
+   "world": 4,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "lizard",
+   "x": 44.6,
+   "y": 4495.5,
+   "world": 5,
+   "range": 19.8,
+   "flip": false
+  },
+  {
+   "kind": "lizard",
+   "x": 361.9,
+   "y": 4539.8,
+   "world": 5,
+   "range": 25.0,
+   "flip": true
+  },
+  {
+   "kind": "rabbit",
+   "x": 133.4,
+   "y": 3933.0,
+   "world": 5,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "lizard",
+   "x": 236.9,
+   "y": 4287.9,
+   "world": 5,
+   "range": 21.2,
+   "flip": true
+  },
+  {
+   "kind": "hedgehog",
+   "x": 198.7,
+   "y": 5312.3,
+   "world": 6,
+   "range": 8.7,
+   "flip": false
+  },
+  {
+   "kind": "squirrel",
+   "x": 50.2,
+   "y": 4942.2,
+   "world": 6,
+   "range": 10.7,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 340.1,
+   "y": 5291.6,
+   "world": 6,
+   "range": 12.0,
+   "flip": false
+  },
+  {
+   "kind": "hedgehog",
+   "x": 166.4,
+   "y": 5063.3,
+   "world": 6,
+   "range": 14.2,
+   "flip": true
+  },
+  {
+   "kind": "rabbit",
+   "x": 147.6,
+   "y": 5992.6,
+   "world": 7,
+   "range": 12.8,
+   "flip": true
+  },
+  {
+   "kind": "squirrel",
+   "x": 257.0,
+   "y": 6348.8,
+   "world": 7,
+   "range": 9.0,
+   "flip": false
+  },
+  {
+   "kind": "butterfly",
+   "x": 322.6,
+   "y": 5547.1,
+   "world": 7,
+   "range": 9.6,
+   "flip": false
+  },
+  {
+   "kind": "butterfly",
+   "x": 375.5,
+   "y": 6092.1,
+   "world": 7,
+   "range": 10.1,
+   "flip": true
+  },
+  {
+   "kind": "rabbit",
+   "x": 106.0,
+   "y": 6094.8,
+   "world": 7,
+   "range": 5.0,
+   "flip": false
+  },
+  {
+   "kind": "deer",
+   "x": 201.1,
+   "y": 7211.2,
+   "world": 8,
+   "range": 14.7,
+   "flip": false
+  },
+  {
+   "kind": "rabbit",
+   "x": 368.6,
+   "y": 6671.4,
+   "world": 8,
+   "range": 19.8,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 306.2,
+   "y": 7220.4,
+   "world": 8,
+   "range": 9.3,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 208.5,
+   "y": 6952.7,
+   "world": 8,
+   "range": 9.1,
+   "flip": false
+  },
+  {
+   "kind": "fox",
+   "x": 132.2,
+   "y": 6849.8,
+   "world": 8,
+   "range": 21.3,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 118.1,
+   "y": 7563.2,
+   "world": 9,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 337.6,
+   "y": 7921.7,
+   "world": 9,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "rabbit",
+   "x": 227.7,
+   "y": 7914.7,
+   "world": 9,
+   "range": 27.4,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 337.1,
+   "y": 8103.0,
+   "world": 9,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "deer",
+   "x": 152.4,
+   "y": 8986.3,
+   "world": 10,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "fox_white",
+   "x": 319.5,
+   "y": 8694.0,
+   "world": 10,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "rabbit_white",
+   "x": 43.5,
+   "y": 8898.2,
+   "world": 10,
+   "range": 19.9,
+   "flip": true
+  },
+  {
+   "kind": "rabbit_white",
+   "x": 308.3,
+   "y": 8526.0,
+   "world": 10,
+   "range": 24.8,
+   "flip": false
+  },
+  {
+   "kind": "lizard",
+   "x": 314.0,
+   "y": 9339.3,
+   "world": 11,
+   "range": 26.7,
+   "flip": false
+  },
+  {
+   "kind": "lizard",
+   "x": 191.9,
+   "y": 9779.9,
+   "world": 11,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "rabbit",
+   "x": 89.5,
+   "y": 9963.2,
+   "world": 11,
+   "range": 16.3,
+   "flip": true
+  },
+  {
+   "kind": "lizard",
+   "x": 352.6,
+   "y": 9904.5,
+   "world": 11,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "fox",
+   "x": 67.7,
+   "y": 10485.8,
+   "world": 12,
+   "range": 6.7,
+   "flip": false
+  },
+  {
+   "kind": "hedgehog",
+   "x": 193.5,
+   "y": 10043.6,
+   "world": 12,
+   "range": 7.3,
+   "flip": false
+  },
+  {
+   "kind": "squirrel",
+   "x": 41.2,
+   "y": 10583.4,
+   "world": 12,
+   "range": 5.0,
+   "flip": false
+  },
+  {
+   "kind": "butterfly",
+   "x": 130.5,
+   "y": 10574.0,
+   "world": 12,
+   "range": 6.8,
+   "flip": false
+  },
+  {
+   "kind": "hedgehog",
+   "x": 141.6,
+   "y": 10315.3,
+   "world": 12,
+   "range": 3.0,
+   "flip": true
+  },
+  {
+   "kind": "deer",
+   "x": 201.5,
+   "y": 11530.1,
+   "world": 13,
+   "range": 20.2,
+   "flip": false
+  },
+  {
+   "kind": "rabbit",
+   "x": 353.3,
+   "y": 11461.6,
+   "world": 13,
+   "range": 24.8,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 34.3,
+   "y": 11647.1,
+   "world": 13,
+   "range": 15.5,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 122.5,
+   "y": 11147.9,
+   "world": 13,
+   "range": 10.9,
+   "flip": true
+  },
+  {
+   "kind": "fox",
+   "x": 56.1,
+   "y": 11253.6,
+   "world": 13,
+   "range": 7.0,
+   "flip": false
+  },
+  {
+   "kind": "goat",
+   "x": 116.1,
+   "y": 12616.0,
+   "world": 14,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 188.6,
+   "y": 12611.8,
+   "world": 14,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "rabbit",
+   "x": 363.7,
+   "y": 12179.0,
+   "world": 14,
+   "range": 24.7,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 291.2,
+   "y": 12190.1,
+   "world": 14,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "deer",
+   "x": 134.5,
+   "y": 13716.0,
+   "world": 15,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "fox_white",
+   "x": 150.4,
+   "y": 13627.9,
+   "world": 15,
+   "range": 28.4,
+   "flip": true
+  },
+  {
+   "kind": "rabbit_white",
+   "x": 303.9,
+   "y": 13641.1,
+   "world": 15,
+   "range": 30,
+   "flip": true
+  },
+  {
+   "kind": "rabbit_white",
+   "x": 69.2,
+   "y": 13453.8,
+   "world": 15,
+   "range": 17.7,
+   "flip": true
+  }
+ ],
+ "flyers": [
+  {
+   "kind": "bird",
+   "world": 1,
+   "y": 651.8,
+   "seed": 0
+  },
+  {
+   "kind": "bird",
+   "world": 1,
+   "y": 374.0,
+   "seed": 1
+  },
+  {
+   "kind": "bird",
+   "world": 2,
+   "y": 1223.3,
+   "seed": 10
+  },
+  {
+   "kind": "bird",
+   "world": 2,
+   "y": 1434.1,
+   "seed": 11
+  },
+  {
+   "kind": "eagle",
+   "world": 3,
+   "y": 2428.8,
+   "seed": 20
+  },
+  {
+   "kind": "bird",
+   "world": 3,
+   "y": 2514.7,
+   "seed": 21
+  },
+  {
+   "kind": "bird",
+   "world": 4,
+   "y": 3112.5,
+   "seed": 30
+  },
+  {
+   "kind": "eagle",
+   "world": 5,
+   "y": 3869.4,
+   "seed": 40
+  },
+  {
+   "kind": "bird",
+   "world": 5,
+   "y": 3874.3,
+   "seed": 41
+  },
+  {
+   "kind": "bird",
+   "world": 6,
+   "y": 5001.1,
+   "seed": 50
+  },
+  {
+   "kind": "bird",
+   "world": 6,
+   "y": 5210.3,
+   "seed": 51
+  },
+  {
+   "kind": "bird",
+   "world": 7,
+   "y": 6236.7,
+   "seed": 60
+  },
+  {
+   "kind": "bird",
+   "world": 7,
+   "y": 6175.7,
+   "seed": 61
+  },
+  {
+   "kind": "bird",
+   "world": 8,
+   "y": 6699.8,
+   "seed": 70
+  },
+  {
+   "kind": "bird",
+   "world": 8,
+   "y": 6559.3,
+   "seed": 71
+  },
+  {
+   "kind": "eagle",
+   "world": 9,
+   "y": 7489.6,
+   "seed": 80
+  },
+  {
+   "kind": "bird",
+   "world": 9,
+   "y": 7924.2,
+   "seed": 81
+  },
+  {
+   "kind": "bird",
+   "world": 10,
+   "y": 8498.1,
+   "seed": 90
+  },
+  {
+   "kind": "eagle",
+   "world": 11,
+   "y": 9594.4,
+   "seed": 100
+  },
+  {
+   "kind": "bird",
+   "world": 11,
+   "y": 9323.9,
+   "seed": 101
+  },
+  {
+   "kind": "bird",
+   "world": 12,
+   "y": 10525.3,
+   "seed": 110
+  },
+  {
+   "kind": "bird",
+   "world": 12,
+   "y": 10136.9,
+   "seed": 111
+  },
+  {
+   "kind": "bird",
+   "world": 13,
+   "y": 11628.6,
+   "seed": 120
+  },
+  {
+   "kind": "bird",
+   "world": 13,
+   "y": 11242.3,
+   "seed": 121
+  },
+  {
+   "kind": "eagle",
+   "world": 14,
+   "y": 12161.2,
+   "seed": 130
+  },
+  {
+   "kind": "bird",
+   "world": 14,
+   "y": 12615.2,
+   "seed": 131
+  },
+  {
+   "kind": "bird",
+   "world": 15,
+   "y": 13043.5,
+   "seed": 140
+  }
+ ]
+}

@@ -10,7 +10,22 @@ namespace ColorGateBlast.EditorTools
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.Replace('\\', '/').Contains("/Resources/MapWorlds/")) return;
+            string p = assetPath.Replace('\\', '/');
+            if (p.Contains("/Resources/MapCritters/"))
+            {
+                // small animal sprites with soft transparent edges: kept uncompressed so the edges stay clean
+                TextureImporter ci = (TextureImporter)assetImporter;
+                ci.textureType = TextureImporterType.Sprite;
+                ci.spriteImportMode = SpriteImportMode.Single;
+                ci.mipmapEnabled = false;
+                ci.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+                ci.filterMode = UnityEngine.FilterMode.Bilinear;
+                ci.alphaIsTransparency = true;
+                ci.textureCompression = TextureImporterCompression.Uncompressed;
+                ci.isReadable = false;
+                return;
+            }
+            if (!p.Contains("/Resources/MapWorlds/")) return;
             TextureImporter ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;

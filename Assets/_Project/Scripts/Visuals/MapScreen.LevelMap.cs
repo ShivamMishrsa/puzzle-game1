@@ -74,7 +74,7 @@ namespace ColorGateBlast
                 MapWorld mw = mapData.worlds[i];
                 worldRing[i] = Hex(mw.ringColor);
                 // background band: +2 units of overlap so no hairline seam shows between two worlds
-                Image bg = Img(bgLayer, "World" + mw.index, null, Color.white, new Vector2(w, mw.bandHeight * U + 2f), Vector2.zero, new Vector2(w * 0.5f, (mw.bandBottom + mw.bandHeight * 0.5f) * U));
+                Image bg = Img(bgLayer, "World" + mw.index, null, MapShade, new Vector2(w, mw.bandHeight * U + 2f), Vector2.zero, new Vector2(w * 0.5f, (mw.bandBottom + mw.bandHeight * 0.5f) * U));
                 bg.enabled = false;
                 worldBg[i] = bg;
                 worldGroup[i] = Stretch(NewRect(nodeLayer, "World" + mw.index + "Levels"));
@@ -83,6 +83,8 @@ namespace ColorGateBlast
             foreach (MapLevel ml in mapData.levels)
                 if (ml.level >= 1 && ml.level <= TotalLevels) mapNodes[ml.level] = BuildNode(ml);
             BuildYouPin();
+            BuildWildlifeLayers();
+            BuildWildlife();
         }
 
         private static RectTransform NewRect(RectTransform parent, string name)
@@ -343,7 +345,11 @@ namespace ColorGateBlast
             {
                 MapWorld mw = mapData.worlds[i];
                 bool near = mw.bandBottom + mw.bandHeight >= lo && mw.bandBottom <= hi;
-                if (worldGroup[i].gameObject.activeSelf != near) worldGroup[i].gameObject.SetActive(near);
+                if (worldGroup[i].gameObject.activeSelf != near)
+                {
+                    worldGroup[i].gameObject.SetActive(near);
+                    if (wildGroup != null) { wildGroup[i].gameObject.SetActive(near); skyGroup[i].gameObject.SetActive(near); }
+                }
                 if (near && worldBg[i].sprite == null)
                 {
                     worldBg[i].sprite = Resources.Load<Sprite>("MapWorlds/" + System.IO.Path.GetFileNameWithoutExtension(mw.image));
@@ -367,6 +373,8 @@ namespace ColorGateBlast
                 Color hc = cur.halo.color; hc.a = 0.55f + 0.45f * k; cur.halo.color = hc;
             }
             PlaceYouPin(5f * k);
+
+            UpdateWildlife(Mathf.Min(Time.unscaledDeltaTime, 0.05f));
 
             // a small shake on a locked level
             for (int i = 1; i <= TotalLevels; i++)
