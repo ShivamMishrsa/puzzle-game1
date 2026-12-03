@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""
+Color Gate Blast - level map scenery generator.
+
+Reads worlds.json (world names, level ranges, scenery theme, ring colour) and writes:
+  out/world_XX.svg / world_XX.png  one background image per world (no buttons, no signs)
+  out/level_map.json               positions of every level, every world band and every sign
+  out/preview.html                 the whole map with level buttons, to compare with Unity
+
+Coordinates: the design is 412 units wide. 1 unit = 1 UI point in a 412-wide reference
+canvas. In level_map.json, y is measured UP from the bottom of the map (Unity UI style).
+
+PNG export needs either the `rsvg-convert` command or `pip install cairosvg`.
+Without either, only the SVG files are written.
+Usage: python generate_level_map.py [worlds.json] [--scale 3] [--current 27]
+"""
+import json, math, random, sys, os, shutil, subprocess
+
+args = sys.argv[1:]
+cfg_path = next((a for a in args if a.endswith('.json')), 'worlds.json')
+SCALE = int(args[args.index('--scale') + 1]) if '--scale' in args else 3
+CUR = int(args[args.index('--current') + 1]) if '--current' in args else 27
+CFG = json.load(open(cfg_path))
+WORLDS = CFG['worlds']
+NL = max(w['last'] for w in WORLDS)
+W = 412; SP = CFG.get('levelSpacing', 90); H = NL * SP + 300
+
+def pos(i):
+    return (206 + 118 * math.sin((i - 1) * 0.78), H - 150 - (i - 1) * SP)
+P = [pos(i) for i in range(1, NL + 1)]
+
+def zone_y(z):
+    w = WORLDS[z]
+    bot = H if z == 0 else (P[w['first'] - 2][1] + P[w['first'] - 1][1]) / 2
+    top = 0 if z == len(WORLDS) - 1 else (P[w['last'] - 1][1] + P[w['last']][1]) / 2
+    return top, bot
+
+def smooth(pts):
+    d = f'M {pts[0][0]:.1f} {pts[0][1]:.1f}'
+    for k in range(len(pts) - 1):
+        p0 = pts[k - 1] if k > 0 else pts[k]; p1 = pts[k]; p2 = pts[k + 1]; p3 = pts[k + 2] if k + 2 < len(pts) else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6); c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f' C {c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}'
+    return d
+
+def segdist(px, py):
+    best = 1e9
+    for (x1, y1), (x2, y2) in zip(P, P[1:]):
+        if max(y1, y2) < py - 120 or min(y1, y2) > py + 120: continue
+        dx, dy = x2 - x1, y2 - y1; t = max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(px - x1 - t * dx, py - y1 - t * dy))
+    return best
+
+def pathx(y):
+    for a, b in zip(P, P[1:]):
+        if b[1] <= y <= a[1]:
+            t = (a[1] - y) / (a[1] - b[1]); return a[0] + (b[0] - a[0]) * t
+    return 206
+
+SIGNS = []
+for w in WORLDS:
+    x, y = P[w['first'] - 1]; sx = 16 if x > 206 else W - 176
+    SIGNS.append({'x': sx, 'y': y - 110, 'w': 160, 'h': 80, 'side': 'left' if x > 206 else 'right'})
+
+def clear(x, y, m):
+    if segdist(x, y) < m: return False
+    for s in SIGNS:
+        if s['x'] - 6 < x < s['x'] + 166 and s['y'] - 6 < y < s['y'] + 80: return False
+    return True
+
+S = []
+GROUND = {'forest': '#BFDDA0', 'autumn': '#E4D6A2', 'lakes': '#C8E2C9', 'mountains': '#CFD6C6', 'snow': '#EEF3F7', 'canyon': '#F1D8B0'}
+SUMMER = [('#3E7A36', '#5C9C46', '#8CC765'), ('#46833A', '#68A84E', '#9DD274'), ('#356B34', '#4F8D44', '#7FBA5C'), ('#5A8A33', '#7BAA45', '#AED36A')]
+AUTUMN = [('#B5532A', '#D9763A', '#F2A65A'), ('#C27C1E', '#E0A030', '#F6CB5E'), ('#9C3F28', '#C25A34', '#E58A52'), ('#5A8A33', '#7BAA45', '#AED36A')]
+LEAF = SUMMER
+
+def tree(x, y, s):
+    d, m, l = random.choice(LEAF); r = s * 0.3
+    o = f'<ellipse cx="{x+s*0.08:.0f}" cy="{y+s*0.5:.0f}" rx="{s*0.5:.0f}" ry="{s*0.13:.0f}" fill="rgba(30,40,10,0.25)"/>'
+    o += f'<path d="M {x-s*0.05:.0f} {y+s*0.52:.0f} L {x-s*0.03:.0f} {y+s*0.05:.0f} L {x+s*0.04:.0f} {y+s*0.05:.0f} L {x+s*0.06:.0f} {y+s*0.52:.0f} Z" fill="#6B4423"/>'
+    for cx, cy, k in [(-0.22, 0.02, 0.85), (0.22, 0.0, 0.85), (0, -0.18, 1.0), (-0.1, 0.1, 0.8), (0.12, 0.12, 0.8)]:
+        o += f'<circle cx="{x+cx*s:.0f}" cy="{y+cy*s:.0f}" r="{r*k:.1f}" fill="{d}"/>'
+    for cx, cy, k in [(-0.16, -0.04, 0.62), (0.06, -0.24, 0.7), (0.2, -0.04, 0.55)]:
+        o += f'<circle cx="{x+cx*s:.0f}" cy="{y+cy*s:.0f}" r="{r*k:.1f}" fill="{m}"/>'
+    for cx, cy, k in [(-0.12, -0.12, 0.3), (0.04, -0.3, 0.32)]:
+        o += f'<circle cx="{x+cx*s:.0f}" cy="{y+cy*s:.0f}" r="{r*k:.1f}" fill="{l}" opacity="0.9"/>'
+    S.append(o)
+
+def pine(x, y, s, snow=False):
+    lt, dk = ('#4C8B52', '#2D5E37') if not snow else ('#5C8C70', '#3B6550')
+    o = f'<ellipse cx="{x+s*0.1:.0f}" cy="{y+s*0.5:.0f}" rx="{s*0.36:.0f}" ry="{s*0.09:.0f}" fill="rgba(30,40,10,0.25)"/><rect x="{x-s*0.04:.0f}" y="{y+s*0.32:.0f}" width="{s*0.08:.0f}" height="{s*0.2:.0f}" fill="#5E3B1E"/>'
+    for k in range(5):
+        f = k / 4; w = s * (0.4 - 0.27 * f); bot = y + s * (0.38 - 0.2 * k); top = bot - s * 0.34
+        o += f'<polygon points="{x-w:.1f},{bot:.1f} {x:.1f},{bot+s*0.04:.1f} {x:.1f},{top:.1f}" fill="{lt}"/><polygon points="{x:.1f},{bot+s*0.04:.1f} {x+w:.1f},{bot:.1f} {x:.1f},{top:.1f}" fill="{dk}"/>'
+        if snow:
+            o += f'<polygon points="{x-w*0.55:.1f},{top+s*0.17:.1f} {x-w*0.15:.1f},{top+s*0.2:.1f} {x+w*0.3:.1f},{top+s*0.16:.1f} {x:.1f},{top:.1f}" fill="#FFFFFF"/>'
+    S.append(o)
+
+def bush(x, y, s):
+    d, m, l = random.choice(LEAF)
+    S.append(f'<ellipse cx="{x:.0f}" cy="{y+s*0.35:.0f}" rx="{s*0.7:.0f}" ry="{s*0.15:.0f}" fill="rgba(30,40,10,0.2)"/><circle cx="{x-s*0.35:.0f}" cy="{y+s*0.1:.0f}" r="{s*0.32:.0f}" fill="{d}"/><circle cx="{x+s*0.35:.0f}" cy="{y+s*0.1:.0f}" r="{s*0.3:.0f}" fill="{d}"/><circle cx="{x:.0f}" cy="{y-s*0.05:.0f}" r="{s*0.4:.0f}" fill="{m}"/><circle cx="{x-s*0.1:.0f}" cy="{y-s*0.18:.0f}" r="{s*0.16:.0f}" fill="{l}"/>')
+
+def grass(x, y):
+    S.append(f'<path d="M {x-4:.0f} {y:.0f} l -2 -7 M {x:.0f} {y:.0f} l 0 -9 M {x+4:.0f} {y:.0f} l 2 -7" stroke="#4E8A3C" stroke-width="1.6" stroke-linecap="round"/>')
+
+def lake(x, y, rx, ry, ice=False):
+    f = '#DCEFF7' if ice else '#93CBE0'; st = '#FFFFFF' if ice else '#C9E9F1'
+    S.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{f}" stroke="{st}" stroke-width="5"/>')
+    if ice: S.append(f'<path d="M {x-rx*0.5:.0f} {y-ry*0.1:.0f} l {rx*0.3:.0f} {-ry*0.3:.0f} M {x+rx*0.05:.0f} {y+ry*0.3:.0f} l {rx*0.35:.0f} {-ry*0.4:.0f}" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>')
+    else: S.append(f'<path d="M {x-rx*0.45:.0f} {y-ry*0.15:.0f} q 6 -5 12 0 t 12 0 M {x+rx*0.05:.0f} {y+ry*0.3:.0f} q 6 -5 12 0 t 12 0" fill="none" stroke="#E4F4F8" stroke-width="2" stroke-linecap="round"/>')
+
+def reeds(x, y):
+    S.append(''.join(f'<path d="M {x+d:.0f} {y:.0f} q {d/3:.0f} -10 {d/2:.0f} -18" fill="none" stroke="#5E8C4A" stroke-width="2.5" stroke-linecap="round"/>' for d in (-6, 0, 6)))
+
+def rock(x, y, s):
+    S.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{s:.0f}" ry="{s*0.65:.0f}" fill="#A3A9AF"/><ellipse cx="{x-s*0.25:.0f}" cy="{y-s*0.2:.0f}" rx="{s*0.45:.0f}" ry="{s*0.25:.0f}" fill="#C2C7CC"/>')
+
+def cactus(x, y, s):
+    S.append(f'<g fill="#5E9E58"><rect x="{x-s*0.12:.0f}" y="{y-s:.0f}" width="{s*0.24:.0f}" height="{s:.0f}" rx="{s*0.12:.0f}"/><rect x="{x-s*0.42:.0f}" y="{y-s*0.7:.0f}" width="{s*0.18:.0f}" height="{s*0.4:.0f}" rx="{s*0.09:.0f}"/><rect x="{x-s*0.42:.0f}" y="{y-s*0.38:.0f}" width="{s*0.34:.0f}" height="{s*0.14:.0f}" rx="{s*0.07:.0f}"/><rect x="{x+s*0.24:.0f}" y="{y-s*0.85:.0f}" width="{s*0.18:.0f}" height="{s*0.45:.0f}" rx="{s*0.09:.0f}"/><rect x="{x+s*0.08:.0f}" y="{y-s*0.5:.0f}" width="{s*0.34:.0f}" height="{s*0.14:.0f}" rx="{s*0.07:.0f}"/></g>')
+
+def mesa(x, y, w, h):
+    S.append(f'<polygon points="{x-w/2:.0f},{y:.0f} {x+w/2:.0f},{y:.0f} {x+w*0.36:.0f},{y-h:.0f} {x-w*0.36:.0f},{y-h:.0f}" fill="#D48A52"/><rect x="{x-w*0.4:.0f}" y="{y-h*0.6:.0f}" width="{w*0.8:.0f}" height="{h*0.12:.0f}" fill="#C0743F"/><rect x="{x-w*0.44:.0f}" y="{y-h*0.3:.0f}" width="{w*0.88:.0f}" height="{h*0.1:.0f}" fill="#C0743F"/>')
+
+def free_x(y, margin=70, w=0):
+    px = pathx(y)
+    opts = [r for r in ((16 + w, px - margin - w), (px + margin + w, W - 16 - w)) if r[1] - r[0] > 10]
+    if not opts: return (16 + w) if px > 206 else (W - 16 - w)
+    return random.uniform(*random.choice(opts))
+
+def forest(t, b, step, margin, pine_share, snow=False):
+    pts = []; yy = t + 20
+    while yy < b:
+        xx = 8 + random.uniform(0, step / 2)
+        while xx < W - 4:
+            x = xx + random.uniform(-step * 0.3, step * 0.3); y = yy + random.uniform(-step * 0.3, step * 0.3)
+            if t < y < b and clear(x, y, margin): pts.append((y, x))
+            xx += step
+        yy += step * 0.62
+    for y, x in sorted(pts):
+        if snow or random.random() < pine_share: pine(x, y, random.uniform(40, 58), snow)
+        else: tree(x, y, random.uniform(42, 58))
+
+def ridge(base, h0, h1, light, shade, snowline):
+    x = -40; peaks = []
+    while x < W + 40:
+        w = random.uniform(120, 190); h = random.uniform(h0, h1); peaks.append((x + w / 2, w, h)); x += w * random.uniform(0.5, 0.7)
+    for cx, w, h in peaks:
+        top = (cx + random.uniform(-10, 10), base - h); L = (cx - w / 2, base); R = (cx + w / 2, base)
+        sh1 = (cx - w * 0.2, base - h * 0.55); sh2 = (cx + w * 0.15, base - h * 0.6)
+        S.append(f'<polygon points="{L[0]:.0f},{L[1]:.0f} {sh1[0]:.0f},{sh1[1]:.0f} {top[0]:.0f},{top[1]:.0f} {sh2[0]:.0f},{sh2[1]:.0f} {R[0]:.0f},{R[1]:.0f}" fill="{light}"/>')
+        S.append(f'<polygon points="{top[0]:.0f},{top[1]:.0f} {top[0]+w*0.05:.0f},{base-h*0.45:.0f} {cx+w*0.02:.0f},{base:.0f} {R[0]:.0f},{R[1]:.0f} {sh2[0]:.0f},{sh2[1]:.0f}" fill="{shade}"/>')
+        S.append(f'<path d="M {top[0]:.0f} {top[1]:.0f} L {top[0]-w*0.12:.0f} {base-h*0.35:.0f} M {top[0]:.0f} {top[1]:.0f} L {top[0]+w*0.2:.0f} {base-h*0.3:.0f}" stroke="rgba(255,255,255,0.18)" stroke-width="2" fill="none"/>')
+        if snowline:
+            sl = h * snowline; yl = top[1] + sl
+            xat = lambda yv, side: top[0] + side * (yv - top[1]) / h * w * 0.5
+            pts = [(xat(yl, -1), yl), (xat(yl, -1) + w * 0.06, yl - sl * 0.25), (top[0] - w * 0.04, yl + sl * 0.15), (top[0] + w * 0.03, yl - sl * 0.2), (top[0] + w * 0.09, yl + sl * 0.1), (xat(yl, 1), yl), (top[0], top[1])]
+            S.append('<polygon points="' + ' '.join(f'{a:.0f},{b:.0f}' for a, b in pts) + '" fill="#F7F9FB"/>')
+            S.append(f'<polygon points="{top[0]:.0f},{top[1]:.0f} {xat(yl,1):.0f},{yl:.0f} {top[0]+w*0.09:.0f},{yl+sl*0.1:.0f} {top[0]+w*0.03:.0f},{yl-sl*0.2:.0f}" fill="#D9E2EA"/>')
+
+def treeline(base, snow=False):
+    x = -6
+    while x < W + 6:
+        pine(x, base - 14 + random.uniform(-6, 6), random.uniform(26, 36), snow); x += random.uniform(12, 20)
+
+def meadow(y1, y2, c1, c2, op=1):
+    gid = f'm{len(S)}'
+    S.append(f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}" stop-opacity="{op}"/></linearGradient></defs><rect x="0" y="{y1:.0f}" width="{W}" height="{y2-y1:.0f}" fill="url(#{gid})"/>')
+
+BRIDGES = []
+def theme_forest(t, b, autumn=False):
+    global LEAF
+    LEAF = AUTUMN if autumn else SUMMER
+    for _ in range(int((b - t) / 15)):
+        x, y = random.uniform(10, W - 10), random.uniform(t + 20, b - 10)
+        if clear(x, y, 36): grass(x, y)
+    forest(t, b, 46, 62, 0.25 if autumn else 0.45)
+    for _ in range(10):
+        y = random.uniform(t + 30, b - 30); x = random.uniform(20, W - 20)
+        if clear(x, y, 44): bush(x, y, random.uniform(16, 24))
+    LEAF = SUMMER
+
+def theme_lakes(t, b, first, last):
+    mid = (first + last) // 2
+    a, c = P[mid - 2], P[mid - 1]; mx, my = (a[0] + c[0]) / 2, (a[1] + c[1]) / 2
+    lake(mx, my, 170, 52); BRIDGES.append((mx, my, mid - 2))
+    lks = []
+    for y in [t + 130, b - 170]:
+        x = free_x(y, 100, 56); lake(x, y, 66, 32); reeds(x - 62, y + 4); reeds(x + 60, y - 2); lks.append((x, y))
+    pts = []; yy = t + 20
+    while yy < b:
+        for _ in range(4):
+            x = random.uniform(8, W - 8); y = yy + random.uniform(-15, 15)
+            ok = not (abs(y - my) < 80 and abs(x - mx) < 200) and all(math.hypot((x - lx) / 1.4, y - ly) > 70 for lx, ly in lks)
+            if ok and clear(x, y, 60): pts.append((y, x))
+        yy += 34
+    for y, x in sorted(pts): (pine if random.random() < 0.35 else tree)(x, y, random.uniform(40, 54))
+
+def theme_mountains(t, b):
+    h = b - t
+    r1, r2, r3 = t + h * 0.22, t + h * 0.52, t + h * 0.84
+    ridge(r1, 140, 210, '#B4C0CD', '#97A4B3', 0.34); meadow(r1 - 2, r2, '#9FB28C', '#8EA57A'); treeline(r1)
+    ridge(r2, 130, 190, '#98A4B1', '#7B8896', 0.3); meadow(r2 - 2, r3, '#93AA7E', '#86A06F'); treeline(r2)
+    ridge(r3, 110, 170, '#848F9B', '#66717D', 0.26); meadow(r3 - 2, b + 60, '#8AA472', '#8AA472', 0); treeline(r3)
+    for y0, y1, n in [(r1 + 30, r2 - 60, 10), (r2 + 30, r3 - 60, 10), (r3 + 30, b - 20, 14)]:
+        for _ in range(n):
+            y = random.uniform(y0, y1); x = random.uniform(16, W - 16)
+            if clear(x, y, 50): (rock(x, y, random.uniform(8, 12)) if random.random() < 0.35 else pine(x, y, random.uniform(32, 46)))
+
+def theme_snow(t, b):
+    h = b - t
+    ridge(t + h * 0.21, 120, 180, '#C3CDD8', '#A6B3C1', 0.42)
+    lks = []
+    for y in [t + h * 0.37, b - h * 0.22]:
+        x = free_x(y, 95, 56); lake(x, y, 64, 28, ice=True); lks.append((x, y))
+    pts = []; yy = t + h * 0.23
+    while yy < b:
+        for _ in range(4):
+            x = random.uniform(8, W - 8); y = yy + random.uniform(-14, 14)
+            if clear(x, y, 60) and all(math.hypot((x - lx) / 1.4, y - ly) > 66 for lx, ly in lks): pts.append((y, x))
+        yy += 36
+    for y, x in sorted(pts): pine(x, y, random.uniform(40, 56), snow=True)
+
+def theme_canyon(t, b):
+    for k in range(4):
+        y = t + 160 + k * (b - t - 240) / 3; mesa(free_x(y, 80, 50), y, random.uniform(100, 130), random.uniform(48, 62))
+    for _ in range(9):
+        y = random.uniform(t + 40, b - 30); cactus(free_x(y, 56, 10), y, random.uniform(26, 36))
+    for _ in range(5):
+        y = random.uniform(t + 40, b - 30); rock(free_x(y, 56, 8), y, random.uniform(7, 11))
+
+# ground gradient stops (SVG, top to bottom)
+stops = []
+for z, w in enumerate(WORLDS):
+    t, b = zone_y(z); g = GROUND[w['theme']]
+    stops.append((t + 50 if z < len(WORLDS) - 1 else 0, g)); stops.append((b - 50 if z > 0 else H, g))
+stops.sort()
+GRAD = '<defs><linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">' + ''.join(f'<stop offset="{y/H:.5f}" stop-color="{c}"/>' for y, c in stops) + '</linearGradient></defs>' + f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#ground)"/>'
+
+for z, w in enumerate(WORLDS):
+    random.seed(1000 + z)
+    t, b = zone_y(z); th = w['theme']
+    if th in ('forest', 'autumn'): theme_forest(t, b, th == 'autumn')
+    elif th == 'lakes': theme_lakes(t, b, w['first'], w['last'])
+    elif th == 'mountains': theme_mountains(t, b)
+    elif th == 'snow': theme_snow(t, b)
+    elif th == 'canyon': theme_canyon(t, b)
+    else: raise SystemExit(f'Unknown theme {th!r} in world {w["name"]!r}')
+
+trail = smooth(P)
+TRAIL = f'<path d="{trail}" fill="none" stroke="#C99A5E" stroke-width="20" stroke-linecap="round"/><path d="{trail}" fill="none" stroke="#F1D9A8" stroke-width="13" stroke-linecap="round"/><path d="{trail}" fill="none" stroke="#B57E3C" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>'
+for k, (mx, my, i0) in enumerate(BRIDGES):
+    seg = smooth(P[max(0, i0 - 2):i0 + 4])
+    TRAIL += f'<defs><clipPath id="lake{k}"><ellipse cx="{mx:.0f}" cy="{my:.0f}" rx="172" ry="56"/></clipPath></defs><g clip-path="url(#lake{k})"><path d="{seg}" fill="none" stroke="rgba(30,60,80,0.25)" stroke-width="34" transform="translate(3 6)"/><path d="{seg}" fill="none" stroke="#6A3E17" stroke-width="32"/><path d="{seg}" fill="none" stroke="#B27A42" stroke-width="25" stroke-dasharray="7 3"/></g>'
+
+BODY = GRAD + ''.join(S) + TRAIL
+os.makedirs('out', exist_ok=True)
+
+def to_png(svg_path, png_path):
+    if shutil.which('rsvg-convert'):
+        subprocess.run(['rsvg-convert', svg_path, '-o', png_path], check=True); return True
+    try:
+        import cairosvg; cairosvg.svg2png(url=svg_path, write_to=png_path); return True
+    except Exception:
+        return False
+
+data = {'designWidth': W, 'mapHeight': H, 'levelSpacing': SP, 'pngScale': SCALE, 'yAxis': 'up from map bottom', 'worlds': [], 'levels': []}
+pngs = True
+for z, w in enumerate(WORLDS):
+    t, b = zone_y(z); hgt = b - t
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W*SCALE}" height="{hgt*SCALE:.0f}" viewBox="0 {t:.1f} {W} {hgt:.1f}">{BODY}</svg>'
+    name = f'world_{z+1:02d}'
+    open(f'out/{name}.svg', 'w').write(svg)
+    pngs = to_png(f'out/{name}.svg', f'out/{name}.png') and pngs
+    s = SIGNS[z]
+    data['worlds'].append({'index': z + 1, 'name': w['name'], 'subtitle': w.get('subtitle', f'World {z+1}'), 'theme': w['theme'], 'ringColor': w['ring'],
+                           'firstLevel': w['first'], 'lastLevel': w['last'], 'image': name + '.png',
+                           'bandBottom': round(H - b, 1), 'bandHeight': round(hgt, 1),
+                           'sign': {'x': s['x'], 'y': round(H - s['y'] - s['h'], 1), 'width': s['w'], 'height': s['h'], 'side': s['side']}})
+for i, (x, y) in enumerate(P, start=1):
+    z = next(k for k, w in enumerate(WORLDS) if w['first'] <= i <= w['last'])
+    data['levels'].append({'level': i, 'x': round(x, 1), 'y': round(H - y, 1), 'world': z + 1, 'milestone': i % 10 == 0})
+json.dump(data, open('out/level_map.json', 'w'), indent=1)
+
+# preview with buttons, for comparing against Unity
+STARS = [3, 2, 3, 1, 3, 2, 3, 3, 2, 1]
+LOCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>'
+def stars(n, x, y, r):
+    return ''.join(f'<div class="st" style="left:{x+dx-9:.0f}px;top:{y+dy-13:.0f}px;transform:rotate({rot}deg);color:{"#FFC93C" if i<n else "#EFE6D6"};-webkit-text-stroke:1.3px {"#9A5A12" if i<n else "#B9A88F"}">★</div>' for i, (dx, dy, rot) in enumerate([(-21, -r + 3, -22), (0, -r - 4, 0), (21, -r + 3, 22)]))
+N = ''
+for i in range(1, NL + 1):
+    x, y = P[i - 1]; z = next(k for k, w in enumerate(WORLDS) if w['first'] <= i <= w['last']); ring = WORLDS[z]['ring']; mile = i % 10 == 0
+    if i < CUR:
+        r = 33 if mile else 27
+        N += f'<div class="n" style="left:{x-r:.0f}px;top:{y-r:.0f}px;width:{2*r}px;height:{2*r}px;border:4px solid {"#F2C14E" if mile else "#7A4A1E"};background:radial-gradient(circle at 40% 32%,#E9A85A,#B8732E 75%);box-shadow:0 0 0 3px {ring},0 4px 0 #6A3E17;font-size:{22 if mile else 19}px;color:#fff;text-shadow:0 2px 0 #7A4416">{i}</div>' + stars(STARS[(i - 1) % 10], x, y, r)
+    elif i == CUR:
+        r = 38
+        N += f'<div class="halo" style="left:{x-r-14:.0f}px;top:{y-r-14:.0f}px;width:{2*r+28}px;height:{2*r+28}px"></div><div class="pin" style="left:{x-24:.0f}px;top:{y-r-50:.0f}px"><b>YOU</b><i></i></div><div class="n" style="left:{x-r:.0f}px;top:{y-r:.0f}px;width:{2*r}px;height:{2*r}px;border:5px solid #FFD27A;background:radial-gradient(circle at 40% 32%,#F2B35E,#C77A2E 75%);box-shadow:0 0 0 3px {ring},0 5px 0 #7A4A1E,0 8px 18px rgba(255,170,50,.6);font-size:28px;color:#fff;text-shadow:0 2px 0 #8A4E18">{i}</div>'
+    else:
+        r = 30 if mile else 25
+        N += f'<div class="n" style="left:{x-r:.0f}px;top:{y-r:.0f}px;width:{2*r}px;height:{2*r}px;border:4px solid {"#C9B27A" if mile else "#9C8C78"};background:radial-gradient(circle at 40% 35%,#DCD0BF,#B5A48D);box-shadow:0 4px 0 #85765F;font-size:{19 if mile else 17}px;color:#F7F1E7">{i}</div><div class="lk" style="left:{x+r-15:.0f}px;top:{y+r-17:.0f}px">{LOCK}</div>'
+    if mile:
+        side = -1 if x > 206 else 1
+        N += f'<div class="chest" style="left:{x+side*(r+12)-(56 if side<0 else 0):.0f}px;top:{y-14:.0f}px">{"✓ Chest" if i < CUR else "Chest"}</div>'
+for z, w in enumerate(WORLDS):
+    s = SIGNS[z]
+    N += f'<div class="sign" style="left:{s["x"]}px;top:{s["y"]:.0f}px;align-items:{"flex-start" if s["side"]=="left" else "flex-end"}"><div class="plank" style="border-left:5px solid {w["ring"]}"><small>{w.get("subtitle", f"World {z+1}")}</small><span>{w["name"]}</span></div><div class="post"></div></div>'
+html = f'''<!doctype html><html><head><meta charset="utf-8"><title>Level map preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{{margin:0;background:#333;display:flex;justify-content:center;font-family:Rubik,sans-serif}}
+#map{{position:relative;width:{W}px;height:{H}px;overflow:hidden}}#map>*{{position:absolute}}
+.n{{box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Russo One',sans-serif}}
+.st{{width:18px;text-align:center;font-size:17px;line-height:18px}}
+.lk{{width:20px;height:20px;border-radius:50%;background:#6E6253;border:2px solid #F4EDE2;display:flex;align-items:center;justify-content:center}}
+.chest{{width:56px;height:28px;border-radius:6px;background:linear-gradient(#C4843F,#93561F);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 3px 0 #5E3613;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#FFE7B0}}
+.halo{{border-radius:50%;background:radial-gradient(circle,rgba(255,200,90,.8) 40%,rgba(255,200,90,0) 70%);animation:halo 1.8s ease-in-out infinite}}
+.pin{{width:48px;display:flex;flex-direction:column;align-items:center;animation:bob 1.8s ease-in-out infinite}}.pin b{{padding:3px 9px;border-radius:10px;background:#2B3036;color:#FFB23E;font:12px 'Russo One'}}.pin i{{border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #2B3036}}
+.sign{{width:160px;display:flex;flex-direction:column}}.plank{{padding:7px 12px;border-radius:8px;background:linear-gradient(#B8793A,#8E5525);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 3px 0 #5E3613;color:#FFF3DF}}.plank small{{display:block;font-size:11px;font-weight:600;opacity:.85}}.plank span{{font:15px 'Russo One';white-space:nowrap}}.post{{margin:0 24px;width:6px;height:24px;background:#6A3E17}}
+@keyframes halo{{0%,100%{{opacity:.55;transform:scale(.94)}}50%{{opacity:1;transform:scale(1.06)}}}}@keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-5px)}}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style></head>
+<body><div id="map"><svg width="{W}" height="{H}" style="left:0;top:0">{BODY}</svg>{N}</div></body></html>'''
+open('out/preview.html', 'w').write(html)
+print(f'{len(WORLDS)} worlds, {NL} levels, map {W}x{H}. PNGs: {"written" if pngs else "NOT written (install rsvg-convert or cairosvg)"}')

@@ -1,3 +1,4 @@
+
 """Draws the level-map animals as small flat vector sprites (side view, facing right) in the same style as the scenery.
 Writes critters/<name>.svg and critters/critters.json ({name: [width, height]} in map design units).
 Render the SVGs to transparent PNGs with render_svgs.mjs, then copy them to Assets/_Project/Resources/MapCritters/."""
