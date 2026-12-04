@@ -77,6 +77,7 @@ namespace ColorGateBlast
             skyLayer.SetSiblingIndex(nodeLayer.GetSiblingIndex() + 1);
             // their own canvases: the animals moving every frame do not rebuild the level buttons
             wildLayer.gameObject.AddComponent<Canvas>();
+            wildLayer.gameObject.AddComponent<GraphicRaycaster>(); // Sheru can be tapped (nothing else in this layer takes taps)
             skyLayer.gameObject.AddComponent<Canvas>();
             wildGroup = new RectTransform[nw];
             skyGroup = new RectTransform[nw];

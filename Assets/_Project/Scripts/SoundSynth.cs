@@ -41,6 +41,8 @@ namespace ColorGateBlast
         private static readonly float[] VolumeSteps = { 1f, 0.6f, 0.3f, 0f };
         private const float BaseSfx = 0.85f, BaseMusic = 0.32f;
         public int SfxStep { get { return PlayerPrefs.GetInt(SfxPref, 0); } }
+        /// <summary>The player's sound-effects volume (1, 0.6, 0.3 or 0), for clips played outside the synth (e.g. Sheru's voice).</summary>
+        public float SfxLevel { get { return VolumeSteps[Mathf.Clamp(SfxStep, 0, VolumeSteps.Length - 1)]; } }
         public int MusicStep { get { return PlayerPrefs.GetInt(MusicPref, 0); } }
         public static string StepLabel(int step) { return step >= 3 ? "OFF" : Mathf.RoundToInt(VolumeSteps[step] * 100f) + "%"; }
         public void CycleSfx() { PlayerPrefs.SetInt(SfxPref, (SfxStep + 1) % VolumeSteps.Length); PlayerPrefs.Save(); ApplyVolumes(); }

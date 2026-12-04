@@ -538,9 +538,14 @@ namespace ColorGateBlast
                 Vector2 p; bool vis = ui.Map.LevelNodeScreenPoint(lv, out p);
                 sb.Append((i > 0 ? "," : "") + "\"" + lv + "\":[" + Mathf.RoundToInt(p.x) + "," + Mathf.RoundToInt(p.y) + "," + (vis ? 1 : 0) + "]");
             }
-            sb.Append("}}");
+            Vector2 sp; bool voice;
+            bool sh = ui.Map.SheruScreenPoint(0, out sp, out voice);
+            sb.Append("},\"sheru\":[" + Mathf.RoundToInt(sp.x) + "," + Mathf.RoundToInt(sp.y) + "," + (sh ? 1 : 0) + "],\"voice\":" + (voice ? "true" : "false") + ",\"taps\":" + ui.Map.SheruTaps + ",\"clip\":\"" + ui.Map.voiceInfo + "\"}");
             Debug.Log(sb.ToString());
         }
+
+        /// <summary>QA hook: as if the first Sheru on the map was tapped.</summary>
+        public void QaTapSheru(string unused) { if (ui != null && ui.Map != null) ui.Map.QaTapSheru(0); }
 
         /// <summary>QA hook: acts as if the Back button was pressed.</summary>
         public void QaBack(string unused) { HandleBack(); }

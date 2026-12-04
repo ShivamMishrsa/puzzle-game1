@@ -31,7 +31,7 @@ namespace ColorGateBlast
             public Vector2 bodyBase;                 // design units: bottom-centre of the picture
             public Vector2 handLocal;                // hand, relative to bodyBase, unrotated
             public Flyer[] thrown, rain;
-            public float clock;
+            public float clock, tapT = -1f;
             public System.Random rng;
         }
 
@@ -57,6 +57,7 @@ namespace ColorGateBlast
         private void BuildSherus()
         {
             if (extrasData == null || extrasData.mascots == null) return;
+            if (extrasData.mascots.Length > 0) PrepareSheruVoice();
             int n = 0;
             foreach (ExMascot m in extrasData.mascots) BuildSheru(m, n++);
         }
@@ -103,7 +104,13 @@ namespace ColorGateBlast
             r.body.anchoredPosition = r.bodyBase * U;
             Image drop = Img(r.body, "DropShadow", Critter("sheru"), new Color(0f, 0f, 0f, 0.22f), new Vector2(m.width, m.height) * U, new Vector2(0.5f, 0.5f), new Vector2(3f, -3f) * U);
             Image pic = Img(r.body, "Picture", Critter("sheru"), Color.white, new Vector2(m.width, m.height) * U, new Vector2(0.5f, 0.5f), Vector2.zero);
-            drop.raycastTarget = false; pic.raycastTarget = false;
+            drop.raycastTarget = false;
+            // tap Sheru: he says his line (dragging across him still scrolls the map)
+            pic.raycastTarget = true;
+            Button tap = pic.gameObject.AddComponent<Button>();
+            tap.transition = Selectable.Transition.None;
+            SheruRig rig = r;
+            tap.onClick.AddListener(delegate { OnSheruTapped(rig); });
             r.handLocal = new Vector2(m.hand.x - m.width * 0.5f, m.height - m.hand.yFromTop);
             r.fan = NewRect(r.body, "CashFan");
             r.fan.anchorMin = r.fan.anchorMax = new Vector2(0.5f, 0f);
@@ -151,6 +158,66 @@ namespace ColorGateBlast
             sherus.Add(r);
         }
 
+        private AudioSource sheruVoice;
+        public string voiceInfo = "none";
+
+        /// <summary>Test hook: screen point (pixels, origin top-left) of the middle of Sheru number i, and whether his voice is playing.</summary>
+        public bool SheruScreenPoint(int i, out Vector2 p, out bool voice)
+        {
+            p = Vector2.zero; voice = sheruVoice != null && sheruVoice.isPlaying;
+            if (sheruVoice != null && sheruVoice.clip != null) voiceInfo = sheruVoice.clip.loadState + "/" + sheruVoice.clip.length.ToString("F1") + "s/vol" + sheruVoice.volume.ToString("F1");
+            if (i < 0 || i >= sherus.Count || !sherus[i].body.gameObject.activeInHierarchy) return false;
+            SheruRig r = sherus[i];
+            Vector3 w = r.body.TransformPoint(new Vector3(0f, r.m.height * U * 0.45f, 0f));
+            Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, w);
+            p = new Vector2(sp.x, Screen.height - sp.y);
+            return true;
+        }
+
+        /// <summary>Plays Sheru's voice (Resources/MapCritters/sheru_voice) at the player's sound-effects volume, with a little bounce.</summary>
+        public int SheruTaps { get; private set; }
+
+        /// <summary>Test hook: as if Sheru number i was tapped.</summary>
+        public void QaTapSheru(int i) { if (i >= 0 && i < sherus.Count) OnSheruTapped(sherus[i]); }
+
+        private void OnSheruTapped(SheruRig r)
+        {
+            SheruTaps++;
+            r.tapT = 0f;
+            PrepareSheruVoice();
+            if (sheruVoice.clip == null) return;
+            sheruVoice.volume = SoundSynth.Instance != null ? SoundSynth.Instance.SfxLevel : 1f;
+            if (sheruVoice.volume <= 0f) return;      // sound effects switched off
+            sheruVoice.Stop();                        // a new tap starts the line again
+            sheruVoice.Play();
+            // a browser only switches sound on at the player's first touch: if this tap was it, the first Play can be
+            // lost while the sound starts up, so keep trying for a moment
+            voiceRetryUntil = Time.unscaledTime + 3f;
+        }
+
+        private float voiceRetryUntil, voiceRetryNext;
+
+        /// <summary>Creates the voice player and loads the clip ahead of the first tap.</summary>
+        private void PrepareSheruVoice()
+        {
+            if (sheruVoice != null) return;
+            sheruVoice = gameObject.AddComponent<AudioSource>();
+            sheruVoice.playOnAwake = false;
+            sheruVoice.spatialBlend = 0f;
+            sheruVoice.clip = Resources.Load<AudioClip>("MapCritters/sheru_voice");
+            if (sheruVoice.clip != null) sheruVoice.clip.LoadAudioData();
+        }
+
+        private void RetrySheruVoice()
+        {
+            if (voiceRetryUntil <= 0f || sheruVoice == null) return;
+            if (sheruVoice.isPlaying || Time.unscaledTime > voiceRetryUntil) { voiceRetryUntil = 0f; return; }
+            if (Time.unscaledTime < voiceRetryNext) return;
+            voiceRetryNext = Time.unscaledTime + 0.25f;
+            sheruVoice.Stop();                        // a fresh start (Play alone does not restart a lost first play)
+            sheruVoice.Play();
+        }
+
         private float R01(SheruRig r) { return (float)r.rng.NextDouble(); }
 
         private void NewThrow(SheruRig r, Flyer f)
@@ -193,6 +260,7 @@ namespace ColorGateBlast
 
         private void UpdateSherus(float dt)
         {
+            RetrySheruVoice();
             for (int s = 0; s < sherus.Count; s++)
             {
                 SheruRig r = sherus[s];
@@ -205,6 +273,15 @@ namespace ColorGateBlast
                 float bob = 3f * Mathf.Abs(Mathf.Sin(p * 2f * Mathf.PI));
                 r.body.localRotation = Quaternion.Euler(0f, 0f, -angle);
                 r.body.anchoredPosition = (r.bodyBase + new Vector2(0f, bob)) * U;
+                // tapped: a quick bounce
+                float pop = 1f;
+                if (r.tapT >= 0f)
+                {
+                    r.tapT += dt / 0.35f;
+                    pop = 1f + 0.08f * Mathf.Sin(Mathf.Clamp01(r.tapT) * Mathf.PI);
+                    if (r.tapT >= 1f) r.tapT = -1f;
+                }
+                r.body.localScale = new Vector3(pop, pop, 1f);
 
                 // flick the cash fan every 0.6 s
                 float fp = (r.clock % FlickPeriod) / FlickPeriod;
