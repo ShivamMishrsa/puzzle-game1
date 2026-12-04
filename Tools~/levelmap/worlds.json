@@ -122,5 +122,89 @@
    "theme": "snow",
    "ring": "#F2B91E"
   }
+ ],
+ "clearings": [
+  {
+   "x1": -20,
+   "x2": 175,
+   "yBottom": 200,
+   "yTop": 510,
+   "world": 1
+  },
+  {
+   "x1": -20,
+   "x2": 175,
+   "yBottom": 3800,
+   "yTop": 4110,
+   "world": 5
+  },
+  {
+   "x1": -20,
+   "x2": 175,
+   "yBottom": 5960,
+   "yTop": 6270,
+   "world": 7
+  },
+  {
+   "x1": -20,
+   "x2": 175,
+   "yBottom": 10370,
+   "yTop": 10680,
+   "world": 12
+  }
+ ],
+ "mascots": [
+  {
+   "name": "Sheru",
+   "image": "sheru.png",
+   "world": 1,
+   "left": 12,
+   "bottom": 300,
+   "width": 140,
+   "height": 174.5,
+   "hand": {
+    "x": 53,
+    "yFromTop": 50
+   }
+  },
+  {
+   "name": "Sheru",
+   "image": "sheru.png",
+   "world": 5,
+   "left": 12,
+   "bottom": 3900,
+   "width": 140,
+   "height": 174.5,
+   "hand": {
+    "x": 53,
+    "yFromTop": 50
+   }
+  },
+  {
+   "name": "Sheru",
+   "image": "sheru.png",
+   "world": 7,
+   "left": 12,
+   "bottom": 6060,
+   "width": 140,
+   "height": 174.5,
+   "hand": {
+    "x": 53,
+    "yFromTop": 50
+   }
+  },
+  {
+   "name": "Sheru",
+   "image": "sheru.png",
+   "world": 12,
+   "left": 12,
+   "bottom": 10470,
+   "width": 140,
+   "height": 174.5,
+   "hand": {
+    "x": 53,
+    "yFromTop": 50
+   }
+  }
  ]
 }

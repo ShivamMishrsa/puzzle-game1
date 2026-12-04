@@ -7,7 +7,7 @@
  "worlds": [
   {
    "index": 1,
-   "name": "Alarm Clock Alley",
+   "name": "Whispering Woods",
    "subtitle": "World 1",
    "theme": "forest",
    "ringColor": "#E5432F",
@@ -26,7 +26,7 @@
   },
   {
    "index": 2,
-   "name": "Cassette Cove",
+   "name": "Bluewater Lakes",
    "subtitle": "World 2",
    "theme": "lakes",
    "ringColor": "#2F86E8",
@@ -45,7 +45,7 @@
   },
   {
    "index": 3,
-   "name": "Rotary Ridge",
+   "name": "Ironpeak Mountains",
    "subtitle": "World 3",
    "theme": "mountains",
    "ringColor": "#A24FE0",
@@ -64,7 +64,7 @@
   },
   {
    "index": 4,
-   "name": "Pocket Watch Pond",
+   "name": "Frostbite Hollow",
    "subtitle": "World 4",
    "theme": "snow",
    "ringColor": "#3EC6E8",
@@ -83,7 +83,7 @@
   },
   {
    "index": 5,
-   "name": "Espresso Estate",
+   "name": "Sunbaked Canyon",
    "subtitle": "World 5",
    "theme": "canyon",
    "ringColor": "#F2B91E",
@@ -102,7 +102,7 @@
   },
   {
    "index": 6,
-   "name": "Camera Canyon",
+   "name": "Amber Grove",
    "subtitle": "World 6",
    "theme": "autumn",
    "ringColor": "#E5432F",
@@ -159,7 +159,7 @@
   },
   {
    "index": 9,
-   "name": "Orrery Observatory",
+   "name": "Granite Ridge",
    "subtitle": "World 9",
    "theme": "mountains",
    "ringColor": "#3EC6E8",
@@ -178,7 +178,7 @@
   },
   {
    "index": 10,
-   "name": "Tourbillon Tower",
+   "name": "Glacier Pass",
    "subtitle": "World 10",
    "theme": "snow",
    "ringColor": "#2F86E8",
@@ -197,7 +197,7 @@
   },
   {
    "index": 11,
-   "name": "Clocktower Court",
+   "name": "Red Rock Canyon",
    "subtitle": "World 11",
    "theme": "canyon",
    "ringColor": "#E5432F",
@@ -216,7 +216,7 @@
   },
   {
    "index": 12,
-   "name": "Automaton Arcade",
+   "name": "Maple Hollow",
    "subtitle": "World 12",
    "theme": "autumn",
    "ringColor": "#F2B91E",
@@ -235,7 +235,7 @@
   },
   {
    "index": 13,
-   "name": "Organ Loft",
+   "name": "Mirror Lakes",
    "subtitle": "World 13",
    "theme": "lakes",
    "ringColor": "#3EC6E8",
@@ -254,7 +254,7 @@
   },
   {
    "index": 14,
-   "name": "Locomotive Yard",
+   "name": "Thunder Peaks",
    "subtitle": "World 14",
    "theme": "mountains",
    "ringColor": "#A24FE0",
@@ -273,7 +273,7 @@
   },
   {
    "index": 15,
-   "name": "Submarine Dock",
+   "name": "Summit of Gates",
    "subtitle": "World 15",
    "theme": "snow",
    "ringColor": "#F2B91E",
@@ -1342,5 +1342,19 @@
    "world": 15,
    "milestone": true
   }
- ]
+ ],
+ "mascot": {
+  "name": "Sheru",
+  "image": "sheru.png",
+  "world": 1,
+  "left": 12,
+  "bottom": 300,
+  "width": 140,
+  "height": 174.5,
+  "hand": {
+   "x": 53,
+   "yFromTop": 50
+  },
+  "_units": "design units; bottom = distance up from the map bottom to the bottom of the picture"
+ }
 }

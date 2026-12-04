@@ -16,7 +16,16 @@ namespace ColorGateBlast
         [Serializable] private class ExLake { public float x, y, rx, ry; public bool ice, bridge; public int world; }
         [Serializable] private class ExSpot { public string kind; public float x, y, range; public int world; public bool flip; }
         [Serializable] private class ExFlyer { public string kind; public int world; public float y; public int seed; }
-        [Serializable] private class Extras { public ExLake[] lakes; public ExSpot[] spots; public ExFlyer[] flyers; }
+        [Serializable] private class Extras { public ExLake[] lakes; public ExSpot[] spots; public ExFlyer[] flyers; public ExMascot[] mascots; }
+        private Extras extrasData;
+
+        /// <summary>Loads map_extras.json once (lakes, animal spots, flyers, Sheru's places).</summary>
+        private void LoadExtras()
+        {
+            if (extrasData != null) return;
+            TextAsset ex = Resources.Load<TextAsset>("MapWorlds/map_extras");
+            if (ex != null) extrasData = JsonUtility.FromJson<Extras>(ex.text);
+        }
         [Serializable] private class CritterSize { public string name; public float w, h; }
         [Serializable] private class CritterSizes { public CritterSize[] items; }
 
@@ -81,14 +90,15 @@ namespace ColorGateBlast
         private void BuildWildlife()
         {
             TextAsset sizes = Resources.Load<TextAsset>("MapCritters/critters");
-            TextAsset ex = Resources.Load<TextAsset>("MapWorlds/map_extras");
-            if (sizes == null || ex == null) return;
+            LoadExtras();
+            if (sizes == null || extrasData == null) return;
             foreach (CritterSize c in JsonUtility.FromJson<CritterSizes>(sizes.text).items) critterSize[c.name] = new Vector2(c.w, c.h);
-            Extras e = JsonUtility.FromJson<Extras>(ex.text);
+            Extras e = extrasData;
             int n = 0;
             foreach (ExLake l in e.lakes) BuildLake(l, n++);
             foreach (ExSpot s in e.spots) BuildAnimal(s, n++);
             foreach (ExFlyer f in e.flyers) BuildFlyer(f);
+            BuildSherus(); // after the animals, so Sheru stands in front of them
         }
 
         private Sprite Critter(string name)
@@ -231,6 +241,7 @@ namespace ColorGateBlast
         {
             if (wildGroup == null) return;
             float now = Time.unscaledTime;
+            UpdateSherus(dt);
             for (int i = 0; i < actors.Count; i++)
             {
                 Actor a = actors[i];

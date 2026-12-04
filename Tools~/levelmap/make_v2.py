@@ -1,6 +1,7 @@
 """Builds generate_level_map_v2.py from the designer's generate_level_map_original.py:
 - forest / autumn / mountain worlds get a pond (trees, bushes and rocks keep out of it),
-- every lake, pond and obstacle is recorded, and clear spots for animals are written to out/map_extras.json.
+- every lake, pond and obstacle is recorded, and clear spots for animals are written to out/map_extras.json,
+- "clearings" in worlds.json are kept free of trees, rocks, ponds and animals (Sheru stands there; see "mascots").
 The scenery, trail, level positions and signs are otherwise exactly the designer's."""
 src = open("generate_level_map_original.py", encoding="utf-8").read()
 
@@ -14,13 +15,20 @@ rep("def clear(x, y, m):\n    if segdist(x, y) < m: return False\n",
     "LAKES = []; OBST = []; CURZ = [0]\n"
     "def in_lake(x, y, pad):\n"
     "    return any(((x - lx) / (rx + pad)) ** 2 + ((y - ly) / (ry + pad)) ** 2 < 1 for lx, ly, rx, ry, ice, z in LAKES)\n"
-    "def clear(x, y, m):\n    if segdist(x, y) < m: return False\n    if in_lake(x, y, 26): return False\n")
+    "# clearings kept free for Sheru (worlds.json 'clearings', units up from the map bottom)\n"
+    "CLEARINGS = [(c['x1'], H - c['yTop'], c['x2'], H - c['yBottom']) for c in CFG.get('clearings', [])]\n"
+    "def in_clearing(x, y, pad=0):\n"
+    "    return any(a1 - pad < x < a2 + pad and b1 - pad < y < b2 + pad for a1, b1, a2, b2 in CLEARINGS)\n"
+    "def clear(x, y, m):\n    if segdist(x, y) < m: return False\n    if in_lake(x, y, 26): return False\n    if in_clearing(x, y): return False\n")
+# free_x (small lakes, cacti, mesas, rocks) tries again until it is outside every clearing
+rep("def free_x(y, margin=70, w=0):\n",
+    "def free_x(y, margin=70, w=0):\n    for _ in range(30):\n        x = _free_x(y, margin, w)\n        if not in_clearing(x, y, w + 10): return x\n    return x\ndef _free_x(y, margin=70, w=0):\n")
 rep("def tree(x, y, s):\n", "def tree(x, y, s):\n    OBST.append((x, y - s * 0.1, s * 0.45))\n")
 rep("def pine(x, y, s, snow=False):\n", "def pine(x, y, s, snow=False):\n    OBST.append((x, y, s * 0.36))\n")
 rep("def bush(x, y, s):\n", "def bush(x, y, s):\n    OBST.append((x, y, s * 0.7))\n")
-rep("def rock(x, y, s):\n", "def rock(x, y, s):\n    OBST.append((x, y, s))\n")
-rep("def cactus(x, y, s):\n", "def cactus(x, y, s):\n    OBST.append((x, y - s * 0.5, s * 0.45))\n")
-rep("def mesa(x, y, w, h):\n", "def mesa(x, y, w, h):\n    OBST.append((x, y - h * 0.5, w * 0.5))\n")
+rep("def rock(x, y, s):\n", "def rock(x, y, s):\n    if in_clearing(x, y, s): return\n    OBST.append((x, y, s))\n")
+rep("def cactus(x, y, s):\n", "def cactus(x, y, s):\n    if in_clearing(x, y - s * 0.5, s * 0.5): return\n    OBST.append((x, y - s * 0.5, s * 0.45))\n")
+rep("def mesa(x, y, w, h):\n", "def mesa(x, y, w, h):\n    if in_clearing(x, y - h * 0.5, w * 0.5): return\n    OBST.append((x, y - h * 0.5, w * 0.5))\n")
 rep("def lake(x, y, rx, ry, ice=False):\n", "def lake(x, y, rx, ry, ice=False):\n    LAKES.append((x, y, rx, ry, ice, CURZ[0]))\n")
 
 # a pond for worlds that have no water: placed clear of the trail, the level buttons, the signs and other water
@@ -31,7 +39,7 @@ def pond(t, b, rx=58, ry=26):
         x = random.uniform(16 + rx, W - 16 - rx)
         ok = all(segdist(x + rx * 1.1 * math.cos(a), y + ry * 1.25 * math.sin(a)) > 40 for a in [i * math.pi / 8 for i in range(16)])
         ok = ok and all(not (s['x'] - 20 < x + rx and x - rx < s['x'] + 180 and s['y'] - 20 < y + ry and y - ry < s['y'] + 100) for s in SIGNS)
-        ok = ok and not in_lake(x, y, 80)
+        ok = ok and not in_lake(x, y, 80) and not in_clearing(x, y, rx + 20)
         if ok:
             lake(x, y, rx, ry); reeds(x - rx + 4, y + 4); reeds(x + rx - 6, y - 2); return True
     return False
@@ -57,6 +65,7 @@ bridge_c = [(round(mx), round(my)) for mx, my, _ in BRIDGES]
 for lx, ly, rx, ry, ice, z in LAKES:
     ex['lakes'].append({'x': round(lx, 1), 'y': round(H - ly, 1), 'rx': rx, 'ry': ry, 'ice': ice, 'world': z + 1, 'bridge': (round(lx), round(ly)) in bridge_c})
 def room(x, y):
+    if in_clearing(x, y, 30): return -1
     d = segdist(x, y) - 44
     for ox, oy, r in OBST: d = min(d, math.hypot(x - ox, y - oy) - r)
     for lx, ly, rx, ry, ice, z in LAKES:
@@ -82,6 +91,7 @@ for z, w in enumerate(WORLDS):
             ex['spots'].append({'kind': kind, 'x': round(x, 1), 'y': round(H - y, 1), 'world': z + 1, 'range': round(max(0, min(r - SIZE[kind] * 0.6, 30)), 1), 'flip': random.random() < 0.5})
     for i, kind in enumerate(FLYERS[w['theme']]):
         ex['flyers'].append({'kind': kind, 'world': z + 1, 'y': round(H - random.uniform(t + 80, b - 80), 1), 'seed': z * 10 + i})
+ex['mascots'] = CFG.get('mascots', [])
 json.dump(ex, open('out/map_extras.json', 'w'), indent=1)
 print('extras:', len(ex['lakes']), 'lakes,', len(ex['spots']), 'animals,', len(ex['flyers']), 'flyers')
 ''')

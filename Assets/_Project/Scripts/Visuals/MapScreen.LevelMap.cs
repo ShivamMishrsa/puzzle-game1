@@ -79,6 +79,7 @@ namespace ColorGateBlast
                 worldBg[i] = bg;
                 worldGroup[i] = Stretch(NewRect(nodeLayer, "World" + mw.index + "Levels"));
             }
+            LoadExtras();                                // Sheru's places: the signposts keep clear of them
             for (int i = 0; i < nw; i++) BuildSign(i);   // signs first: the level buttons of a world are drawn over its sign
             foreach (MapLevel ml in mapData.levels)
                 if (ml.level >= 1 && ml.level <= TotalLevels) mapNodes[ml.level] = BuildNode(ml);
@@ -129,7 +130,9 @@ namespace ColorGateBlast
             float leftX = 16f, rightX = mapData.designWidth - 16f - pw;
             float designX = mw.sign.side == "left" ? leftX : rightX;
             float otherX = designX == leftX ? rightX : leftX;
-            float x0 = SignClearance(mw, otherX, pw, top, ph) > SignClearance(mw, designX, pw, top, ph) + 4f ? otherX : designX;
+            float cOther = SignHitsMascot(otherX, pw, top, ph) ? -1000f : SignClearance(mw, otherX, pw, top, ph);
+            float cDesign = SignHitsMascot(designX, pw, top, ph) ? -1000f : SignClearance(mw, designX, pw, top, ph);
+            float x0 = cOther > cDesign + 4f ? otherX : designX;
             bool alignLeft = x0 == leftX;
 
             Image shadow = MapImg(g, "SignShadow" + mw.index, PlankSprite(), Hex("#5E3613"), new Vector2(pw, ph) * U, new Vector2(x0 + pw * 0.5f, top - ph * 0.5f - 3f) * U);

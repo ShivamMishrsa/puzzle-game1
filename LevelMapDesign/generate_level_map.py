@@ -62,8 +62,11 @@ for w in WORLDS:
     x, y = P[w['first'] - 1]; sx = 16 if x > 206 else W - 176
     SIGNS.append({'x': sx, 'y': y - 110, 'w': 160, 'h': 80, 'side': 'left' if x > 206 else 'right'})
 
+CLEARINGS = [(c['x1'], H - c['yTop'], c['x2'], H - c['yBottom']) for c in CFG.get('clearings', [])]
 def clear(x, y, m):
     if segdist(x, y) < m: return False
+    for a1, b1, a2, b2 in CLEARINGS:
+        if a1 < x < a2 and b1 < y < b2: return False
     for s in SIGNS:
         if s['x'] - 6 < x < s['x'] + 166 and s['y'] - 6 < y < s['y'] + 80: return False
     return True
@@ -279,6 +282,7 @@ for z, w in enumerate(WORLDS):
 for i, (x, y) in enumerate(P, start=1):
     z = next(k for k, w in enumerate(WORLDS) if w['first'] <= i <= w['last'])
     data['levels'].append({'level': i, 'x': round(x, 1), 'y': round(H - y, 1), 'world': z + 1, 'milestone': i % 10 == 0})
+data['mascot'] = CFG.get('mascot')
 json.dump(data, open('out/level_map.json', 'w'), indent=1)
 
 # preview with buttons, for comparing against Unity

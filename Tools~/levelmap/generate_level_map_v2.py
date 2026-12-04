@@ -65,9 +65,14 @@ for w in WORLDS:
 LAKES = []; OBST = []; CURZ = [0]
 def in_lake(x, y, pad):
     return any(((x - lx) / (rx + pad)) ** 2 + ((y - ly) / (ry + pad)) ** 2 < 1 for lx, ly, rx, ry, ice, z in LAKES)
+# clearings kept free for Sheru (worlds.json 'clearings', units up from the map bottom)
+CLEARINGS = [(c['x1'], H - c['yTop'], c['x2'], H - c['yBottom']) for c in CFG.get('clearings', [])]
+def in_clearing(x, y, pad=0):
+    return any(a1 - pad < x < a2 + pad and b1 - pad < y < b2 + pad for a1, b1, a2, b2 in CLEARINGS)
 def clear(x, y, m):
     if segdist(x, y) < m: return False
     if in_lake(x, y, 26): return False
+    if in_clearing(x, y): return False
     for s in SIGNS:
         if s['x'] - 6 < x < s['x'] + 166 and s['y'] - 6 < y < s['y'] + 80: return False
     return True
@@ -121,18 +126,26 @@ def reeds(x, y):
     S.append(''.join(f'<path d="M {x+d:.0f} {y:.0f} q {d/3:.0f} -10 {d/2:.0f} -18" fill="none" stroke="#5E8C4A" stroke-width="2.5" stroke-linecap="round"/>' for d in (-6, 0, 6)))
 
 def rock(x, y, s):
+    if in_clearing(x, y, s): return
     OBST.append((x, y, s))
     S.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{s:.0f}" ry="{s*0.65:.0f}" fill="#A3A9AF"/><ellipse cx="{x-s*0.25:.0f}" cy="{y-s*0.2:.0f}" rx="{s*0.45:.0f}" ry="{s*0.25:.0f}" fill="#C2C7CC"/>')
 
 def cactus(x, y, s):
+    if in_clearing(x, y - s * 0.5, s * 0.5): return
     OBST.append((x, y - s * 0.5, s * 0.45))
     S.append(f'<g fill="#5E9E58"><rect x="{x-s*0.12:.0f}" y="{y-s:.0f}" width="{s*0.24:.0f}" height="{s:.0f}" rx="{s*0.12:.0f}"/><rect x="{x-s*0.42:.0f}" y="{y-s*0.7:.0f}" width="{s*0.18:.0f}" height="{s*0.4:.0f}" rx="{s*0.09:.0f}"/><rect x="{x-s*0.42:.0f}" y="{y-s*0.38:.0f}" width="{s*0.34:.0f}" height="{s*0.14:.0f}" rx="{s*0.07:.0f}"/><rect x="{x+s*0.24:.0f}" y="{y-s*0.85:.0f}" width="{s*0.18:.0f}" height="{s*0.45:.0f}" rx="{s*0.09:.0f}"/><rect x="{x+s*0.08:.0f}" y="{y-s*0.5:.0f}" width="{s*0.34:.0f}" height="{s*0.14:.0f}" rx="{s*0.07:.0f}"/></g>')
 
 def mesa(x, y, w, h):
+    if in_clearing(x, y - h * 0.5, w * 0.5): return
     OBST.append((x, y - h * 0.5, w * 0.5))
     S.append(f'<polygon points="{x-w/2:.0f},{y:.0f} {x+w/2:.0f},{y:.0f} {x+w*0.36:.0f},{y-h:.0f} {x-w*0.36:.0f},{y-h:.0f}" fill="#D48A52"/><rect x="{x-w*0.4:.0f}" y="{y-h*0.6:.0f}" width="{w*0.8:.0f}" height="{h*0.12:.0f}" fill="#C0743F"/><rect x="{x-w*0.44:.0f}" y="{y-h*0.3:.0f}" width="{w*0.88:.0f}" height="{h*0.1:.0f}" fill="#C0743F"/>')
 
 def free_x(y, margin=70, w=0):
+    for _ in range(30):
+        x = _free_x(y, margin, w)
+        if not in_clearing(x, y, w + 10): return x
+    return x
+def _free_x(y, margin=70, w=0):
     px = pathx(y)
     opts = [r for r in ((16 + w, px - margin - w), (px + margin + w, W - 16 - w)) if r[1] - r[0] > 10]
     if not opts: return (16 + w) if px > 206 else (W - 16 - w)
@@ -184,7 +197,7 @@ def pond(t, b, rx=58, ry=26):
         x = random.uniform(16 + rx, W - 16 - rx)
         ok = all(segdist(x + rx * 1.1 * math.cos(a), y + ry * 1.25 * math.sin(a)) > 40 for a in [i * math.pi / 8 for i in range(16)])
         ok = ok and all(not (s['x'] - 20 < x + rx and x - rx < s['x'] + 180 and s['y'] - 20 < y + ry and y - ry < s['y'] + 100) for s in SIGNS)
-        ok = ok and not in_lake(x, y, 80)
+        ok = ok and not in_lake(x, y, 80) and not in_clearing(x, y, rx + 20)
         if ok:
             lake(x, y, rx, ry); reeds(x - rx + 4, y + 4); reeds(x + rx - 6, y - 2); return True
     return False
@@ -317,6 +330,7 @@ bridge_c = [(round(mx), round(my)) for mx, my, _ in BRIDGES]
 for lx, ly, rx, ry, ice, z in LAKES:
     ex['lakes'].append({'x': round(lx, 1), 'y': round(H - ly, 1), 'rx': rx, 'ry': ry, 'ice': ice, 'world': z + 1, 'bridge': (round(lx), round(ly)) in bridge_c})
 def room(x, y):
+    if in_clearing(x, y, 30): return -1
     d = segdist(x, y) - 44
     for ox, oy, r in OBST: d = min(d, math.hypot(x - ox, y - oy) - r)
     for lx, ly, rx, ry, ice, z in LAKES:
@@ -342,6 +356,7 @@ for z, w in enumerate(WORLDS):
             ex['spots'].append({'kind': kind, 'x': round(x, 1), 'y': round(H - y, 1), 'world': z + 1, 'range': round(max(0, min(r - SIZE[kind] * 0.6, 30)), 1), 'flip': random.random() < 0.5})
     for i, kind in enumerate(FLYERS[w['theme']]):
         ex['flyers'].append({'kind': kind, 'world': z + 1, 'y': round(H - random.uniform(t + 80, b - 80), 1), 'seed': z * 10 + i})
+ex['mascots'] = CFG.get('mascots', [])
 json.dump(ex, open('out/map_extras.json', 'w'), indent=1)
 print('extras:', len(ex['lakes']), 'lakes,', len(ex['spots']), 'animals,', len(ex['flyers']), 'flyers')
 

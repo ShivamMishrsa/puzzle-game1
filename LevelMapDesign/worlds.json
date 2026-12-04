@@ -122,5 +122,28 @@
    "theme": "snow",
    "ring": "#F2B91E"
   }
- ]
+ ],
+ "clearings": [
+  {
+   "_note": "kept free of trees for Sheru (units up from map bottom)",
+   "x1": -20,
+   "x2": 175,
+   "yBottom": 200,
+   "yTop": 510
+  }
+ ],
+ "mascot": {
+  "name": "Sheru",
+  "image": "sheru.png",
+  "world": 1,
+  "left": 12,
+  "bottom": 300,
+  "width": 140,
+  "height": 174.5,
+  "hand": {
+   "x": 53,
+   "yFromTop": 50
+  },
+  "_units": "design units; bottom = distance up from the map bottom to the bottom of the picture"
+ }
 }

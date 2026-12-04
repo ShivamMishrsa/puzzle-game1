@@ -1,8 +1,8 @@
 {
  "lakes": [
   {
-   "x": 170.2,
-   "y": 371.5,
+   "x": 308.4,
+   "y": 567.0,
    "rx": 58,
    "ry": 26,
    "ice": false,
@@ -73,8 +73,8 @@
    "bridge": false
   },
   {
-   "x": 134.4,
-   "y": 6056.2,
+   "x": 277.0,
+   "y": 5797.6,
    "rx": 58,
    "ry": 26,
    "ice": false,
@@ -136,8 +136,8 @@
    "bridge": false
   },
   {
-   "x": 82.1,
-   "y": 10542.8,
+   "x": 295.6,
+   "y": 10772.2,
    "rx": 58,
    "ry": 26,
    "ice": false,
@@ -202,51 +202,43 @@
  "spots": [
   {
    "kind": "rabbit",
-   "x": 249.7,
-   "y": 820.4,
+   "x": 236.2,
+   "y": 312.5,
    "world": 1,
-   "range": 9.6,
-   "flip": false
-  },
-  {
-   "kind": "fox",
-   "x": 358.7,
-   "y": 448.6,
-   "world": 1,
-   "range": 4.6,
+   "range": 11.1,
    "flip": false
   },
   {
    "kind": "squirrel",
-   "x": 201.8,
-   "y": 959.9,
+   "x": 154.2,
+   "y": 690.6,
    "world": 1,
-   "range": 7.2,
+   "range": 9.0,
+   "flip": false
+  },
+  {
+   "kind": "butterfly",
+   "x": 259.6,
+   "y": 847.4,
+   "world": 1,
+   "range": 9.5,
    "flip": true
   },
   {
    "kind": "butterfly",
-   "x": 343.1,
-   "y": 930.2,
+   "x": 54.9,
+   "y": 611.1,
    "world": 1,
-   "range": 8.3,
-   "flip": true
-  },
-  {
-   "kind": "butterfly",
-   "x": 212.9,
-   "y": 408.8,
-   "world": 1,
-   "range": 11.1,
-   "flip": true
+   "range": 11.8,
+   "flip": false
   },
   {
    "kind": "rabbit",
-   "x": 251.0,
-   "y": 556.4,
+   "x": 185.0,
+   "y": 955.3,
    "world": 1,
-   "range": 4.0,
-   "flip": false
+   "range": 12.5,
+   "flip": true
   },
   {
    "kind": "deer",
@@ -258,35 +250,35 @@
   },
   {
    "kind": "rabbit",
-   "x": 194.6,
-   "y": 1040.9,
-   "world": 2,
-   "range": 25.6,
-   "flip": false
-  },
-  {
-   "kind": "butterfly",
-   "x": 99.9,
-   "y": 1265.8,
-   "world": 2,
-   "range": 8.4,
-   "flip": false
-  },
-  {
-   "kind": "butterfly",
    "x": 230.0,
    "y": 1817.6,
    "world": 2,
-   "range": 23.0,
+   "range": 18.2,
    "flip": false
   },
   {
-   "kind": "fox",
-   "x": 88.1,
-   "y": 1841.4,
+   "kind": "butterfly",
+   "x": 95.1,
+   "y": 1564.5,
    "world": 2,
-   "range": 22.2,
+   "range": 9.7,
+   "flip": false
+  },
+  {
+   "kind": "butterfly",
+   "x": 234.3,
+   "y": 1295.0,
+   "world": 2,
+   "range": 10.8,
    "flip": true
+  },
+  {
+   "kind": "fox",
+   "x": 83.7,
+   "y": 1045.1,
+   "world": 2,
+   "range": 24.2,
+   "flip": false
   },
   {
    "kind": "goat",
@@ -370,18 +362,18 @@
   },
   {
    "kind": "rabbit",
-   "x": 133.4,
-   "y": 3933.0,
+   "x": 190.8,
+   "y": 4275.8,
    "world": 5,
-   "range": 30,
+   "range": 24.4,
    "flip": true
   },
   {
    "kind": "lizard",
-   "x": 236.9,
-   "y": 4287.9,
+   "x": 289.8,
+   "y": 4370.2,
    "world": 5,
-   "range": 21.2,
+   "range": 30,
    "flip": true
   },
   {
@@ -418,43 +410,43 @@
   },
   {
    "kind": "rabbit",
-   "x": 147.6,
-   "y": 5992.6,
+   "x": 163.8,
+   "y": 5803.9,
    "world": 7,
-   "range": 12.8,
+   "range": 3.0,
    "flip": true
   },
   {
    "kind": "squirrel",
-   "x": 257.0,
-   "y": 6348.8,
+   "x": 263.7,
+   "y": 5922.7,
    "world": 7,
-   "range": 9.0,
+   "range": 7.8,
    "flip": false
   },
   {
    "kind": "butterfly",
-   "x": 322.6,
-   "y": 5547.1,
+   "x": 384.5,
+   "y": 6149.6,
    "world": 7,
-   "range": 9.6,
-   "flip": false
+   "range": 8.7,
+   "flip": true
   },
   {
    "kind": "butterfly",
-   "x": 375.5,
-   "y": 6092.1,
+   "x": 305.9,
+   "y": 6308.5,
    "world": 7,
-   "range": 10.1,
+   "range": 9.5,
    "flip": true
   },
   {
    "kind": "rabbit",
-   "x": 106.0,
-   "y": 6094.8,
+   "x": 362.5,
+   "y": 6029.4,
    "world": 7,
-   "range": 5.0,
-   "flip": false
+   "range": 10.7,
+   "flip": true
   },
   {
    "kind": "deer",
@@ -593,43 +585,27 @@
    "flip": true
   },
   {
-   "kind": "fox",
-   "x": 67.7,
-   "y": 10485.8,
-   "world": 12,
-   "range": 6.7,
-   "flip": false
-  },
-  {
    "kind": "hedgehog",
-   "x": 193.5,
-   "y": 10043.6,
+   "x": 263.1,
+   "y": 10724.4,
    "world": 12,
-   "range": 7.3,
-   "flip": false
+   "range": 6.3,
+   "flip": true
   },
   {
    "kind": "squirrel",
-   "x": 41.2,
-   "y": 10583.4,
+   "x": 306.5,
+   "y": 10647.5,
    "world": 12,
-   "range": 5.0,
+   "range": 10.1,
    "flip": false
   },
   {
    "kind": "butterfly",
-   "x": 130.5,
-   "y": 10574.0,
+   "x": 193.5,
+   "y": 10048.1,
    "world": 12,
-   "range": 6.8,
-   "flip": false
-  },
-  {
-   "kind": "hedgehog",
-   "x": 141.6,
-   "y": 10315.3,
-   "world": 12,
-   "range": 3.0,
+   "range": 7.5,
    "flip": true
   },
   {
@@ -741,25 +717,25 @@
   {
    "kind": "bird",
    "world": 1,
-   "y": 651.8,
+   "y": 172.6,
    "seed": 0
   },
   {
    "kind": "bird",
    "world": 1,
-   "y": 374.0,
+   "y": 881.4,
    "seed": 1
   },
   {
    "kind": "bird",
    "world": 2,
-   "y": 1223.3,
+   "y": 1503.6,
    "seed": 10
   },
   {
    "kind": "bird",
    "world": 2,
-   "y": 1434.1,
+   "y": 1359.8,
    "seed": 11
   },
   {
@@ -783,13 +759,13 @@
   {
    "kind": "eagle",
    "world": 5,
-   "y": 3869.4,
+   "y": 4084.7,
    "seed": 40
   },
   {
    "kind": "bird",
    "world": 5,
-   "y": 3874.3,
+   "y": 3791.7,
    "seed": 41
   },
   {
@@ -807,13 +783,13 @@
   {
    "kind": "bird",
    "world": 7,
-   "y": 6236.7,
+   "y": 6174.3,
    "seed": 60
   },
   {
    "kind": "bird",
    "world": 7,
-   "y": 6175.7,
+   "y": 6163.9,
    "seed": 61
   },
   {
@@ -861,13 +837,13 @@
   {
    "kind": "bird",
    "world": 12,
-   "y": 10525.3,
+   "y": 10247.0,
    "seed": 110
   },
   {
    "kind": "bird",
    "world": 12,
-   "y": 10136.9,
+   "y": 10701.6,
    "seed": 111
   },
   {
@@ -899,6 +875,60 @@
    "world": 15,
    "y": 13043.5,
    "seed": 140
+  }
+ ],
+ "mascots": [
+  {
+   "name": "Sheru",
+   "image": "sheru.png",
+   "world": 1,
+   "left": 12,
+   "bottom": 300,
+   "width": 140,
+   "height": 174.5,
+   "hand": {
+    "x": 53,
+    "yFromTop": 50
+   }
+  },
+  {
+   "name": "Sheru",
+   "image": "sheru.png",
+   "world": 5,
+   "left": 12,
+   "bottom": 3900,
+   "width": 140,
+   "height": 174.5,
+   "hand": {
+    "x": 53,
+    "yFromTop": 50
+   }
+  },
+  {
+   "name": "Sheru",
+   "image": "sheru.png",
+   "world": 7,
+   "left": 12,
+   "bottom": 6060,
+   "width": 140,
+   "height": 174.5,
+   "hand": {
+    "x": 53,
+    "yFromTop": 50
+   }
+  },
+  {
+   "name": "Sheru",
+   "image": "sheru.png",
+   "world": 12,
+   "left": 12,
+   "bottom": 10470,
+   "width": 140,
+   "height": 174.5,
+   "hand": {
+    "x": 53,
+    "yFromTop": 50
+   }
   }
  ]
 }
