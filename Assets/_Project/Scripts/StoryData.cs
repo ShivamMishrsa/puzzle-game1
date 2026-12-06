@@ -28,19 +28,19 @@ namespace ColorGateBlast
 
         public sealed class Hero
         {
-            public string name, tagline, sprite;
+            public string name, tagline, sprite, catchphrase;
             public Color colour;
-            public Hero(string n, string t, string s, Color c) { name = n; tagline = t; sprite = s; colour = c; }
+            public Hero(string n, string t, string s, Color c, string cp) { name = n; tagline = t; sprite = s; colour = c; catchphrase = cp; }
         }
 
         public static readonly Hero[] Heroes =
         {
-            new Hero("Aria", "The inventor. Builds gadgets out of anything.", "hero_aria", new Color(1f, 0.62f, 0.3f)),
-            new Hero("Kabir", "The racer. Fastest hands in the Gearlands.", "hero_kabir", new Color(0.95f, 0.4f, 0.38f)),
-            new Hero("Zoya", "The detective. No clue escapes her.", "hero_zoya", new Color(0.62f, 0.45f, 0.9f)),
-            new Hero("Bolt", "The robot. Never tired, never scared.", "hero_bolt", new Color(0.4f, 0.7f, 0.98f)),
-            new Hero("Ravi", "The mechanic. Can fix - or unfix - any machine.", "hero_ravi", new Color(0.32f, 0.75f, 0.55f)),
-            new Hero("Luna", "The astronaut. Sees every puzzle from above.", "hero_luna", new Color(0.95f, 0.78f, 0.3f)),
+            new Hero("Aria", "The inventor. Builds gadgets out of anything.", "hero_aria", new Color(1f, 0.62f, 0.3f), "Time to tinker!"),
+            new Hero("Kabir", "The racer. Fastest hands in the Gearlands.", "hero_kabir", new Color(0.95f, 0.4f, 0.38f), "Let's race the clock!"),
+            new Hero("Zoya", "The detective. No clue escapes her.", "hero_zoya", new Color(0.62f, 0.45f, 0.9f), "Another case to crack!"),
+            new Hero("Bolt", "The robot. Never tired, never scared.", "hero_bolt", new Color(0.4f, 0.7f, 0.98f), "Beep boop - bombs detected!"),
+            new Hero("Ravi", "The mechanic. Can fix - or unfix - any machine.", "hero_ravi", new Color(0.32f, 0.75f, 0.55f), "Nothing I can't take apart!"),
+            new Hero("Luna", "The astronaut. Sees every puzzle from above.", "hero_luna", new Color(0.95f, 0.78f, 0.3f), "Mission control, I'm going in!"),
         };
 
         private const string HeroPref = "cgb_hero";
@@ -70,6 +70,7 @@ namespace ColorGateBlast
         public static string IntroKey { get { return "intro"; } }
         public static string ArriveKey(int world) { return "arrive_" + world; }
         public static string BossKey(int world) { return "boss_" + world; }
+        public static string MidKey(int world) { return "mid_" + world; }
         public static string SavedKey(int world) { return "saved_" + world; }
         public static string FinaleKey { get { return "finale"; } }
 
@@ -180,6 +181,78 @@ namespace ColorGateBlast
               "The last bomb is defused and the Baron's submarine sinks out of sight. Submarine Dock is saved!"),
         };
 
+        private sealed class Extra
+        {
+            public string taunt, halfFolk, halfBaron, flee;
+            public Extra(string t, string hf, string hb, string fl) { taunt = t; halfFolk = hf; halfBaron = hb; flee = fl; }
+        }
+
+        private static readonly Extra[] Extras =
+        {
+            new Extra("Ha! Ten bombs, ten clocks, and only you? I'll have this Alley grey by breakfast!",
+                      "Five clocks are ringing the right way again! The bakers are baking, the birds are singing!",
+                      "Lucky guesses, hero. The other five are tricky little ticking things...",
+                      "Curses! Keep your noisy Alley. My bombs are already humming in Cassette Cove!"),
+            new Extra("Hear that? Nothing. Grey, perfect silence. Isn't it beautiful?",
+                      "Half the players are playing again! The fish are jumping for joy!",
+                      "Music? Bah! My last five tapes will play the loudest silence you've ever heard.",
+                      "Drat! But up on Rotary Ridge every phone is mine. Hello? Hello? Hee hee!"),
+            new Extra("Ring ring! It's the Baron calling. Your time is running out... hee hee hee!",
+                      "Five phones are ringing with good news! The goats are calling their friends!",
+                      "Stop answering my calls! The other five phones are wired straight to my bombs!",
+                      "You hung up on me?! Fine. Pocket Watch Pond is frozen solid - good luck, hero!"),
+            new Extra("I stopped time on this Pond. Can you start it again? I doubt it!",
+                      "The ice is starting to crack and five watches are ticking happily!",
+                      "Melting my ice? How rude! The deepest watches will never let go of their bombs!",
+                      "Grr! Too warm here anyway. My coffee bombs at Espresso Estate are almost ready!"),
+            new Extra("One shot of grey, no sugar. That's how I like my Estate!",
+                      "Five machines are brewing colourful coffee! Someone even laughed!",
+                      "Laughing? On MY Estate? The last five machines are brewing pure grey!",
+                      "You spilled my plans! No matter - Camera Canyon is full of my grey cameras!"),
+            new Extra("Say cheese! Oh wait - there's no colour left to photograph!",
+                      "Five cameras are snapping in colour! Look at those red leaves!",
+                      "Pretty pictures won't save you. My last five cameras are pointed right at you!",
+                      "Out of film! But I've typed your ending in Typewriter Town. It says: GREY!"),
+            new Extra("I've already typed the end of your story, hero. It ends in GREY.",
+                      "Half the typewriters are clacking again! The newspaper is in colour!",
+                      "Erasers! Who gave you erasers? The last five keys are booby-trapped!",
+                      "Delete! Delete! Fine. My grey record is spinning in Gramophone Glen..."),
+            new Extra("Dance all you like. My grey record never stops spinning!",
+                      "Five gramophones are playing real music! Everyone's dancing!",
+                      "Stop dancing! The last five records are scratched with grey!",
+                      "My song! You ruined my song! I'll grey out the stars at the Observatory instead!"),
+            new Extra("Even the stars obey my clocks now. Look up - nothing but grey!",
+                      "Five planets are spinning in colour! The stars are twinkling again!",
+                      "So you can count to five. The last five orreries are full of grey moons!",
+                      "Starlight? Disgusting! My finest bombs are hidden in Tourbillon Tower!"),
+            new Extra("Watches inside watches inside bombs! You'll never find them all!",
+                      "Five watches are free! Master Otto is crying happy tears!",
+                      "Steady hands won't help you with my last five. They are my masterpieces!",
+                      "My masterpieces... Never mind! Clocktower Court strikes thirteen soon!"),
+            new Extra("Thirteen o'clock, hero. The hour when colour disappears forever!",
+                      "Five clocks are striking the right hour! The judge says: well done!",
+                      "Order in my court! The last five clocks will strike thirteen any second!",
+                      "Overruled?! Then I'll wind up the music boxes of Automaton Arcade!"),
+            new Extra("My little dancers are wound up tight. One more turn and - pop - grey!",
+                      "Five music boxes are playing! The little dancers are twirling in colour!",
+                      "Twirling? TWIRLING?! The last five boxes will grey the whole Arcade!",
+                      "You unwound my dancers! Listen... can you hear my organ in the Loft?"),
+            new Extra("Listen to my masterpiece! One grey chord, forever and ever!",
+                      "Five pipes are singing in colour! The ducks are humming along!",
+                      "Out of tune, out of time! My last five pipes will play the final grey note!",
+                      "My chord! My beautiful chord! All aboard my Grey Express - it's leaving the Yard!"),
+            new Extra("All aboard the Grey Express! Next stop: nowhere colourful!",
+                      "Five engines are puffing colourful smoke! Toot toot!",
+                      "You can't stop a runaway train, hero! The last five are at full steam!",
+                      "Derailed! Fine - come and find me at Submarine Dock. If you dare!"),
+            new Extra("Welcome to my secret base, hero. You've come so far... just to lose!",
+                      "Five submarines are bubbling up in colour! The Baron is panicking!",
+                      "I am NOT panicking! The last five bombs are my best. My very best!",
+                      ""),
+        };
+
+        private static string Catch() { return CurrentHero.catchphrase; }
+
         public static string TownName(int world) { return Towns[Mathf.Clamp(world - 1, 0, Towns.Length - 1)].name; }
 
         private static string Fill(string s) { return s.Replace("{hero}", CurrentHero.name); }
@@ -201,7 +274,7 @@ namespace ColorGateBlast
                 P("THE GEARLANDS", "", "Fifteen towns of whirring gears and bright colour - every gate, every block, every machine a different shade.", 1, StoryFace.Elder, false, false, false, "NEXT"),
                 P("BARON TICK-TOCK", "Baron Tick-Tock", "\"Colour is NOISE! Grey is perfect order!\" The clockmaker who hates colour has a terrible plan...", 13, StoryFace.Villain, true, false, false, "NEXT"),
                 P("THE GREY BOMBS", "", "He has hidden 10 ticking Grey Bombs in every town - 150 in all. When they go off, the town turns grey forever.", 4, StoryFace.Villain, true, true, false, "NEXT"),
-                P("{hero}, IT'S UP TO YOU", CurrentHero.name, "Slide the blocks into their gates, fire the turrets and take the machines apart - every machine you break defuses a bomb!", 1, StoryFace.Hero, false, true, false, "LET'S GO!"),
+                P("{hero}, IT'S UP TO YOU", CurrentHero.name, Catch() + " Slide the blocks into their gates, fire the turrets and take the machines apart - every machine I break defuses a bomb!", 1, StoryFace.Hero, false, true, false, "LET'S GO!"),
             };
         }
 
@@ -209,10 +282,24 @@ namespace ColorGateBlast
         {
             Town t = Towns[Mathf.Clamp(world - 1, 0, Towns.Length - 1)];
             string title = "TOWN " + world + ": " + t.name.ToUpper();
+            Extra e = Extras[Mathf.Clamp(world - 1, 0, Extras.Length - 1)];
             return new List<StoryPanel>
             {
                 P(title, t.speaker, t.problem, world, t.face, true, false, false, "NEXT"),
-                P(title, CurrentHero.name, t.mission, world, StoryFace.Hero, true, true, false, "DEFUSE THE BOMBS!"),
+                P(title, "Baron Tick-Tock", e.taunt, world, StoryFace.Villain, true, true, false, "NEXT"),
+                P(title, CurrentHero.name, Catch() + " " + t.mission, world, StoryFace.Hero, true, true, false, "DEFUSE THE BOMBS!"),
+            };
+        }
+
+        /// <summary>After the 5th bomb of a town: the townsperson cheers, the Baron gets nervous.</summary>
+        public static List<StoryPanel> Halfway(int world)
+        {
+            Town t = Towns[Mathf.Clamp(world - 1, 0, Towns.Length - 1)];
+            Extra e = Extras[Mathf.Clamp(world - 1, 0, Extras.Length - 1)];
+            return new List<StoryPanel>
+            {
+                P("HALFWAY THERE! 5 / 10", t.speaker, e.halfFolk, world, t.face, false, false, true, "NEXT"),
+                P("HALFWAY THERE! 5 / 10", "Baron Tick-Tock", e.halfBaron, world, StoryFace.Villain, true, true, false, "KEEP GOING!"),
             };
         }
 
@@ -221,17 +308,24 @@ namespace ColorGateBlast
             Town t = Towns[Mathf.Clamp(world - 1, 0, Towns.Length - 1)];
             return new List<StoryPanel>
             {
-                P("THE MASTER BOMB", "Baron Tick-Tock", t.boss, world, StoryFace.Villain, true, true, false, "I'M READY!"),
+                P("THE MASTER BOMB", "Baron Tick-Tock", t.boss, world, StoryFace.Villain, true, true, false, "NEXT"),
+                P("THE MASTER BOMB", CurrentHero.name, Catch() + " One master bomb, coming apart!", world, StoryFace.Hero, true, true, false, "I'M READY!"),
             };
         }
 
         public static List<StoryPanel> Saved(int world)
         {
             Town t = Towns[Mathf.Clamp(world - 1, 0, Towns.Length - 1)];
+            Extra e = Extras[Mathf.Clamp(world - 1, 0, Extras.Length - 1)];
             List<StoryPanel> l = new List<StoryPanel>
             {
-                P("TOWN SAVED!", t.speaker, t.saved + " Thank you, {hero}!", world, t.face, false, false, true, world < 15 ? "ON TO THE NEXT TOWN!" : "NEXT"),
+                P("TOWN SAVED!", t.speaker, t.saved + " Thank you, {hero}!", world, t.face, false, false, true, "NEXT"),
             };
+            if (world < 15)
+            {
+                l.Add(P("THE BARON ESCAPES!", "Baron Tick-Tock", e.flee, world + 1, StoryFace.Villain, true, true, false, "NEXT"));
+                l.Add(P("NEXT STOP: " + TownName(world + 1), CurrentHero.name, "You can run, Baron, but you can't hide! " + Catch(), world + 1, StoryFace.Hero, true, false, false, "ON TO TOWN " + (world + 1) + "!"));
+            }
             return l;
         }
 
@@ -240,8 +334,10 @@ namespace ColorGateBlast
             return new List<StoryPanel>
             {
                 P("THE BARON'S LAST TICK", "Baron Tick-Tock", "\"NO! My beautiful grey!\" Baron Tick-Tock shakes his fist as his very last clock stops ticking.", 15, StoryFace.Villain, false, false, false, "NEXT"),
-                P("ALL 15 TOWNS SAVED", "", "150 bombs defused. From Alarm Clock Alley to Submarine Dock, every town is bright again.", 1, StoryFace.Elder, false, false, true, "NEXT"),
-                P("THE END... FOR NOW", "{hero}", "The Gearlands cheer for {hero}, the greatest gate-blaster of all time! Replay any level to earn more stars.", 7, StoryFace.Hero, false, false, true, "THE END"),
+                P("A STRANGE FEELING", "Baron Tick-Tock", "But the clock on his hat starts ticking again - in red, gold and blue. \"Wait... why do I feel so... warm?\"", 15, StoryFace.Villain, false, false, true, "NEXT"),
+                P("THE BARON SMILES", "Baron Tick-Tock", "\"For years nobody came to my grey little shop. Maybe... colour isn't noise after all. Maybe it's music.\"", 1, StoryFace.Villain, false, false, true, "NEXT"),
+                P("ALL 15 TOWNS SAVED", "Mayor Gus", "150 bombs defused! And guess who now fixes the clocks of Alarm Clock Alley - in every colour of the rainbow?", 1, StoryFace.Elder, false, false, true, "NEXT"),
+                P("THE END... FOR NOW", "{hero}", Catch() + " The Gearlands cheer for {hero}, the greatest gate-blaster of all time! Replay any level to earn more stars.", 7, StoryFace.Hero, false, false, true, "THE END"),
             };
         }
 
@@ -249,7 +345,7 @@ namespace ColorGateBlast
         public static List<StoryPanel> TownStory(int world)
         {
             List<StoryPanel> l = Arrival(world);
-            if (TownSaved(world)) l.AddRange(Saved(world));
+            if (TownSaved(world)) l.Add(Saved(world)[0]);
             l[l.Count - 1].button = "CLOSE";
             return l;
         }
