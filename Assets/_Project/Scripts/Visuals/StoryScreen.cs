@@ -31,11 +31,27 @@ namespace ColorGateBlast
         private float revealT;
         private bool picking, pickingChange;
         private int picked = -1;
-        private float shownAt;
+        private float shownAt, pageAt;
+        private Image bubble, bubbleTail;
 
-        public bool IsOpen { get { return panel != null && panel.gameObject.activeSelf; } }
-        /// <summary>"none", "hero" (the picker) or "panel".</summary>
-        public string State { get { return !IsOpen ? "none" : picking ? "hero" : "panel"; } }
+        // the town celebration
+        private RectTransform celeb, celebArt, celebReveal, celebSweep, celebBanner, celebMedal, celebHero, celebFolk, celebRays, celebContinue;
+        private RawImage celebGrey, celebColour;
+        private Text celebTown, celebMedalText, celebReward;
+        private Image celebHeroFace, celebHeroDisc, celebFolkFace;
+        private readonly Image[] celebPips = new Image[10];
+        private readonly RectTransform[] sparks = new RectTransform[150];
+        private readonly Image[] sparkImg = new Image[150];
+        private readonly Vector4[] sparkState = new Vector4[150]; // x, y, vx, vy
+        private readonly float[] sparkLife = new float[150];
+        private float celebAt, nextBurst;
+        private int celebWorld, celebSounds;
+        private Action celebDone;
+
+        public bool IsOpen { get { return (panel != null && panel.gameObject.activeSelf) || Celebrating; } }
+        public bool Celebrating { get { return celeb != null && celeb.gameObject.activeSelf; } }
+        /// <summary>"none", "hero" (the picker), "celebrate" (a town saved) or "panel".</summary>
+        public string State { get { return !IsOpen ? "none" : Celebrating ? "celebrate" : picking ? "hero" : "panel"; } }
         public int Page { get { return page; } }
         public int PageCount { get { return panels == null ? 0 : panels.Count; } }
         public string Title { get { return titleText != null ? titleText.text : ""; } }
@@ -111,8 +127,13 @@ namespace ColorGateBlast
                 confetti[i] = p.rectTransform;
             }
 
-            speakerText = Txt(card, 36, TextAnchor.MiddleLeft, new Vector2(0.5f, 1f), new Vector2(0f, -828f), new Vector2(860f, 54f), new Color(0.93f, 0.45f, 0.1f));
-            bodyText = Txt(card, 42, TextAnchor.UpperLeft, new Vector2(0.5f, 1f), new Vector2(0f, -1010f), new Vector2(860f, 300f), Ink);
+            // a speech bubble under the picture, its tail pointing up at the speaker
+            bubbleTail = Img(card, "BubbleTail", null, new Color(1f, 0.95f, 0.84f), new Vector2(46f, 46f), new Vector2(0.5f, 1f), new Vector2(-225f, -798f));
+            bubbleTail.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            bubble = Img(card, "Bubble", Round(), new Color(1f, 0.95f, 0.84f), new Vector2(880f, 470f), new Vector2(0.5f, 1f), new Vector2(0f, -1035f));
+            bubble.type = Image.Type.Sliced;
+            speakerText = Txt(card, 36, TextAnchor.MiddleLeft, new Vector2(0.5f, 1f), new Vector2(0f, -838f), new Vector2(820f, 54f), new Color(0.93f, 0.45f, 0.1f));
+            bodyText = Txt(card, 42, TextAnchor.UpperLeft, new Vector2(0.5f, 1f), new Vector2(0f, -1030f), new Vector2(820f, 330f), Ink);
             bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
             bodyText.verticalOverflow = VerticalWrapMode.Truncate;
             bodyText.fontStyle = FontStyle.Normal;
@@ -139,6 +160,260 @@ namespace ColorGateBlast
             for (int i = 0; i < StoryData.Heroes.Length && i < heroCards.Length; i++) BuildHeroCard(i);
 
             panel.gameObject.SetActive(false);
+            BuildCelebration();
+        }
+
+        private void BuildCelebration()
+        {
+            GameObject go = new GameObject("TownCelebration", typeof(RectTransform));
+            go.transform.SetParent(root, false);
+            celeb = go.GetComponent<RectTransform>();
+            Stretch(celeb);
+            Image dim = go.AddComponent<Image>();
+            dim.color = new Color(0.03f, 0.05f, 0.13f, 0.94f);
+            dim.raycastTarget = true;
+            // a tap anywhere: early on it jumps to the end of the show, after that it carries on
+            Button anywhere = go.AddComponent<Button>();
+            anywhere.transition = Selectable.Transition.None;
+            anywhere.onClick.AddListener(FinishCelebration);
+            celebRays = Img(celeb, "Rays", RaysSprite(), new Color(1f, 0.85f, 0.35f, 0.2f), new Vector2(1900f, 1900f), new Vector2(0.5f, 0.5f), new Vector2(0f, 180f)).rectTransform;
+
+            // the town: grey, then its colour washes back from the bottom up
+            GameObject a = new GameObject("TownArt", typeof(RectTransform));
+            a.transform.SetParent(celeb, false);
+            celebArt = a.GetComponent<RectTransform>();
+            celebArt.anchorMin = celebArt.anchorMax = new Vector2(0.5f, 0.5f);
+            celebArt.sizeDelta = new Vector2(900f, 860f);
+            celebArt.anchoredPosition = new Vector2(0f, 120f);
+            a.AddComponent<RectMask2D>();
+            Image frame = a.AddComponent<Image>();
+            frame.color = new Color(0.5f, 0.52f, 0.56f);
+            celebGrey = NewRaw(celebArt, "Grey");
+            celebGrey.color = new Color(0.55f, 0.57f, 0.6f);
+            GameObject rv = new GameObject("Reveal", typeof(RectTransform));
+            rv.transform.SetParent(celebArt, false);
+            celebReveal = rv.GetComponent<RectTransform>();
+            celebReveal.anchorMin = new Vector2(0f, 0f); celebReveal.anchorMax = new Vector2(1f, 0f);
+            celebReveal.pivot = new Vector2(0.5f, 0f);
+            celebReveal.sizeDelta = new Vector2(0f, 0f);
+            celebReveal.anchoredPosition = Vector2.zero;
+            rv.AddComponent<RectMask2D>();
+            celebColour = NewRaw(celebReveal, "Colour");
+            celebColour.rectTransform.anchorMin = celebColour.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            celebColour.rectTransform.pivot = new Vector2(0.5f, 0f);
+            celebColour.rectTransform.sizeDelta = new Vector2(900f, 860f);
+            celebColour.rectTransform.anchoredPosition = Vector2.zero;
+            celebSweep = Img(celebArt, "Sweep", null, new Color(1f, 1f, 0.85f, 0.75f), new Vector2(900f, 16f), new Vector2(0.5f, 0f), Vector2.zero).rectTransform;
+
+            // banner and the town's name
+            celebBanner = NewRectIn(celeb, "Banner", new Vector2(0f, 700f), new Vector2(860f, 170f));
+            Image tl = Img(celebBanner, "TailL", null, new Color(0.75f, 0.45f, 0.05f), new Vector2(120f, 110f), new Vector2(0f, 0.5f), new Vector2(-30f, -30f));
+            tl.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 12f);
+            Image tr = Img(celebBanner, "TailR", null, new Color(0.75f, 0.45f, 0.05f), new Vector2(120f, 110f), new Vector2(1f, 0.5f), new Vector2(30f, -30f));
+            tr.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -12f);
+            Image band = Img(celebBanner, "Band", Round(), new Color(1f, 0.72f, 0.15f), new Vector2(860f, 170f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            band.type = Image.Type.Sliced;
+            Text bt = Txt(celebBanner, 92, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(840f, 160f), Color.white);
+            bt.text = "TOWN SAVED!";
+            Shadow bs = bt.gameObject.AddComponent<Shadow>(); bs.effectColor = new Color(0.55f, 0.3f, 0f, 0.7f); bs.effectDistance = new Vector2(0f, -6f);
+            Image plate = Img(celebBanner, "Plate", Round(), new Color(0.12f, 0.15f, 0.26f, 0.95f), new Vector2(660f, 74f), new Vector2(0.5f, 0f), new Vector2(0f, -58f));
+            plate.type = Image.Type.Sliced;
+            celebTown = Txt(plate.rectTransform, 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 70f), new Color(1f, 0.9f, 0.6f));
+
+            // the medal: "town 3 of 15"
+            celebMedal = NewRectIn(celeb, "Medal", new Vector2(300f, 430f), new Vector2(230f, 230f));
+            Img(celebMedal, "RibbonL", null, new Color(0.85f, 0.2f, 0.25f), new Vector2(60f, 120f), new Vector2(0.5f, 0.5f), new Vector2(-40f, -110f)).rectTransform.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            Img(celebMedal, "RibbonR", null, new Color(0.2f, 0.45f, 0.9f), new Vector2(60f, 120f), new Vector2(0.5f, 0.5f), new Vector2(40f, -110f)).rectTransform.localRotation = Quaternion.Euler(0f, 0f, -18f);
+            Img(celebMedal, "Rim", Disc(), new Color(0.85f, 0.6f, 0.1f), new Vector2(230f, 230f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            Img(celebMedal, "Face", Disc(), new Color(1f, 0.82f, 0.3f), new Vector2(196f, 196f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            celebMedalText = Txt(celebMedal, 64, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 14f), new Vector2(200f, 80f), new Color(0.55f, 0.3f, 0.02f));
+            Txt(celebMedal, 26, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(200f, 40f), new Color(0.55f, 0.3f, 0.02f)).text = "TOWNS SAVED";
+
+            // the 10 bombs, all defused
+            for (int i = 0; i < celebPips.Length; i++)
+            {
+                celebPips[i] = Img(celeb, "Pip" + i, Disc(), new Color(0.35f, 0.38f, 0.45f), new Vector2(62f, 62f), new Vector2(0.5f, 0.5f), new Vector2((i - 4.5f) * 78f, -380f));
+                Img(celebPips[i].rectTransform, "Bomb", Art("bomb"), Color.white, new Vector2(46f, 46f), new Vector2(0.5f, 0.5f), new Vector2(0f, -2f));
+            }
+
+            // the hero and the townsperson, jumping for joy
+            celebHero = NewRectIn(celeb, "Hero", new Vector2(-260f, -590f), new Vector2(260f, 260f));
+            celebHeroDisc = Img(celebHero, "Disc", Disc(), Color.white, new Vector2(260f, 260f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            celebHeroFace = Img(celebHero, "Face", null, Color.white, new Vector2(250f, 250f), new Vector2(0.5f, 0.5f), new Vector2(0f, -4f));
+            celebFolk = NewRectIn(celeb, "Folk", new Vector2(260f, -590f), new Vector2(260f, 260f));
+            Img(celebFolk, "Disc", Disc(), new Color(1f, 0.93f, 0.78f), new Vector2(260f, 260f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            celebFolkFace = Img(celebFolk, "Face", null, Color.white, new Vector2(250f, 250f), new Vector2(0.5f, 0.5f), new Vector2(0f, -4f));
+            celebReward = Txt(celeb, 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -770f), new Vector2(900f, 60f), new Color(1f, 0.85f, 0.35f));
+
+            // fireworks
+            Color[] fc = { new Color(1f, 0.35f, 0.3f), new Color(1f, 0.85f, 0.25f), new Color(0.35f, 0.7f, 1f), new Color(0.45f, 0.95f, 0.5f), new Color(0.85f, 0.5f, 1f), new Color(1f, 1f, 1f) };
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                sparkImg[i] = Img(celeb, "Spark" + i, Disc(), fc[i % fc.Length], new Vector2(16f, 16f), new Vector2(0.5f, 0.5f), Vector2.zero);
+                sparks[i] = sparkImg[i].rectTransform;
+                sparks[i].gameObject.SetActive(false);
+            }
+
+            Button cont = Btn(celeb, "CONTINUE", 50, new Color(0.18f, 0.74f, 0.38f), new Vector2(0.5f, 0.5f), new Vector2(0f, -880f), new Vector2(560f, 120f), FinishCelebration);
+            celebContinue = cont.GetComponent<RectTransform>();
+            celeb.gameObject.SetActive(false);
+        }
+
+        private RawImage NewRaw(RectTransform parent, string name)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            RawImage r = go.AddComponent<RawImage>();
+            r.raycastTarget = false;
+            Stretch(r.rectTransform);
+            return r;
+        }
+
+        private static RectTransform NewRectIn(RectTransform parent, string name, Vector2 pos, Vector2 size)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            RectTransform r = go.GetComponent<RectTransform>();
+            r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+            r.anchoredPosition = pos; r.sizeDelta = size;
+            return r;
+        }
+
+        // ------------------------------------------------------------------ the town celebration
+
+        /// <summary>
+        /// A town is saved: its colour washes back over the grey picture, fireworks burst, the banner drops, the medal flips in,
+        /// all 10 bombs light up and the hero and the townsperson jump for joy. CONTINUE (or a tap after a moment) goes on.
+        /// </summary>
+        public void Celebrate(int world, StoryFace folk, Action whenDone)
+        {
+            celebWorld = Mathf.Clamp(world, 1, 15);
+            celebDone = whenDone;
+            Sprite s = Resources.Load<Sprite>("MapWorlds/world_" + celebWorld.ToString("00"));
+            Texture tex = s != null ? s.texture : null;
+            celebGrey.texture = tex; celebColour.texture = tex;
+            if (tex != null)
+            {
+                float h = (860f / 900f) * (tex.width / (float)tex.height);
+                Rect uv = new Rect(0f, Mathf.Clamp01(0.45f - h * 0.5f), 1f, Mathf.Min(1f, h));
+                celebGrey.uvRect = uv; celebColour.uvRect = uv;
+            }
+            celebTown.text = StoryData.TownName(celebWorld).ToUpper();
+            int saved = 0;
+            for (int w = 1; w <= 15; w++) if (StoryData.TownSaved(w)) saved++;
+            celebMedalText.text = Mathf.Max(1, saved) + "/15";
+            celebReward.text = "+50 COINS   +   CHAPTER TROPHY";
+            celebHeroFace.sprite = Art(StoryData.CurrentHero.sprite);
+            celebHeroDisc.color = StoryData.CurrentHero.colour;
+            string fs = StoryData.FaceSprite(folk);
+            celebFolkFace.sprite = Art(fs ?? "folk_elder");
+            for (int i = 0; i < sparks.Length; i++) { sparkLife[i] = 0f; sparks[i].gameObject.SetActive(false); }
+            celebAt = Time.unscaledTime;
+            nextBurst = 0.9f;
+            celebSounds = 0;
+            celeb.gameObject.SetActive(true);
+            celeb.SetAsLastSibling();
+            AnimateCelebration(0f);
+            if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.Win, 1f, 0.8f);
+        }
+
+        private void FinishCelebration()
+        {
+            if (!Celebrating) return;
+            if (Time.unscaledTime - celebAt < 1.2f) { celebAt -= 3.4f; return; } // an early tap jumps to the end of the show
+            celeb.gameObject.SetActive(false);
+            Action d = celebDone;
+            celebDone = null;
+            if (d != null) d();
+        }
+
+        private static float Back(float u) { u = Mathf.Clamp01(u); float k = 1.9f; u -= 1f; return u * u * ((k + 1f) * u + k) + 1f; }
+
+        private void AnimateCelebration(float t)
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            celebRays.localRotation = Quaternion.Euler(0f, 0f, t * 10f);
+            // colour sweep from the bottom
+            float reveal = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.5f) / 1.6f));
+            celebReveal.sizeDelta = new Vector2(0f, 860f * reveal);
+            celebSweep.anchoredPosition = new Vector2(0f, 860f * reveal - 8f);
+            celebSweep.gameObject.SetActive(reveal > 0f && reveal < 1f);
+            celebArt.localScale = Vector3.one * Mathf.LerpUnclamped(0.85f, 1f, Back(t / 0.4f));
+            // banner drops, medal flips in
+            celebBanner.anchoredPosition = new Vector2(0f, Mathf.LerpUnclamped(1300f, 700f, Back((t - 0.2f) / 0.5f)));
+            float mt = Mathf.Clamp01((t - 2.2f) / 0.5f);
+            celebMedal.localScale = new Vector3(Mathf.Abs(Mathf.Cos((1f - mt) * Mathf.PI * 1.5f)) * mt, mt, 1f) * (1f + 0.04f * Mathf.Sin(t * 3f));
+            if (mt > 0f && celebSounds < 1) { celebSounds = 1; if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.Ding, 1.2f, 0.8f); }
+            // the bombs light up one after another
+            for (int i = 0; i < celebPips.Length; i++)
+            {
+                float pt = t - (2.5f + i * 0.09f);
+                celebPips[i].color = pt > 0f ? new Color(0.2f, 0.75f, 0.4f) : new Color(0.35f, 0.38f, 0.45f);
+                celebPips[i].rectTransform.localScale = Vector3.one * (pt > 0f ? Mathf.LerpUnclamped(1.7f, 1f, Back(pt / 0.3f)) : 1f);
+            }
+            // the characters jump for joy
+            float j1 = Mathf.Abs(Mathf.Sin(t * 4.6f)) * 40f, j2 = Mathf.Abs(Mathf.Sin(t * 4.6f + 1.2f)) * 40f;
+            celebHero.anchoredPosition = new Vector2(-260f, -590f + j1);
+            celebFolk.anchoredPosition = new Vector2(260f, -590f + j2);
+            celebHero.localScale = celebFolk.localScale = Vector3.one * Mathf.LerpUnclamped(0f, 1f, Back((t - 1.2f) / 0.45f));
+            celebHero.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 3.5f) * 7f);
+            celebFolk.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Sin(t * 3.5f) * 7f);
+            celebReward.color = new Color(1f, 0.85f, 0.35f, Mathf.Clamp01((t - 3f) / 0.4f));
+            celebContinue.localScale = Vector3.one * Mathf.LerpUnclamped(0f, 1f, Back((t - 3.4f) / 0.4f)) * (1f + 0.03f * Mathf.Sin(t * 5f));
+            // fireworks: a burst every half second or so
+            if (t > nextBurst)
+            {
+                nextBurst = t + (t < 5f ? UnityEngine.Random.Range(0.35f, 0.6f) : UnityEngine.Random.Range(0.8f, 1.3f));
+                Vector2 c = new Vector2(UnityEngine.Random.Range(-380f, 380f), UnityEngine.Random.Range(150f, 700f));
+                int made = 0;
+                for (int i = 0; i < sparks.Length && made < 26; i++)
+                {
+                    if (sparkLife[i] > 0f) continue;
+                    float a = made * Mathf.PI * 2f / 26f + UnityEngine.Random.Range(-0.1f, 0.1f);
+                    float sp = UnityEngine.Random.Range(260f, 420f);
+                    sparkState[i] = new Vector4(c.x, c.y, Mathf.Cos(a) * sp, Mathf.Sin(a) * sp);
+                    sparkLife[i] = 1.1f;
+                    sparks[i].gameObject.SetActive(true);
+                    made++;
+                }
+                if (SoundSynth.Instance != null) SoundSynth.Instance.Play(Sfx.PlasticPop, UnityEngine.Random.Range(0.8f, 1.2f), 0.5f);
+            }
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                if (sparkLife[i] <= 0f) continue;
+                sparkLife[i] -= dt;
+                Vector4 st = sparkState[i];
+                st.x += st.z * dt; st.y += st.w * dt; st.w -= 420f * dt; st.z *= 0.985f;
+                sparkState[i] = st;
+                sparks[i].anchoredPosition = new Vector2(st.x, st.y);
+                float life = Mathf.Clamp01(sparkLife[i] / 1.1f);
+                sparks[i].localScale = Vector3.one * (0.4f + life);
+                Color col = sparkImg[i].color; col.a = life; sparkImg[i].color = col;
+                if (sparkLife[i] <= 0f) sparks[i].gameObject.SetActive(false);
+            }
+        }
+
+        private static Sprite raysSprite;
+        private static Sprite RaysSprite()
+        {
+            if (raysSprite != null) return raysSprite;
+            const int S = 256;
+            Texture2D t = new Texture2D(S, S, TextureFormat.RGBA32, false);
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color32[] px = new Color32[S * S];
+            float c = S * 0.5f;
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float dx = x + 0.5f - c, dy = y + 0.5f - c;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy) / c;
+                    float wedge = Mathf.Clamp01(Mathf.Cos(Mathf.Atan2(dy, dx) * 14f) * 2.2f - 0.6f);
+                    px[y * S + x] = new Color(1f, 1f, 1f, wedge * Mathf.Clamp01(1f - r) * Mathf.Clamp01(r * 6f));
+                }
+            t.SetPixels32(px);
+            t.Apply();
+            raysSprite = UnityEngine.Sprite.Create(t, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f);
+            return raysSprite;
         }
 
         private void BuildHeroCard(int i)
@@ -173,6 +448,7 @@ namespace ColorGateBlast
             picking = true;
             pickingChange = changing;
             picked = changing && StoryData.HasHero ? StoryData.HeroIndex : -1;
+            card.localScale = Vector3.one;
             SetPickerVisible(true);
             header.color = new Color(0.96f, 0.6f, 0.15f);
             titleText.text = changing ? "CHANGE YOUR HERO" : "CHOOSE YOUR HERO";
@@ -211,12 +487,15 @@ namespace ColorGateBlast
             art.gameObject.SetActive(!on);
             speakerText.gameObject.SetActive(!on);
             bodyText.gameObject.SetActive(!on);
+            bubble.gameObject.SetActive(!on);
+            bubbleTail.gameObject.SetActive(!on);
             dotsRoot.gameObject.SetActive(!on);
         }
 
         private void ShowPage(int i)
         {
             page = i;
+            pageAt = Time.unscaledTime;
             StoryPanel p = panels[i];
             titleText.text = p.title;
             header.color = p.party ? SavedGreen : (p.face == StoryFace.Villain ? VillainPurple : (p.face == StoryFace.Hero ? HeroColour() : TownBlue));
@@ -315,15 +594,16 @@ namespace ColorGateBlast
         }
 
         /// <summary>Keeps the story above a screen that has just opened underneath it (e.g. the map).</summary>
-        public void BringToFront() { if (IsOpen) panel.SetAsLastSibling(); }
+        public void BringToFront() { if (panel.gameObject.activeSelf) panel.SetAsLastSibling(); if (Celebrating) celeb.SetAsLastSibling(); }
 
         /// <summary>Test hook: closes the story without running what comes after it.</summary>
-        public void QaClose() { panel.gameObject.SetActive(false); picking = false; done = null; }
+        public void QaClose() { panel.gameObject.SetActive(false); celeb.gameObject.SetActive(false); picking = false; done = null; celebDone = null; }
 
         /// <summary>Skips the rest of the story (the first-time hero choice cannot be skipped).</summary>
         public void Skip()
         {
             if (!IsOpen || FirstPick) return;
+            if (Celebrating) { celebAt -= 10f; FinishCelebration(); return; }
             Finish();
         }
 
@@ -340,8 +620,11 @@ namespace ColorGateBlast
 
         private void Update()
         {
+            if (Celebrating) { AnimateCelebration(Time.unscaledTime - celebAt); return; }
             if (!IsOpen || picking) return;
             float t = Time.unscaledTime;
+            float pt = t - pageAt;
+            card.localScale = Vector3.one * Mathf.LerpUnclamped(0.93f, 1f, Back(pt / 0.3f));
             if (bodyText.text.Length < fullText.Length)
             {
                 revealT += Time.unscaledDeltaTime;
@@ -349,12 +632,12 @@ namespace ColorGateBlast
                 bodyText.text = fullText.Substring(0, n);
             }
             if (faceRing.gameObject.activeSelf)
-                faceRing.anchoredPosition = new Vector2(215f, 170f + Mathf.Sin(t * 2.2f) * 8f);
+                faceRing.anchoredPosition = new Vector2(Mathf.LerpUnclamped(-260f, 215f, Back(pt / 0.45f)), 170f + Mathf.Sin(t * 2.2f) * 8f);
             for (int b = 0; b < bombs.Length; b++)
             {
                 if (!bombs[b].gameObject.activeSelf) continue;
                 float k = Mathf.Abs(Mathf.Sin(t * 5.5f + b * 1.3f));
-                bombs[b].rectTransform.localScale = Vector3.one * (1f + 0.07f * k);
+                bombs[b].rectTransform.localScale = Vector3.one * (1f + 0.07f * k) * Mathf.Clamp01(Back((pt - 0.25f - b * 0.1f) / 0.35f));
                 bombs[b].rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 11f + b) * 4f);
             }
             if (confettiRoot.gameObject.activeSelf)
@@ -383,7 +666,7 @@ namespace ColorGateBlast
         public string QaInfo()
         {
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            Vector2 p = ScreenPoint(primaryBtn.transform);
+            Vector2 p = ScreenPoint(Celebrating ? celebContinue.transform : primaryBtn.transform);
             sb.Append("{\"state\":\"" + State + "\",\"page\":" + page + ",\"pages\":" + PageCount + ",\"title\":\"" + Title.Replace("\"", "'") + "\",\"bx\":" + Mathf.RoundToInt(p.x) + ",\"by\":" + Mathf.RoundToInt(p.y));
             Vector2 s = ScreenPoint(skipBtn.transform);
             sb.Append(",\"skip\":" + (skipBtn.gameObject.activeInHierarchy ? 1 : 0) + ",\"sx\":" + Mathf.RoundToInt(s.x) + ",\"sy\":" + Mathf.RoundToInt(s.y) + ",\"cards\":[");
