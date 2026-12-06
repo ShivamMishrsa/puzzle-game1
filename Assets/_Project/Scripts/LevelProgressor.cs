@@ -207,6 +207,7 @@ namespace ColorGateBlast
             {
                 if (!StoryData.HasHero) FirstRunStory(OpenMap);
                 else if (pendingSavedWorld > 0) PlaySavedThen(OpenMap);
+                else if (pendingMidWorld > 0) PlayMidThen(OpenMap);
             }
         }
 
@@ -455,7 +456,25 @@ namespace ColorGateBlast
             List<StoryPanel> l = StoryData.Saved(town);
             StoryData.MarkSeen(StoryData.SavedKey(town));
             if (town >= 15 && !StoryData.Seen(StoryData.FinaleKey)) { l.AddRange(StoryData.Finale()); StoryData.MarkSeen(StoryData.FinaleKey); }
-            ui.Story.Play(l, then);
+            StoryFace folk = l.Count > 0 ? l[0].face : StoryFace.Elder;
+            ui.Story.Celebrate(town, folk, delegate { ui.Story.Play(l, then); });
+        }
+
+        private int pendingMidWorld;
+
+        /// <summary>After the 5th bomb of a town: the halfway scene.</summary>
+        private void PlayMidThen(Action then)
+        {
+            int town = pendingMidWorld;
+            pendingMidWorld = 0;
+            StoryData.MarkSeen(StoryData.MidKey(town));
+            ui.Story.Play(StoryData.Halfway(town), then);
+        }
+
+        private IEnumerator CelebrateSoon()
+        {
+            yield return new WaitForSecondsRealtime(3.2f);
+            if (pendingSavedWorld > 0 && state == GameState.Won && ui.Story != null && !ui.Story.IsOpen) PlaySavedThen(null);
         }
 
         private void OpenLevelBriefingNow()
@@ -704,10 +723,9 @@ namespace ColorGateBlast
             int town = StoryData.WorldOf(def.levelID);
             if (def.tier == LevelTier.ChapterBoss)
             {
-                winExtra += "\nMASTER BOMB DEFUSED! " + StoryData.TownName(town).ToUpper() + " IS SAVED!";
                 if (StoryOn && !StoryData.Seen(StoryData.SavedKey(town))) pendingSavedWorld = town;
             }
-            else winExtra += "\nBOMB DEFUSED!  " + StoryData.BombsDefused(town) + " / 10 in " + StoryData.TownName(town);
+            else if (def.levelID % 10 == 5 && StoryOn && !StoryData.Seen(StoryData.MidKey(town))) pendingMidWorld = town;
             int next = def.levelID + 1;
             if (next > PlayerPrefs.GetInt(LevelPref, 1))
             {
@@ -742,7 +760,9 @@ namespace ColorGateBlast
                 reward += "\nTrophy shelf: " + trophies + " chapter trophies";
             }
             reward = (reward ?? "") + winExtra;
-            ui.ShowWin(stars, movesUsed, def.parMoves, levelIndex + 1 < levels.Length, reward.TrimStart('\n'));
+            ui.ShowWin(stars, movesUsed, def.parMoves, levelIndex + 1 < levels.Length, reward.TrimStart('\n'), def.levelID, def.tier == LevelTier.ChapterBoss);
+            // a town saved: after a moment on the win screen, the big celebration starts by itself
+            if (pendingSavedWorld > 0 && StoryOn) StartCoroutine(CelebrateSoon());
         }
 
         private void Lose(LoseKind kind)
@@ -796,6 +816,7 @@ namespace ColorGateBlast
         private void OnNextClicked()
         {
             if (pendingSavedWorld > 0 && StoryOn) { PlaySavedThen(OnNextClicked); return; }
+            if (pendingMidWorld > 0 && StoryOn) { PlayMidThen(OnNextClicked); return; }
             int next = Mathf.Min(levelIndex + 1, levels.Length - 1);
             int completed = def.levelID;
             bool shown = ads != null && ads.TryShowInterstitial(completed, delegate { StartLevel(next); });

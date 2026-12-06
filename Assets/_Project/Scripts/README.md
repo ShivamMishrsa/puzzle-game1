@@ -63,9 +63,12 @@ One look for every `LevelData` (1-40 today, 41-150 automatically): `Assets/_Proj
 - **First launch:** "Choose your hero" (Aria, Kabir, Zoya, Bolt, Ravi or Luna), then a short comic intro:
   Baron Tick-Tock, a clockmaker who hates colour, has hidden 10 ticking Grey Bombs in each of the 15 towns.
   Saved on the device (PlayerPrefs `cgb_hero`); change it any time in Settings > CHANGE HERO.
-- **Each town:** an arrival scene when the player first enters it, a "master bomb" scene before its boss level,
-  and a "Town saved!" scene after the boss is beaten. Every level won defuses one bomb ("BOMB DEFUSED! 3 / 10").
-  After town 15: the finale.
+- **Each town:** an arrival scene (the townsperson, a taunt from the Baron, the hero's catchphrase), a halfway
+  scene after its 5th bomb, a "master bomb" scene before its boss level, then a full-screen celebration (colour
+  washes back over the town, fireworks, a medal, all 10 bombs light up) followed by "Town saved!", the Baron's
+  escape and "Next stop". After town 15: the finale, with a twist.
+- **Every level won** shows the animated win screen: stars pop in one by one, a DEFUSED stamp lands on the
+  bomb, the town's 10-bomb row lights up the new one, coins count up, confetti and the hero cheering.
 - **On the map:** the hero's face marks the current level and is the top-bar avatar; every town sign shows its bomb
   count (or SAVED) and replays the town's story when tapped; towns not reached yet sit under a grey haze.
 - **Players with progress** get the hero choice and intro once, then start the story in their current town;
