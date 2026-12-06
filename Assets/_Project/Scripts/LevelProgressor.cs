@@ -144,6 +144,8 @@ namespace ColorGateBlast
             ui.HelpClicked += OnHelpClicked;
             ui.Briefing.Closed += OnBriefingClosed;
             ui.Briefing.BackToMapClicked += LeaveLevelCardToMap;
+            ui.Map.TownStoryRequested += delegate (int w) { if (ui.Story != null && !ui.Story.IsOpen) ui.Story.Play(StoryData.TownStory(w), null); };
+            ui.Map.HeroChangeRequested += delegate { if (ui.Story != null && !ui.Story.IsOpen) ui.Story.ShowHeroPicker(true, OpenMap); };
             ui.Map.GuideRequested += OpenGuide;
             ui.ExtraSlotClicked += OnExtraSlotClicked;
             ui.ReviveClicked += OnReviveClicked;
@@ -200,6 +202,12 @@ namespace ColorGateBlast
             hint.ClearHint();
             ui.HidePanels();
             ui.Map.ShowMap(PlayerPrefs.GetInt(LevelPref, 1), levels[levels.Length - 1].LevelNumber, def != null ? def.levelID : 1);
+            if (ui.Story != null && ui.Story.IsOpen) ui.Story.BringToFront(); // a story already showing stays on top
+            if (StoryOn && !ui.Story.IsOpen)
+            {
+                if (!StoryData.HasHero) FirstRunStory(OpenMap);
+                else if (pendingSavedWorld > 0) PlaySavedThen(OpenMap);
+            }
         }
 
         private void OnMapLevelChosen(int number)
@@ -305,7 +313,7 @@ namespace ColorGateBlast
             bool bo = ui != null && ui.Briefing != null && ui.Briefing.PrimaryButtonPoint(out bp);
             Vector2 np = Vector2.zero;
             bool hasNext = bo && ui.Briefing.NextButtonPoint(out np);
-            sb.Append("QADUMP {\"map\":" + (ui.Map != null && ui.Map.IsOpen ? "true" : "false") + ",\"briefing\":" + (bo ? "true" : "false") + ",\"bx\":" + Mathf.RoundToInt(bp.x) + ",\"by\":" + Mathf.RoundToInt(bp.y)
+            sb.Append("QADUMP {\"story\":\"" + (ui.Story != null ? ui.Story.State : "none") + "\",\"map\":" + (ui.Map != null && ui.Map.IsOpen ? "true" : "false") + ",\"briefing\":" + (bo ? "true" : "false") + ",\"bx\":" + Mathf.RoundToInt(bp.x) + ",\"by\":" + Mathf.RoundToInt(bp.y)
                 + ",\"nx\":" + (hasNext ? Mathf.RoundToInt(np.x) : 0) + ",\"ny\":" + (hasNext ? Mathf.RoundToInt(np.y) : 0)
                 + ",\"page\":" + (bo ? ui.Briefing.PageIndex : -1) + ",\"pages\":" + (bo ? ui.Briefing.PageCount : 0) + ",\"level\":" + def.levelID + ",\"state\":\"" + state + "\",\"movesLeft\":" + movesLeft + ",\"w\":" + def.GridWidth + ",\"h\":" + def.GridHeight + ",\"sh\":" + Screen.height + ",\"cells\":[");
             for (int y = 0; y < def.GridHeight; y++)
@@ -388,7 +396,69 @@ namespace ColorGateBlast
         private bool justFailed;
         private string winExtra = "";
 
+        // ------------------------------------------------------------------ the story
+
+        /// <summary>The story runs for players; automated tests (?level=N, the bot) skip it.</summary>
+        private bool StoryOn { get { return !BriefingsOff && urlLevel <= 0 && !qaStoryOff && ui != null && ui.Story != null; } }
+        private bool qaStoryOff;
+        private int pendingSavedWorld;
+
+        /// <summary>QA hook: no story screens (map and gameplay tests).</summary>
+        public void QaStoryOff(string unused) { qaStoryOff = true; if (ui != null && ui.Story != null && ui.Story.IsOpen) ui.Story.QaClose(); }
+
+        /// <summary>QA hook: logs "QASTORY {json}" (state, buttons, hero cards).</summary>
+        public void QaStoryInfo(string unused) { if (ui != null && ui.Story != null) Debug.Log("QASTORY " + ui.Story.QaInfo()); }
+
+        /// <summary>
+        /// First time: "Choose your hero", the intro, then the current town's arrival. A player who already has progress
+        /// starts in their current town; the towns before it count as saved (no replays of their scenes).
+        /// </summary>
+        private void FirstRunStory(Action then)
+        {
+            ui.Story.ShowHeroPicker(false, delegate
+            {
+                int reached = Mathf.Clamp(PlayerPrefs.GetInt(LevelPref, 1), 1, MapScreen.TotalLevels);
+                int town = StoryData.WorldOf(reached);
+                for (int w = 1; w < town; w++)
+                {
+                    StoryData.MarkSeen(StoryData.ArriveKey(w));
+                    StoryData.MarkSeen(StoryData.BossKey(w));
+                    if (StoryData.TownSaved(w)) StoryData.MarkSeen(StoryData.SavedKey(w));
+                }
+                List<StoryPanel> l = StoryData.Intro();
+                l.AddRange(StoryData.Arrival(town));
+                StoryData.MarkSeen(StoryData.IntroKey);
+                StoryData.MarkSeen(StoryData.ArriveKey(town));
+                ui.Story.Play(l, then);
+            });
+        }
+
+        /// <summary>Before a level's How to Play card: the scenes the player has not seen yet.</summary>
         private void OpenLevelBriefing()
+        {
+            if (!StoryOn) { OpenLevelBriefingNow(); return; }
+            grid.InputEnabled = false;
+            if (!StoryData.HasHero) { FirstRunStory(OpenLevelBriefing); return; }
+            int town = StoryData.WorldOf(def.levelID);
+            List<StoryPanel> l = new List<StoryPanel>();
+            if (!StoryData.Seen(StoryData.ArriveKey(town))) { l.AddRange(StoryData.Arrival(town)); StoryData.MarkSeen(StoryData.ArriveKey(town)); }
+            if (def.tier == LevelTier.ChapterBoss && !StoryData.Seen(StoryData.BossKey(town))) { l.AddRange(StoryData.Boss(town)); StoryData.MarkSeen(StoryData.BossKey(town)); }
+            if (l.Count == 0) { OpenLevelBriefingNow(); return; }
+            ui.Story.Play(l, OpenLevelBriefingNow);
+        }
+
+        /// <summary>After the boss of a town is beaten: "Town saved!" (and the finale after the last town), then go on.</summary>
+        private void PlaySavedThen(Action then)
+        {
+            int town = pendingSavedWorld;
+            pendingSavedWorld = 0;
+            List<StoryPanel> l = StoryData.Saved(town);
+            StoryData.MarkSeen(StoryData.SavedKey(town));
+            if (town >= 15 && !StoryData.Seen(StoryData.FinaleKey)) { l.AddRange(StoryData.Finale()); StoryData.MarkSeen(StoryData.FinaleKey); }
+            ui.Story.Play(l, then);
+        }
+
+        private void OpenLevelBriefingNow()
         {
             int present = MechanicGuide.Detect(def);
             int seen = PlayerPrefs.GetInt(SeenPref, 0);
@@ -487,6 +557,7 @@ namespace ColorGateBlast
         {
             if (ui == null || ui.Map == null || levels == null || levels.Length == 0) return;
             if (ui.Map.SplashShowing) return;
+            if (ui.Story != null && ui.Story.IsOpen) { ui.Story.Skip(); return; }
             if (ui.Map.IsOpen && ui.Map.CloseTopOverlay()) return;
             if (ui.Briefing != null && ui.Briefing.IsOpen)
             {
@@ -540,7 +611,7 @@ namespace ColorGateBlast
             }
             Vector2 sp; bool voice;
             bool sh = ui.Map.SheruScreenPoint(0, out sp, out voice);
-            sb.Append("},\"sheru\":[" + Mathf.RoundToInt(sp.x) + "," + Mathf.RoundToInt(sp.y) + "," + (sh ? 1 : 0) + "],\"voice\":" + (voice ? "true" : "false") + ",\"taps\":" + ui.Map.SheruTaps + ",\"clip\":\"" + ui.Map.voiceInfo + "\"}");
+            sb.Append("},\"signs\":" + ui.Map.SignPoints() + ",\"sheru\":[" + Mathf.RoundToInt(sp.x) + "," + Mathf.RoundToInt(sp.y) + "," + (sh ? 1 : 0) + "],\"voice\":" + (voice ? "true" : "false") + ",\"taps\":" + ui.Map.SheruTaps + ",\"clip\":\"" + ui.Map.voiceInfo + "\"}");
             Debug.Log(sb.ToString());
         }
 
@@ -549,6 +620,12 @@ namespace ColorGateBlast
 
         /// <summary>QA hook: acts as if the Back button was pressed.</summary>
         public void QaBack(string unused) { HandleBack(); }
+        /// <summary>QA hook (story tests): wins the level being played, as if it had been solved.</summary>
+        public void QaWin(string unused) { if (state == GameState.Playing && cardKind == CardKind.None) { movesUsed = Mathf.Max(1, def.parMoves); Win(); } }
+        /// <summary>QA hook: the win panel's NEXT button.</summary>
+        public void QaNext(string unused) { if (state == GameState.Won) OnNextClicked(); }
+        /// <summary>QA hook: Settings > CHANGE HERO.</summary>
+        public void QaChangeHero(string unused) { if (ui != null && ui.Story != null && !ui.Story.IsOpen) ui.Story.ShowHeroPicker(true, OpenMap); }
         /// <summary>QA hook: shows the quit card (the web build never asks, so screenshots need this).</summary>
         public void QaAskQuit(string unused) { if (ui != null && ui.Map != null && ui.Map.IsOpen) ui.Map.AskQuit(); }
 
@@ -624,6 +701,13 @@ namespace ColorGateBlast
                 winExtra += "\nDAILY CHALLENGE DONE!  +" + Progress.DailyReward + " coins  -  streak " + Progress.Streak + (Progress.Streak == 1 ? " day" : " days");
             List<string> ach = Progress.NewlyUnlocked();
             if (ach.Count > 0) winExtra += "\nACHIEVEMENT" + (ach.Count > 1 ? "S" : "") + ": " + string.Join(", ", ach.ToArray());
+            int town = StoryData.WorldOf(def.levelID);
+            if (def.tier == LevelTier.ChapterBoss)
+            {
+                winExtra += "\nMASTER BOMB DEFUSED! " + StoryData.TownName(town).ToUpper() + " IS SAVED!";
+                if (StoryOn && !StoryData.Seen(StoryData.SavedKey(town))) pendingSavedWorld = town;
+            }
+            else winExtra += "\nBOMB DEFUSED!  " + StoryData.BombsDefused(town) + " / 10 in " + StoryData.TownName(town);
             int next = def.levelID + 1;
             if (next > PlayerPrefs.GetInt(LevelPref, 1))
             {
@@ -711,6 +795,7 @@ namespace ColorGateBlast
 
         private void OnNextClicked()
         {
+            if (pendingSavedWorld > 0 && StoryOn) { PlaySavedThen(OnNextClicked); return; }
             int next = Mathf.Min(levelIndex + 1, levels.Length - 1);
             int completed = def.levelID;
             bool shown = ads != null && ads.TryShowInterstitial(completed, delegate { StartLevel(next); });

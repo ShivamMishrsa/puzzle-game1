@@ -37,12 +37,35 @@ namespace ColorGateBlast
         private const float MapAnimPeriod = 1.8f;      // glow pulse / YOU tag bob
         private MapData mapData;
         private RectTransform mapLayer, bgLayer, nodeLayer, topLayer, youPin;
+        private GameObject youPill;
+        private Image youFaceRing, youFaceBg, youFace;
         private Image[] worldBg;
         private RectTransform[] worldGroup;
         private Color[] worldRing;
         private readonly LevelNode[] mapNodes = new LevelNode[TotalLevels + 1];
         private float layerScale = 1f, lastViewWidth = -1f;
         private Coroutine focusRoutine;
+        private Image[] signBadge, signBadgeBomb;
+        private RectTransform[] signPlank;
+        private Text[] signBadgeText;
+        /// <summary>Towns still under the Baron's grey spell (not reached yet) get a grey haze that fades in at their lower edge.</summary>
+        private static readonly Color GreyHaze = new Color(0.36f, 0.38f, 0.44f, 0.42f);
+        private Image[] worldHaze;
+        private static Sprite hazeSprite;
+
+        private static Sprite HazeSprite()
+        {
+            if (hazeSprite != null) return hazeSprite;
+            Texture2D t = MapTex(4, 128);
+            Color32[] px = new Color32[4 * 128];
+            for (int y = 0; y < 128; y++)
+                for (int x = 0; x < 4; x++)
+                    px[y * 4 + x] = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((y + 0.5f) / 128f / 0.12f)));
+            t.SetPixels32(px);
+            t.Apply();
+            hazeSprite = Sprite.Create(t, new Rect(0, 0, 4, 128), new Vector2(0.5f, 0.5f), 100f);
+            return hazeSprite;
+        }
 
         private static Sprite flatDisc, woodDone, woodCurrent, woodLocked, glowSprite, plankSprite, chestSprite, pillSprite, arrowSprite;
 
@@ -66,6 +89,7 @@ namespace ColorGateBlast
             topLayer = Stretch(NewRect(mapLayer, "Top"));
 
             int nw = mapData.worlds.Length;
+            signBadge = new Image[nw]; signBadgeBomb = new Image[nw]; signBadgeText = new Text[nw]; signPlank = new RectTransform[nw];
             worldBg = new Image[nw];
             worldGroup = new RectTransform[nw];
             worldRing = new Color[nw];
@@ -80,6 +104,13 @@ namespace ColorGateBlast
                 worldGroup[i] = Stretch(NewRect(nodeLayer, "World" + mw.index + "Levels"));
             }
             LoadExtras();                                // Sheru's places: the signposts keep clear of them
+            worldHaze = new Image[nw];
+            for (int i = 0; i < nw; i++)
+            {
+                MapWorld mw = mapData.worlds[i];
+                worldHaze[i] = Img(bgLayer, "GreyHaze" + mw.index, HazeSprite(), GreyHaze, new Vector2(w, mw.bandHeight * U + 2f), Vector2.zero, new Vector2(w * 0.5f, (mw.bandBottom + mw.bandHeight * 0.5f) * U));
+                worldHaze[i].enabled = false;
+            }
             for (int i = 0; i < nw; i++) BuildSign(i);   // signs first: the level buttons of a world are drawn over its sign
             foreach (MapLevel ml in mapData.levels)
                 if (ml.level >= 1 && ml.level <= TotalLevels) mapNodes[ml.level] = BuildNode(ml);
@@ -152,6 +183,19 @@ namespace ColorGateBlast
             small.rectTransform.anchoredPosition = new Vector2(17f * U, -(7f + 6.5f) * U);
             big.rectTransform.anchoredPosition = new Vector2(17f * U, -(7f + 13f + 9f) * U);
             post.raycastTarget = false; strip.raycastTarget = false;
+            plank.raycastTarget = true;
+            Button story = plank.gameObject.AddComponent<Button>();
+            story.targetGraphic = plank;
+            int town = mw.index;
+            story.onClick.AddListener(delegate { if (TownStoryRequested != null) TownStoryRequested(town); });
+            // the story: how many of this town's 10 bombs are defused (or SAVED)
+            float bx = alignLeft ? x0 + pw - 34f : x0 + 34f;
+            Image badge = MapImg(g, "BombBadge" + mw.index, PillSprite(), Hex("#2B3036"), new Vector2(64f, 22f) * U, new Vector2(bx, top - ph - 9f) * U);
+            badge.type = Image.Type.Sliced;
+            Image bomb = Img(badge.rectTransform, "Bomb", Resources.Load<Sprite>("Story/bomb"), Color.white, new Vector2(20f, 20f) * U, new Vector2(0f, 0.5f), new Vector2(12f * U, 1f * U));
+            Text count = Label(badge.rectTransform, "0/10", 39, Color.white, new Vector2(0.5f, 0.5f), new Vector2(9f * U, 0f), new Vector2(46f, 22f) * U, false);
+            signBadge[wi] = badge; signBadgeBomb[wi] = bomb; signBadgeText[wi] = count;
+            signPlank[wi] = plank.rectTransform;
         }
 
         /// <summary>Smallest gap (design units) between a sign rectangle and the medallions (with their stars) of the world's first levels.</summary>
@@ -238,6 +282,12 @@ namespace ColorGateBlast
             pill.type = Image.Type.Sliced;
             Text t = Label(pill.rectTransform, "YOU", 36, Hex("#FFB23E"), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46f, 21f) * U, false);
             arrow.raycastTarget = false; pill.raycastTarget = false; t.raycastTarget = false;
+            youPill = pill.gameObject;
+            // with a hero: their face in a round bubble instead of the YOU tag
+            youFaceRing = Img(youPin, "FaceRing", FlatDisc(), Color.white, new Vector2(46f, 46f) * U, new Vector2(0.5f, 0.5f), new Vector2(0f, 14f * U));
+            youFaceBg = Img(youFaceRing.rectTransform, "FaceBg", FlatDisc(), Color.white, new Vector2(41f, 41f) * U, new Vector2(0.5f, 0.5f), Vector2.zero);
+            youFace = Img(youFaceRing.rectTransform, "Face", null, Color.white, new Vector2(42f, 42f) * U, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f * U));
+            youFaceRing.gameObject.SetActive(false);
         }
 
         // ------------------------------------------------------------------ state
@@ -306,6 +356,20 @@ namespace ColorGateBlast
                     n.chestText.rectTransform.anchoredPosition = new Vector2(opened ? 5f * U : 0f, 0f);
                 }
             }
+            int curTown = StoryData.WorldOf(Mathf.Clamp(current, 1, TotalLevels));
+            for (int w = 0; w < worldBg.Length; w++)
+            {
+                int town = w + 1;
+                bool saved = StoryData.TownSaved(town);
+                worldHaze[w].enabled = town > curTown && !saved;
+                if (signBadge[w] == null) continue;
+                int n = StoryData.BombsDefused(town);
+                signBadgeText[w].text = saved ? "SAVED" : n + "/10";
+                signBadgeText[w].fontSize = saved ? 33 : 39;
+                signBadgeBomb[w].gameObject.SetActive(!saved);
+                signBadgeText[w].rectTransform.anchoredPosition = new Vector2(saved ? 0f : 9f * U, 0f);
+                signBadge[w].color = saved ? Hex("#2E9E52") : Hex("#2B3036");
+            }
             PlaceYouPin(0f);
         }
 
@@ -329,7 +393,15 @@ namespace ColorGateBlast
                 youPin.SetAsLastSibling();                               // take it out of the way first, then read the node's index
                 youPin.SetSiblingIndex(n.root.GetSiblingIndex() + 1);
             }
-            youPin.anchoredPosition = (n.pos + new Vector2(0f, n.radius + 40f + bob)) * U;
+            bool hero = StoryData.HasHero;
+            if (hero && youFace.sprite == null || hero && youFace.sprite.name != StoryData.CurrentHero.sprite)
+            {
+                youFace.sprite = Resources.Load<Sprite>("Story/" + StoryData.CurrentHero.sprite);
+                youFaceBg.color = StoryData.CurrentHero.colour;
+            }
+            youFaceRing.gameObject.SetActive(hero && youFace.sprite != null);
+            youPill.SetActive(!youFaceRing.gameObject.activeSelf);
+            youPin.anchoredPosition = (n.pos + new Vector2(0f, n.radius + (youFaceRing.gameObject.activeSelf ? 30f : 40f) + bob)) * U;
         }
 
         // ------------------------------------------------------------------ layout, culling, motion (called every frame while the map is open)
@@ -433,6 +505,28 @@ namespace ColorGateBlast
             Rect vr = ((RectTransform)scroll.viewport).rect;
             Vector3 lp = ((RectTransform)scroll.viewport).InverseTransformPoint(mapNodes[level].root.position);
             return vr.Contains(new Vector2(lp.x, lp.y));
+        }
+
+        /// <summary>Test hook: [x, y, onScreen, badgeText] of every town sign (pixels, origin top-left).</summary>
+        public string SignPoints()
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder("[");
+            Rect vr = ((RectTransform)scroll.viewport).rect;
+            for (int i = 0; i < signPlank.Length; i++)
+            {
+                RectTransform r = signPlank[i];
+                bool on = r != null && r.gameObject.activeInHierarchy;
+                Vector2 p = Vector2.zero;
+                if (on)
+                {
+                    Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, r.position);
+                    p = new Vector2(sp.x, Screen.height - sp.y);
+                    Vector3 lp = ((RectTransform)scroll.viewport).InverseTransformPoint(r.position);
+                    on = vr.Contains(new Vector2(lp.x, lp.y));
+                }
+                sb.Append((i > 0 ? "," : "") + "[" + Mathf.RoundToInt(p.x) + "," + Mathf.RoundToInt(p.y) + "," + (on ? 1 : 0) + ",\"" + (signBadgeText[i] != null ? signBadgeText[i].text : "") + "\"]");
+            }
+            return sb.Append("]").ToString();
         }
 
         /// <summary>Test hook: how many worlds are switched on and how many background images are loaded.</summary>

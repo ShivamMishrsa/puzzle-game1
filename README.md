@@ -58,6 +58,22 @@ One look for every `LevelData` (1-40 today, 41-150 automatically): `Assets/_Proj
 - **Settings > HOW TO PLAY** opens the full guide: the basics and every block type, as picture tiles.
 - Code: `Scripts/Core/MechanicGuide.cs` (names, short lines, which mechanics a level uses) and `Scripts/Visuals/BriefingScreen.cs` (icons and board pictures, all drawn from code).
 
+## Story: Baron Tick-Tock and the Grey Bombs
+
+- **First launch:** "Choose your hero" (Aria, Kabir, Zoya, Bolt, Ravi or Luna), then a short comic intro:
+  Baron Tick-Tock, a clockmaker who hates colour, has hidden 10 ticking Grey Bombs in each of the 15 towns.
+  Saved on the device (PlayerPrefs `cgb_hero`); change it any time in Settings > CHANGE HERO.
+- **Each town:** an arrival scene when the player first enters it, a "master bomb" scene before its boss level,
+  and a "Town saved!" scene after the boss is beaten. Every level won defuses one bomb ("BOMB DEFUSED! 3 / 10").
+  After town 15: the finale.
+- **On the map:** the hero's face marks the current level and is the top-bar avatar; every town sign shows its bomb
+  count (or SAVED) and replays the town's story when tapped; towns not reached yet sit under a grey haze.
+- **Players with progress** get the hero choice and intro once, then start the story in their current town;
+  the towns before it count as saved.
+- Text: `Scripts/StoryData.cs`. Screens: `Scripts/Visuals/StoryScreen.cs`. Art: `Resources/Story` (drawn by
+  `Tools~/levelmap/gen_story_art.py`, rendered with `render_svgs.mjs`).
+- Automated tests skip the story: `?level=N`, the Unity bot, and the `QaStoryOff` hook.
+
 ## Progress, daily challenge and awards
 - **Daily challenge** (Daily button / tab on the map): one already-beaten level per day, picked by the date; winning it gives +100 coins and builds the daily streak (Streak badge).
 - **Awards** tab: 12 achievements (levels won, stars, 3-star levels, chapter bosses, daily streaks); new ones are announced on the win panel.

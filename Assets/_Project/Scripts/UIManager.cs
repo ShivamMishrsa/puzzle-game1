@@ -59,6 +59,8 @@ namespace ColorGateBlast
         private Outline movesWarning;
         public MapScreen Map { get; private set; }
         public BriefingScreen Briefing { get; private set; }
+        /// <summary>The story: comic panels and the hero picker (on top of everything).</summary>
+        public StoryScreen Story { get; private set; }
         public event Action MapClicked;
         private float toastUntil;
         private float lastToastTime = -10f;
@@ -452,6 +454,8 @@ namespace ColorGateBlast
             Map.Build(root, font);
             Briefing = canvasGo.AddComponent<BriefingScreen>();
             Briefing.Build(root, font);
+            Story = canvasGo.AddComponent<StoryScreen>();
+            Story.Build(root, font);
             EnsureEventSystem();
         }
 

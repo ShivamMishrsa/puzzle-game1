@@ -21,6 +21,10 @@ namespace ColorGateBlast
         public event Action<int> LevelChosen;
         public event Action<string> Toast;
         public event Action GuideRequested;
+        /// <summary>A town's signpost was tapped: replay its story (1..15).</summary>
+        public event Action<int> TownStoryRequested;
+        /// <summary>Settings: CHANGE HERO.</summary>
+        public event Action HeroChangeRequested;
 
         private static readonly string[] WorldNames =
         {
@@ -47,6 +51,8 @@ namespace ColorGateBlast
         private Text splashText, starsText, trophyText, playText, soundLabel, musicLabel, dailyDot, streakDot;
         private Button playButton;
         private Text coinsText, avatarLevel;
+        private RectTransform avatarBuddy;
+        private Image avatarHero;
         private int current = 1, available = 70;
 
         // ------------------------------------------------------------------ persistence
@@ -396,6 +402,9 @@ namespace ColorGateBlast
             // avatar with level badge
             Image avRing = Img(top, "AvatarRing", HudSkin.Disc, new Color(1f, 0.95f, 0.85f), new Vector2(112f, 112f), new Vector2(0f, 0.5f), new Vector2(76f, -4f));
             RectTransform av = MakeBuddy(avRing.rectTransform, 88f, new Color(1f, 0.72f, 0.32f));
+            avatarBuddy = av;
+            avatarHero = Img(avRing.rectTransform, "HeroFace", null, Color.white, new Vector2(104f, 104f), new Vector2(0.5f, 0.5f), new Vector2(0f, 2f));
+            avatarHero.gameObject.SetActive(false);
             Image lvBadge = Img(top, "AvatarLevel", HudSkin.Disc, new Color(0.3f, 0.35f, 0.7f), new Vector2(40f, 40f), new Vector2(0f, 0.5f), new Vector2(76f, -62f));
             avatarLevel = Label(lvBadge.rectTransform, "1", 24, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f), false);
             Color chipCol = new Color(0.42f, 0.24f, 0.12f);
@@ -502,23 +511,28 @@ namespace ColorGateBlast
             dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one; dim.rectTransform.offsetMin = Vector2.zero; dim.rectTransform.offsetMax = Vector2.zero;
             dim.raycastTarget = true;
             settingsPanel = dim.rectTransform;
-            Image card = Img(settingsPanel, "Card", HudSkin.Plate, new Color(0.96f, 0.92f, 0.82f), new Vector2(820f, 960f), new Vector2(0.5f, 0.5f), Vector2.zero);
+            Image card = Img(settingsPanel, "Card", HudSkin.Plate, new Color(0.96f, 0.92f, 0.82f), new Vector2(820f, 1100f), new Vector2(0.5f, 0.5f), Vector2.zero);
             card.type = Image.Type.Sliced;
             Label(card.rectTransform, "SETTINGS", 64, new Color(0.3f, 0.18f, 0.1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(700f, 90f), false);
-            Button sfx = MakeButton(card.rectTransform, "SOUND FX: 100%", 42, new Color(0.35f, 0.62f, 0.95f), new Vector2(0.5f, 0.5f), new Vector2(0f, 240f), new Vector2(600f, 110f), delegate
+            Button sfx = MakeButton(card.rectTransform, "SOUND FX: 100%", 42, new Color(0.35f, 0.62f, 0.95f), new Vector2(0.5f, 0.5f), new Vector2(0f, 310f), new Vector2(600f, 110f), delegate
             {
                 if (SoundSynth.Instance != null) SoundSynth.Instance.CycleSfx();
                 RefreshSettingsLabels();
             });
             soundLabel = sfx.GetComponentInChildren<Text>();
-            Button mus = MakeButton(card.rectTransform, "MUSIC: 100%", 42, new Color(0.3f, 0.7f, 0.6f), new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(600f, 110f), delegate
+            Button mus = MakeButton(card.rectTransform, "MUSIC: 100%", 42, new Color(0.3f, 0.7f, 0.6f), new Vector2(0.5f, 0.5f), new Vector2(0f, 170f), new Vector2(600f, 110f), delegate
             {
                 if (SoundSynth.Instance != null) SoundSynth.Instance.CycleMusic();
                 RefreshSettingsLabels();
             });
             musicLabel = mus.GetComponentInChildren<Text>();
-            MakeButton(card.rectTransform, "HOW TO PLAY", 44, new Color(0.62f, 0.45f, 0.85f), new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(600f, 110f), delegate { if (GuideRequested != null) GuideRequested(); });
-            MakeButton(card.rectTransform, "UNLOCK ALL (TESTING)", 36, new Color(0.9f, 0.55f, 0.25f), new Vector2(0.5f, 0.5f), new Vector2(0f, -180f), new Vector2(600f, 110f), delegate
+            MakeButton(card.rectTransform, "HOW TO PLAY", 44, new Color(0.62f, 0.45f, 0.85f), new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(600f, 110f), delegate { if (GuideRequested != null) GuideRequested(); });
+            MakeButton(card.rectTransform, "CHANGE HERO", 44, new Color(0.95f, 0.55f, 0.2f), new Vector2(0.5f, 0.5f), new Vector2(0f, -110f), new Vector2(600f, 110f), delegate
+            {
+                settingsPanel.gameObject.SetActive(false);
+                if (HeroChangeRequested != null) HeroChangeRequested();
+            });
+            MakeButton(card.rectTransform, "UNLOCK ALL (TESTING)", 36, new Color(0.55f, 0.55f, 0.6f), new Vector2(0.5f, 0.5f), new Vector2(0f, -250f), new Vector2(600f, 110f), delegate
             {
                 PlayerPrefs.SetInt(UnlockAllPref, UnlockAll ? 0 : 1);
                 PlayerPrefs.Save();
@@ -656,6 +670,10 @@ namespace ColorGateBlast
             if (streakDot != null) streakDot.text = Progress.Streak.ToString();
             trophyText.text = trophies + " / 15";
             avatarLevel.text = Mathf.Max(1, Mathf.Min(reachedLevel, TotalLevels)).ToString();
+            bool hero = StoryData.HasHero;
+            if (hero) avatarHero.sprite = Resources.Load<Sprite>("Story/" + StoryData.CurrentHero.sprite);
+            avatarHero.gameObject.SetActive(hero && avatarHero.sprite != null);
+            avatarBuddy.gameObject.SetActive(!avatarHero.gameObject.activeSelf);
             playText.text = current <= available ? "PLAY LEVEL " + current : "COMING SOON";
         }
 
