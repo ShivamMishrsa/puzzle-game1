@@ -59,6 +59,8 @@ namespace ColorGateBlast
         private Outline movesWarning;
         public MapScreen Map { get; private set; }
         public BriefingScreen Briefing { get; private set; }
+        /// <summary>The animated Level-clear screen.</summary>
+        public WinScreen Win { get; private set; }
         /// <summary>The story: comic panels and the hero picker (on top of everything).</summary>
         public StoryScreen Story { get; private set; }
         public event Action MapClicked;
@@ -227,17 +229,11 @@ namespace ColorGateBlast
             losePanel.SetActive(false);
         }
 
-        public void ShowWin(int stars, int movesUsed, int par, bool hasNext, string reward)
+        /// <summary>The animated win screen (stars, the bomb defused, coins). <paramref name="reward"/> is extra news shown small.</summary>
+        public void ShowWin(int stars, int movesUsed, int par, bool hasNext, string reward, int level = 1, bool boss = false)
         {
             losePanel.SetActive(false);
-            winPanel.SetActive(true);
-            bool centennial = !string.IsNullOrEmpty(reward) && reward.StartsWith("CENTENNIAL");
-            winTitle.text = centennial ? "CENTENNIAL MILESTONE!" : "LEVEL CLEAR!";
-            winTitle.fontSize = centennial ? 62 : 78;
-            winTitle.color = centennial ? new Color(1f, 0.85f, 0.3f) : Color.white;
-            string extra = string.IsNullOrEmpty(reward) ? "" : "\n\n" + reward;
-            winDetail.text = "Stars: " + stars + " / 3\nMoves used: " + movesUsed + "   Par: " + par + extra;
-            nextButton.gameObject.SetActive(hasNext);
+            Win.Show(stars, movesUsed, par, hasNext, reward, level, boss);
         }
 
         /// <summary>Lose overlay. reviveLabel empty = no rescue button.</summary>
@@ -414,19 +410,13 @@ namespace ColorGateBlast
             toastText.rectTransform.sizeDelta = new Vector2(940, 190);
             toastText.gameObject.SetActive(false);
 
-            // --- win overlay ---
-            winPanel = MakePanel(root, "WinPanel", sprite);
-            RectTransform wr = winPanel.GetComponent<RectTransform>();
-            winTitle = MakeText(wr, "Title", font, 78, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 300), new Vector2(950, 120));
-            winDetail = MakeText(wr, "Detail", font, 44, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(950, 360));
-            winDetail.horizontalOverflow = HorizontalWrapMode.Wrap;
-            winDetail.verticalOverflow = VerticalWrapMode.Truncate;
-            winDetail.resizeTextForBestFit = true; winDetail.resizeTextMinSize = 24; winDetail.resizeTextMaxSize = 44;
-            nextButton = MakeButton(wr, "NextButton", font, sprite, ButtonBlue, "NEXT LEVEL", 46, new Vector2(0.5f, 0.5f), new Vector2(0, -170), new Vector2(560, 120));
-            replayButton = MakeButton(wr, "ReplayButton", font, sprite, ButtonGray, "REPLAY", 38, new Vector2(0.5f, 0.5f), new Vector2(0, -320), new Vector2(400, 100));
-            Button winMap = MakeButton(wr, "WinMapButton", font, sprite, ButtonGold, "MAP", 38, new Vector2(0.5f, 0.5f), new Vector2(0, -450), new Vector2(400, 100));
-            winMap.onClick.AddListener(delegate { if (MapClicked != null) MapClicked(); });
-            winPanel.SetActive(false);
+            // --- win overlay: the animated "Level clear!" screen ---
+            Win = canvasGo.AddComponent<WinScreen>();
+            Win.Build(root, font);
+            winPanel = Win.Panel.gameObject;
+            nextButton = Win.NextButton;
+            replayButton = Win.ReplayButton;
+            Win.MapButton.onClick.AddListener(delegate { if (MapClicked != null) MapClicked(); });
 
             // --- lose overlay ---
             losePanel = MakePanel(root, "LosePanel", sprite);
