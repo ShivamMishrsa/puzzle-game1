@@ -84,6 +84,7 @@ AUTUMN = [('#B5532A', '#D9763A', '#F2A65A'), ('#C27C1E', '#E0A030', '#F6CB5E'), 
 LEAF = SUMMER
 
 def tree(x, y, s):
+    if in_clearing(x, y): return
     OBST.append((x, y - s * 0.1, s * 0.45))
     d, m, l = random.choice(LEAF); r = s * 0.3
     o = f'<ellipse cx="{x+s*0.08:.0f}" cy="{y+s*0.5:.0f}" rx="{s*0.5:.0f}" ry="{s*0.13:.0f}" fill="rgba(30,40,10,0.25)"/>'
@@ -97,6 +98,7 @@ def tree(x, y, s):
     S.append(o)
 
 def pine(x, y, s, snow=False):
+    if in_clearing(x, y): return
     OBST.append((x, y, s * 0.36))
     lt, dk = ('#4C8B52', '#2D5E37') if not snow else ('#5C8C70', '#3B6550')
     o = f'<ellipse cx="{x+s*0.1:.0f}" cy="{y+s*0.5:.0f}" rx="{s*0.36:.0f}" ry="{s*0.09:.0f}" fill="rgba(30,40,10,0.25)"/><rect x="{x-s*0.04:.0f}" y="{y+s*0.32:.0f}" width="{s*0.08:.0f}" height="{s*0.2:.0f}" fill="#5E3B1E"/>'
@@ -108,14 +110,28 @@ def pine(x, y, s, snow=False):
     S.append(o)
 
 def bush(x, y, s):
+    if in_clearing(x, y): return
     OBST.append((x, y, s * 0.7))
     d, m, l = random.choice(LEAF)
     S.append(f'<ellipse cx="{x:.0f}" cy="{y+s*0.35:.0f}" rx="{s*0.7:.0f}" ry="{s*0.15:.0f}" fill="rgba(30,40,10,0.2)"/><circle cx="{x-s*0.35:.0f}" cy="{y+s*0.1:.0f}" r="{s*0.32:.0f}" fill="{d}"/><circle cx="{x+s*0.35:.0f}" cy="{y+s*0.1:.0f}" r="{s*0.3:.0f}" fill="{d}"/><circle cx="{x:.0f}" cy="{y-s*0.05:.0f}" r="{s*0.4:.0f}" fill="{m}"/><circle cx="{x-s*0.1:.0f}" cy="{y-s*0.18:.0f}" r="{s*0.16:.0f}" fill="{l}"/>')
 
 def grass(x, y):
+    if in_clearing(x, y): return
     S.append(f'<path d="M {x-4:.0f} {y:.0f} l -2 -7 M {x:.0f} {y:.0f} l 0 -9 M {x+4:.0f} {y:.0f} l 2 -7" stroke="#4E8A3C" stroke-width="1.6" stroke-linecap="round"/>')
 
 def lake(x, y, rx, ry, ice=False):
+    # a lake that would land on a clearing (a village, Sheru) moves to the nearest free spot beside the trail
+    hit = lambda x, y: any(x - rx - 6 < a2 and x + rx + 6 > a1 and y - ry - 6 < b2 and y + ry + 6 > b1 for a1, b1, a2, b2 in CLEARINGS)
+    if hit(x, y):
+        spot = None
+        for dy in (0, -60, 60, -120, 120, -180, 180, -240, 240):
+            for nx in (x, W - x, 16 + rx, W - 16 - rx):
+                ny = y + dy
+                if not hit(nx, ny) and abs(nx - pathx(ny)) > rx + 34 and segdist(nx, ny) > ry + 30 and not in_lake(nx, ny, rx):
+                    spot = (nx, ny); break
+            if spot: break
+        if not spot: return
+        x, y = spot
     LAKES.append((x, y, rx, ry, ice, CURZ[0]))
     f = '#DCEFF7' if ice else '#93CBE0'; st = '#FFFFFF' if ice else '#C9E9F1'
     S.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{f}" stroke="{st}" stroke-width="5"/>')
@@ -123,6 +139,7 @@ def lake(x, y, rx, ry, ice=False):
     else: S.append(f'<path d="M {x-rx*0.45:.0f} {y-ry*0.15:.0f} q 6 -5 12 0 t 12 0 M {x+rx*0.05:.0f} {y+ry*0.3:.0f} q 6 -5 12 0 t 12 0" fill="none" stroke="#E4F4F8" stroke-width="2" stroke-linecap="round"/>')
 
 def reeds(x, y):
+    if in_clearing(x, y, 12) or not any(abs(math.hypot((x - lx) / (rx + 14), (y - ly) / (ry + 10)) - 0.92) < 0.25 for lx, ly, rx, ry, ice, z in LAKES): return
     S.append(''.join(f'<path d="M {x+d:.0f} {y:.0f} q {d/3:.0f} -10 {d/2:.0f} -18" fill="none" stroke="#5E8C4A" stroke-width="2.5" stroke-linecap="round"/>' for d in (-6, 0, 6)))
 
 def rock(x, y, s):
@@ -192,19 +209,19 @@ def meadow(y1, y2, c1, c2, op=1):
 
 BRIDGES = []
 def pond(t, b, rx=58, ry=26):
-    for k in range(60):
+    for k in range(400):
         y = random.uniform(t + 120, b - 120)
         x = random.uniform(16 + rx, W - 16 - rx)
         ok = all(segdist(x + rx * 1.1 * math.cos(a), y + ry * 1.25 * math.sin(a)) > 40 for a in [i * math.pi / 8 for i in range(16)])
         ok = ok and all(not (s['x'] - 20 < x + rx and x - rx < s['x'] + 180 and s['y'] - 20 < y + ry and y - ry < s['y'] + 100) for s in SIGNS)
-        ok = ok and not in_lake(x, y, 80) and not in_clearing(x, y, rx + 20)
+        ok = ok and not in_lake(x, y, 80) and not any(x - rx - 10 < a2 and x + rx + 10 > a1 and y - ry - 10 < b2 and y + ry + 10 > b1 for a1, b1, a2, b2 in CLEARINGS)
         if ok:
             lake(x, y, rx, ry); reeds(x - rx + 4, y + 4); reeds(x + rx - 6, y - 2); return True
     return False
 def theme_forest(t, b, autumn=False):
     global LEAF
     LEAF = AUTUMN if autumn else SUMMER
-    pond(t, b)
+    pond(t, b) or pond(t, b, 46, 21)
     for _ in range(int((b - t) / 15)):
         x, y = random.uniform(10, W - 10), random.uniform(t + 20, b - 10)
         if clear(x, y, 36): grass(x, y)
@@ -236,7 +253,7 @@ def theme_mountains(t, b):
     ridge(r1, 140, 210, '#B4C0CD', '#97A4B3', 0.34); meadow(r1 - 2, r2, '#9FB28C', '#8EA57A'); treeline(r1)
     ridge(r2, 130, 190, '#98A4B1', '#7B8896', 0.3); meadow(r2 - 2, r3, '#93AA7E', '#86A06F'); treeline(r2)
     ridge(r3, 110, 170, '#848F9B', '#66717D', 0.26); meadow(r3 - 2, b + 60, '#8AA472', '#8AA472', 0); treeline(r3)
-    pond(r3 + 20, b + 60, 50, 22)
+    pond(r3 + 20, b + 60, 50, 22) or pond(t + 60, b, 46, 21)
     for y0, y1, n in [(r1 + 30, r2 - 60, 10), (r2 + 30, r3 - 60, 10), (r3 + 30, b - 20, 14)]:
         for _ in range(n):
             y = random.uniform(y0, y1); x = random.uniform(16, W - 16)
@@ -281,6 +298,73 @@ for z, w in enumerate(WORLDS):
     elif th == 'snow': theme_snow(t, b)
     elif th == 'canyon': theme_canyon(t, b)
     else: raise SystemExit(f'Unknown theme {th!r} in world {w["name"]!r}')
+
+VILLAGES = []
+def cottage(x, yb, w, h, wall, roof, snow):
+    rh = h * 0.8
+    o = f'<ellipse cx="{x + w * 0.1:.1f}" cy="{yb + 1.5:.1f}" rx="{w * 0.62:.1f}" ry="{w * 0.12:.1f}" fill="rgba(30,30,10,0.28)"/>'
+    o += f'<rect x="{x - w / 2:.1f}" y="{yb - h:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{wall}"/>'
+    o += f'<rect x="{x + w * 0.18:.1f}" y="{yb - h:.1f}" width="{w * 0.32:.1f}" height="{h:.1f}" fill="rgba(0,0,0,0.08)"/>'
+    cx = x + w * 0.24
+    o += f'<rect x="{cx - 3:.1f}" y="{yb - h - rh * 0.95:.1f}" width="6" height="{rh * 0.7:.1f}" fill="#8A5A44"/><rect x="{cx - 3.8:.1f}" y="{yb - h - rh * 0.95:.1f}" width="7.6" height="2.4" fill="#6E4636"/>'
+    o += f'<polygon points="{x - w / 2 - 4:.1f},{yb - h + 1:.1f} {x + w / 2 + 4:.1f},{yb - h + 1:.1f} {x:.1f},{yb - h - rh:.1f}" fill="{roof}"/>'
+    o += f'<polygon points="{x:.1f},{yb - h - rh:.1f} {x + w / 2 + 4:.1f},{yb - h + 1:.1f} {x + w * 0.1:.1f},{yb - h + 1:.1f}" fill="rgba(0,0,0,0.12)"/>'
+    if snow:
+        o += f'<polygon points="{x - w * 0.3:.1f},{yb - h - rh * 0.4:.1f} {x + w * 0.3:.1f},{yb - h - rh * 0.4:.1f} {x:.1f},{yb - h - rh:.1f}" fill="#FFFFFF"/>'
+    o += f'<rect x="{x - 4:.1f}" y="{yb - 12:.1f}" width="8" height="12" rx="1.5" fill="#6B4423"/><circle cx="{x + 2.2:.1f}" cy="{yb - 6:.1f}" r="0.8" fill="#F0C040"/>'
+    for wx in (x - w * 0.32, x + w * 0.3):
+        o += f'<rect x="{wx - 4:.1f}" y="{yb - h * 0.72:.1f}" width="8" height="7" fill="#FFE59A" stroke="#7A4A2A" stroke-width="1.1"/><line x1="{wx:.1f}" y1="{yb - h * 0.72:.1f}" x2="{wx:.1f}" y2="{yb - h * 0.72 + 7:.1f}" stroke="#7A4A2A" stroke-width="0.8"/>'
+    for k in range(3):
+        o += f'<circle cx="{x - w / 2 + 3 + k * 4:.1f}" cy="{yb - 1:.1f}" r="1.5" fill="{("#F5A3B0", "#F9D98A", "#C7B2EF")[k]}"/>'
+    S.append(o)
+    return (cx, yb - h - rh * 0.95)
+
+def village(z, lv, side, theme):
+    random.seed(7000 + z)
+    b = (150 + (lv - 1) * SP) - 30
+    vb = b - 90
+    x0 = 244 if side == 'right' else 8
+    X = lambda u: x0 + u
+    Y = lambda v: H - (vb + v)
+    ground = {'snow': ('#D5DDE6', '#E3E9F0'), 'canyon': ('#E2BE88', '#ECCD9C')}.get(theme, ('#CFB27A', '#DDC38E'))
+    S.append(f'<ellipse cx="{X(80):.1f}" cy="{Y(84):.1f}" rx="80" ry="54" fill="{ground[0]}"/><ellipse cx="{X(80):.1f}" cy="{Y(86):.1f}" rx="70" ry="45" fill="{ground[1]}"/>')
+    # garden
+    S.append(f'<rect x="{X(98):.1f}" y="{Y(62):.1f}" width="52" height="32" rx="3" fill="#8B5A2B"/>' + ''.join(
+        f'<rect x="{X(101):.1f}" y="{Y(58 - r * 8):.1f}" width="46" height="2.6" fill="#6E4520"/>' + ''.join(f'<circle cx="{X(104 + c * 8):.1f}" cy="{Y(57.5 - r * 8):.1f}" r="2.4" fill="{"#5EA243" if (r + c) % 3 else "#E5603A"}"/>' for c in range(6)) for r in range(4)))
+    walls = ['#F3E3C3', '#E9C9A0', '#F1D7B5', '#EAD9C6']
+    roofs = ['#C0503A', '#3F7FB8', '#7A9A3A', '#B5652B', '#8E5BBF']
+    random.shuffle(walls); random.shuffle(roofs)
+    chims = []
+    for i, (u, v, w, h) in enumerate([(92, 128, 52, 34), (30, 118, 46, 30), (142, 104, 36, 28)]):
+        cx, cy = cottage(X(u), Y(v), w, h, walls[i], roofs[i], theme == 'snow')
+        chims.append({'x': round(cx, 1), 'y': round(H - cy, 1)})
+    # well
+    wx, wy = X(70), Y(66)
+    S.append(f'<ellipse cx="{wx + 1:.1f}" cy="{wy + 1:.1f}" rx="11" ry="3" fill="rgba(30,30,10,0.25)"/><rect x="{wx - 9:.1f}" y="{wy - 9:.1f}" width="18" height="10" rx="2" fill="#9AA2AA"/><ellipse cx="{wx:.1f}" cy="{wy - 9:.1f}" rx="9" ry="3" fill="#5A6B78"/>'
+             f'<rect x="{wx - 9:.1f}" y="{wy - 25:.1f}" width="2" height="16" fill="#6B4423"/><rect x="{wx + 7:.1f}" y="{wy - 25:.1f}" width="2" height="16" fill="#6B4423"/><polygon points="{wx - 12:.1f},{wy - 24:.1f} {wx + 12:.1f},{wy - 24:.1f} {wx:.1f},{wy - 32:.1f}" fill="#B5652B"/>'
+             f'<line x1="{wx:.1f}" y1="{wy - 24:.1f}" x2="{wx:.1f}" y2="{wy - 14:.1f}" stroke="#4A3A2A" stroke-width="0.8"/><rect x="{wx - 2.5:.1f}" y="{wy - 15:.1f}" width="5" height="4" fill="#8B5A2B"/>')
+    # woodpile and the chopping stump
+    lx, ly = X(14), Y(80)
+    S.append(''.join(f'<rect x="{lx - 8:.1f}" y="{ly - 4 - r * 4:.1f}" width="16" height="4" rx="2" fill="#9C6A3A"/><circle cx="{lx - 8:.1f}" cy="{ly - 2 - r * 4:.1f}" r="2" fill="#D9A86E"/>' for r in range(3)))
+    sx, sy = X(36), Y(80)
+    S.append(f'<ellipse cx="{sx:.1f}" cy="{sy:.1f}" rx="6" ry="2.6" fill="#7A4A24"/><rect x="{sx - 6:.1f}" y="{sy - 5:.1f}" width="12" height="5" fill="#8B5A2B"/><ellipse cx="{sx:.1f}" cy="{sy - 5:.1f}" rx="6" ry="2.2" fill="#D9A86E"/>')
+    # fence along the front, with a gap for the gate
+    o = ''
+    for u in range(6, 158, 12):
+        if 70 < u < 92: continue
+        o += f'<rect x="{X(u) - 1.2:.1f}" y="{Y(22):.1f}" width="2.4" height="10" fill="#8B5A2B"/>'
+    for v in (20, 15):
+        o += f'<line x1="{X(4):.1f}" y1="{Y(v):.1f}" x2="{X(70):.1f}" y2="{Y(v):.1f}" stroke="#A0703C" stroke-width="1.6"/><line x1="{X(92):.1f}" y1="{Y(v):.1f}" x2="{X(158):.1f}" y2="{Y(v):.1f}" stroke="#A0703C" stroke-width="1.6"/>'
+    S.append(o)
+    P_ = lambda u, v: {'x': round(X(u), 1), 'y': round(vb + v, 1)}
+    actors = [dict(kind='walker1', range=26, **P_(80, 100)), dict(kind='walker2', range=16, **P_(52, 48)),
+              dict(kind='farmer', range=0, **P_(124, 44)), dict(kind='wood', range=0, flip=True, **P_(48, 80)),
+              dict(kind='kid', range=8, **P_(96, 64)), dict(kind='waver', range=0, **P_(92, 120)),
+              dict(kind='chicken', range=6, **P_(18, 40)), dict(kind='chicken', range=6, flip=True, **P_(34, 30))]
+    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width': 160, 'height': 200, 'chimneys': chims, 'actors': actors})
+
+for v in CFG.get('villages', []):
+    village(v['world'] - 1, v['level'], v['side'], WORLDS[v['world'] - 1]['theme'])
 
 trail = smooth(P)
 TRAIL = f'<path d="{trail}" fill="none" stroke="#C99A5E" stroke-width="20" stroke-linecap="round"/><path d="{trail}" fill="none" stroke="#F1D9A8" stroke-width="13" stroke-linecap="round"/><path d="{trail}" fill="none" stroke="#B57E3C" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>'
@@ -357,6 +441,7 @@ for z, w in enumerate(WORLDS):
     for i, kind in enumerate(FLYERS[w['theme']]):
         ex['flyers'].append({'kind': kind, 'world': z + 1, 'y': round(H - random.uniform(t + 80, b - 80), 1), 'seed': z * 10 + i})
 ex['mascots'] = CFG.get('mascots', [])
+ex['villages'] = VILLAGES
 json.dump(ex, open('out/map_extras.json', 'w'), indent=1)
 print('extras:', len(ex['lakes']), 'lakes,', len(ex['spots']), 'animals,', len(ex['flyers']), 'flyers')
 

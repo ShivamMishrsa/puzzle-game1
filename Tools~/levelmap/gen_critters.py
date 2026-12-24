@@ -156,6 +156,56 @@ def butterfly(name, up, low, spot='#FFFFFF'):
     svg(name, 12, 10, b)
 butterfly('butterfly_yellow', '#F5B342', '#E8902E'); butterfly('butterfly_purple', '#B98AE8', '#8F5FD0'); butterfly('butterfly_blue', '#6FB6F0', '#3E86D0')
 
+# ---------------------------------------------------------------- villagers (side view, facing right, 14 x 24 units)
+def person(name, tunic, skin='#F2C8A0', hair='#5A3418', legs=0, arm=None, dress=False, hat=None, tool=None, extra=''):
+    b = f'<ellipse cx="7" cy="23.2" rx="4.6" ry="0.9" {SH}/>'
+    # legs: 0 = standing, 1 / 2 = walking strides
+    lp = {0: 'M6 16 L5.8 22.6 M8.2 16 L8.4 22.6', 1: 'M6.2 16 L4.2 22.6 M8 16 L10 22.6', 2: 'M6.4 16 L7.6 22.6 M7.8 16 L6.6 22.6'}[legs]
+    b += f'<path d="{lp}" stroke="#4A3426" stroke-width="1.9" stroke-linecap="round"/>'
+    if dress:
+        b += f'<path d="M4.6 9.6 L9.4 9.6 L11 18.4 L3 18.4 Z" fill="{tunic}"/>'
+    else:
+        b += f'<rect x="4.2" y="9.2" width="5.8" height="8" rx="2.2" fill="{tunic}"/><rect x="4.2" y="15" width="5.8" height="1.4" fill="rgba(0,0,0,0.18)"/>'
+    if tool == 'hoe_up':   b += '<path d="M9 11 L12.8 1.6" stroke="#8B5A2B" stroke-width="1.1" stroke-linecap="round"/><path d="M12.8 1.6 L10.4 0.6" stroke="#7E868E" stroke-width="1.6" stroke-linecap="round"/>'
+    if tool == 'hoe_down': b += '<path d="M8.6 12 L13.4 21.6" stroke="#8B5A2B" stroke-width="1.1" stroke-linecap="round"/><path d="M13.4 21.6 L11 22.8" stroke="#7E868E" stroke-width="1.6" stroke-linecap="round"/>'
+    if tool == 'axe_up':   b += '<path d="M8.8 10.6 L7.4 1.4" stroke="#8B5A2B" stroke-width="1.1" stroke-linecap="round"/><path d="M7.6 1 L10.6 2 L10.2 4.2 L7.4 3.4 Z" fill="#9AA2AA"/>'
+    if tool == 'axe_down': b += '<path d="M8.6 11.4 L13.6 16.6" stroke="#8B5A2B" stroke-width="1.1" stroke-linecap="round"/><path d="M13.8 16.2 L13 19.4 L11.2 18.4 L12 15.8 Z" fill="#9AA2AA"/>'
+    b += extra
+    # arm (from the shoulder)
+    if arm:
+        b += f'<path d="M7.6 10.6 L{arm[0]} {arm[1]}" stroke="{skin}" stroke-width="1.6" stroke-linecap="round"/>'
+    b += f'<circle cx="7.4" cy="5.8" r="3.3" fill="{skin}"/>'
+    b += f'<path d="M4.1 6 Q 4 2 7.4 2.2 Q 10.4 2.2 10.6 4.6 Q 8.4 3.6 6.8 4.6 Q 5.6 5.8 5.4 7.4 Z" fill="{hair}"/>'
+    b += '<circle cx="9.3" cy="5.7" r="0.55" fill="#2A1A10"/><path d="M8.6 7.6 Q 9.4 8.1 10 7.5" stroke="#9A4A3A" stroke-width="0.5" fill="none" stroke-linecap="round"/>'
+    if hat == 'straw': b += '<ellipse cx="7.4" cy="3.2" rx="5.2" ry="1.2" fill="#E6C25A"/><path d="M5 3.2 Q 7.4 -0.6 9.8 3.2 Z" fill="#D9B04A"/>'
+    if hat == 'cap':   b += '<path d="M4.2 4.4 Q 7.4 0.8 10.4 3.6 L 12.4 4.4 L 4.2 5 Z" fill="#3E86D0"/>'
+    if hat == 'scarf': b += '<path d="M4 5.4 Q 4.4 1.6 7.4 1.6 Q 10.6 1.8 10.8 5 Q 7.4 3.4 4 5.4 Z" fill="#E5603A"/>'
+    svg(name, 14, 24, b)
+
+person('walker1_a', '#C0503A', legs=1, arm=(9.4, 15.4), hat='cap')
+person('walker1_b', '#C0503A', legs=2, arm=(6.2, 15.6), hat='cap')
+basket = '<path d="M9.4 13.4 L13.6 13.4 L12.8 17 L10.2 17 Z" fill="#B5823E"/><path d="M10 13.4 Q 11.5 10.8 13 13.4" stroke="#8B5A2B" stroke-width="0.6" fill="none"/><circle cx="10.8" cy="13.2" r="0.9" fill="#E5432F"/><circle cx="12.4" cy="13" r="0.9" fill="#F2B91E"/>'
+person('walker2_a', '#4FA36A', skin='#D9A27A', hair='#2E1E16', legs=1, arm=(10.6, 13.6), dress=True, hat='scarf', extra=basket)
+person('walker2_b', '#4FA36A', skin='#D9A27A', hair='#2E1E16', legs=2, arm=(10.6, 13.8), dress=True, hat='scarf', extra=basket)
+person('farmer_a', '#7A6A3A', skin='#C68A5E', legs=0, arm=(10.4, 9), hat='straw', tool='hoe_up')
+person('farmer_b', '#7A6A3A', skin='#C68A5E', legs=0, arm=(10.8, 14.6), hat='straw', tool='hoe_down')
+person('wood_a', '#3F6FB0', skin='#E0B08A', hair='#8B5129', legs=0, arm=(8.6, 9.4), tool='axe_up')
+person('wood_b', '#3F6FB0', skin='#E0B08A', hair='#8B5129', legs=0, arm=(11, 13.8), tool='axe_down')
+person('waver_a', '#8E5BBF', skin='#F0C8A4', hair='#C87A3A', legs=0, arm=(8.4, 15.6), dress=True)
+person('waver_b', '#8E5BBF', skin='#F0C8A4', hair='#C87A3A', legs=0, arm=(11.6, 3.4), dress=True)
+person('waver_c', '#8E5BBF', skin='#F0C8A4', hair='#C87A3A', legs=0, arm=(9.4, 2.4), dress=True)
+person('kid_a', '#F2B91E', skin='#F2C8A0', hair='#3A2416', legs=0, arm=(9.6, 14.6))
+person('kid_b', '#F2B91E', skin='#F2C8A0', hair='#3A2416', legs=1, arm=(11.4, 4.4))
+
+def chicken(name, peck):
+    b = f'<ellipse cx="5.4" cy="9.2" rx="3.6" ry="0.7" {SH}/><path d="M4.6 7.6 L4.2 9.2 M6 7.6 L6.4 9.2" stroke="#E0A030" stroke-width="0.6" stroke-linecap="round"/>'
+    b += '<path d="M1 3.6 L2.6 5 L1.2 6.4 Z" fill="#E8E2D6"/><ellipse cx="5" cy="5.6" rx="3.6" ry="2.4" fill="#FFFFFF"/><ellipse cx="4.6" cy="5.6" rx="1.8" ry="1.1" fill="#ECE6DA"/>'
+    hx, hy = (8.6, 6.6) if peck else (8, 3)
+    b += f'<circle cx="{hx}" cy="{hy}" r="1.5" fill="#FFFFFF"/><path d="M{hx - 0.6} {hy - 1.4} L{hx} {hy - 2.4} L{hx + 0.6} {hy - 1.4} Z" fill="#E5432F"/>'
+    b += f'<path d="M{hx + 1.2} {hy - 0.2} L{hx + 2.4} {hy + 0.3} L{hx + 1.2} {hy + 0.8} Z" fill="#F2B91E"/><circle cx="{hx + 0.4}" cy="{hy - 0.3}" r="0.3" fill="#2A1A10"/><ellipse cx="{hx + 0.6}" cy="{hy + 1.2}" rx="0.4" ry="0.6" fill="#E5432F"/>'
+    svg(name, 11, 10, b)
+chicken('chicken_a', False); chicken('chicken_b', True)
+
 os.makedirs('critters', exist_ok=True)
 meta = {}
 for name, (w, h, pw, ph, body) in SPR.items():

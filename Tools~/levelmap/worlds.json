@@ -151,6 +151,126 @@
    "yBottom": 10370,
    "yTop": 10680,
    "world": 12
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 560,
+   "yTop": 870,
+   "world": 1,
+   "village": true
+  },
+  {
+   "x1": -20,
+   "x2": 176,
+   "yBottom": 1640,
+   "yTop": 1950,
+   "world": 2,
+   "village": true
+  },
+  {
+   "x1": -20,
+   "x2": 176,
+   "yBottom": 2360,
+   "yTop": 2670,
+   "world": 3,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 3440,
+   "yTop": 3750,
+   "world": 4,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 4160,
+   "yTop": 4470,
+   "world": 5,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 4880,
+   "yTop": 5190,
+   "world": 6,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 5690,
+   "yTop": 6000,
+   "world": 7,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 7130,
+   "yTop": 7440,
+   "world": 8,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 7850,
+   "yTop": 8160,
+   "world": 9,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 8570,
+   "yTop": 8880,
+   "world": 10,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 9290,
+   "yTop": 9600,
+   "world": 11,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 10730,
+   "yTop": 11040,
+   "world": 12,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 11450,
+   "yTop": 11760,
+   "world": 13,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 12170,
+   "yTop": 12480,
+   "world": 14,
+   "village": true
+  },
+  {
+   "x1": 236,
+   "x2": 432,
+   "yBottom": 12890,
+   "yTop": 13200,
+   "world": 15,
+   "village": true
   }
  ],
  "mascots": [
@@ -205,6 +325,98 @@
     "x": 53,
     "yFromTop": 50
    }
+  }
+ ],
+ "villages": [
+  {
+   "world": 1,
+   "level": 7,
+   "side": "right",
+   "trailX": 88
+  },
+  {
+   "world": 2,
+   "level": 19,
+   "side": "left",
+   "trailX": 323
+  },
+  {
+   "world": 3,
+   "level": 27,
+   "side": "left",
+   "trailX": 323
+  },
+  {
+   "world": 4,
+   "level": 39,
+   "side": "right",
+   "trailX": 90
+  },
+  {
+   "world": 5,
+   "level": 47,
+   "side": "right",
+   "trailX": 92
+  },
+  {
+   "world": 6,
+   "level": 55,
+   "side": "right",
+   "trailX": 93
+  },
+  {
+   "world": 7,
+   "level": 64,
+   "side": "right",
+   "trailX": 100
+  },
+  {
+   "world": 8,
+   "level": 80,
+   "side": "right",
+   "trailX": 96
+  },
+  {
+   "world": 9,
+   "level": 88,
+   "side": "right",
+   "trailX": 94
+  },
+  {
+   "world": 10,
+   "level": 96,
+   "side": "right",
+   "trailX": 92
+  },
+  {
+   "world": 11,
+   "level": 104,
+   "side": "right",
+   "trailX": 91
+  },
+  {
+   "world": 12,
+   "level": 120,
+   "side": "right",
+   "trailX": 89
+  },
+  {
+   "world": 13,
+   "level": 128,
+   "side": "right",
+   "trailX": 89
+  },
+  {
+   "world": 14,
+   "level": 136,
+   "side": "right",
+   "trailX": 88
+  },
+  {
+   "world": 15,
+   "level": 144,
+   "side": "right",
+   "trailX": 88
   }
  ]
 }
