@@ -1,8 +1,8 @@
 {
  "lakes": [
   {
-   "x": 308.4,
-   "y": 567.0,
+   "x": 77.2,
+   "y": 132.1,
    "rx": 58,
    "ry": 26,
    "ice": false,
@@ -19,8 +19,8 @@
    "bridge": true
   },
   {
-   "x": 143.5,
-   "y": 1775.0,
+   "x": 330,
+   "y": 1955.0,
    "rx": 66,
    "ry": 32,
    "ice": false,
@@ -28,7 +28,7 @@
    "bridge": false
   },
   {
-   "x": 102.1,
+   "x": 73.9,
    "y": 1175.0,
    "rx": 66,
    "ry": 32,
@@ -37,10 +37,10 @@
    "bridge": false
   },
   {
-   "x": 101.5,
-   "y": 1934.9,
-   "rx": 50,
-   "ry": 22,
+   "x": 297.0,
+   "y": 2124.5,
+   "rx": 46,
+   "ry": 21,
    "ice": false,
    "world": 3,
    "bridge": false
@@ -64,8 +64,8 @@
    "bridge": false
   },
   {
-   "x": 312.2,
-   "y": 5066.1,
+   "x": 135.3,
+   "y": 5322.3,
    "rx": 58,
    "ry": 26,
    "ice": false,
@@ -73,8 +73,8 @@
    "bridge": false
   },
   {
-   "x": 277.0,
-   "y": 5797.6,
+   "x": 322.5,
+   "y": 5642.7,
    "rx": 58,
    "ry": 26,
    "ice": false,
@@ -91,8 +91,8 @@
    "bridge": true
   },
   {
-   "x": 322.9,
-   "y": 7175.0,
+   "x": 328.6,
+   "y": 7055.0,
    "rx": 66,
    "ry": 32,
    "ice": false,
@@ -100,7 +100,7 @@
    "bridge": false
   },
   {
-   "x": 333.0,
+   "x": 281.4,
    "y": 6575.0,
    "rx": 66,
    "ry": 32,
@@ -109,17 +109,17 @@
    "bridge": false
   },
   {
-   "x": 290.8,
-   "y": 7314.6,
-   "rx": 50,
-   "ry": 22,
+   "x": 150.5,
+   "y": 7571.5,
+   "rx": 46,
+   "ry": 21,
    "ice": false,
    "world": 9,
    "bridge": false
   },
   {
-   "x": 332.9,
-   "y": 8772.0,
+   "x": 74.0,
+   "y": 8832.0,
    "rx": 64,
    "ry": 28,
    "ice": true,
@@ -127,7 +127,7 @@
    "bridge": false
   },
   {
-   "x": 96.1,
+   "x": 118.5,
    "y": 8403.0,
    "rx": 64,
    "ry": 28,
@@ -136,8 +136,8 @@
    "bridge": false
   },
   {
-   "x": 295.6,
-   "y": 10772.2,
+   "x": 275.4,
+   "y": 10232.4,
    "rx": 58,
    "ry": 26,
    "ice": false,
@@ -154,8 +154,8 @@
    "bridge": true
   },
   {
-   "x": 299.2,
-   "y": 11675.0,
+   "x": 82,
+   "y": 11735.0,
    "rx": 66,
    "ry": 32,
    "ice": false,
@@ -163,7 +163,7 @@
    "bridge": false
   },
   {
-   "x": 77.0,
+   "x": 92.1,
    "y": 11075.0,
    "rx": 66,
    "ry": 32,
@@ -172,8 +172,8 @@
    "bridge": false
   },
   {
-   "x": 116.4,
-   "y": 11837.4,
+   "x": 153.4,
+   "y": 11835.8,
    "rx": 50,
    "ry": 22,
    "ice": false,
@@ -190,8 +190,8 @@
    "bridge": false
   },
   {
-   "x": 272.6,
-   "y": 12945.9,
+   "x": 110.1,
+   "y": 12825.9,
    "rx": 64,
    "ry": 28,
    "ice": true,
@@ -202,10 +202,10 @@
  "spots": [
   {
    "kind": "rabbit",
-   "x": 236.2,
-   "y": 312.5,
+   "x": 149.5,
+   "y": 902.6,
    "world": 1,
-   "range": 11.1,
+   "range": 6.4,
    "flip": false
   },
   {
@@ -218,131 +218,123 @@
   },
   {
    "kind": "butterfly",
-   "x": 259.6,
-   "y": 847.4,
+   "x": 98.3,
+   "y": 542.9,
    "world": 1,
-   "range": 9.5,
+   "range": 8.2,
    "flip": true
   },
   {
    "kind": "butterfly",
-   "x": 54.9,
-   "y": 611.1,
+   "x": 96.7,
+   "y": 843.4,
    "world": 1,
-   "range": 11.8,
+   "range": 10.6,
    "flip": false
-  },
-  {
-   "kind": "rabbit",
-   "x": 185.0,
-   "y": 955.3,
-   "world": 1,
-   "range": 12.5,
-   "flip": true
   },
   {
    "kind": "deer",
-   "x": 353.0,
-   "y": 1224.1,
+   "x": 352.8,
+   "y": 1429.5,
    "world": 2,
-   "range": 16.1,
+   "range": 18.6,
    "flip": true
   },
   {
    "kind": "rabbit",
-   "x": 230.0,
-   "y": 1817.6,
+   "x": 343.8,
+   "y": 1204.5,
    "world": 2,
-   "range": 18.2,
-   "flip": false
-  },
-  {
-   "kind": "butterfly",
-   "x": 95.1,
-   "y": 1564.5,
-   "world": 2,
-   "range": 9.7,
-   "flip": false
-  },
-  {
-   "kind": "butterfly",
-   "x": 234.3,
-   "y": 1295.0,
-   "world": 2,
-   "range": 10.8,
+   "range": 21.8,
    "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 235.4,
+   "y": 1295.6,
+   "world": 2,
+   "range": 12.0,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 378.9,
+   "y": 1690.4,
+   "world": 2,
+   "range": 14.3,
+   "flip": false
   },
   {
    "kind": "fox",
-   "x": 83.7,
-   "y": 1045.1,
+   "x": 51.2,
+   "y": 1279.9,
    "world": 2,
-   "range": 24.2,
+   "range": 18.1,
    "flip": false
   },
   {
    "kind": "goat",
-   "x": 73.3,
-   "y": 2556.9,
+   "x": 271.5,
+   "y": 2754.5,
+   "world": 3,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "goat",
+   "x": 345.0,
+   "y": 2735.4,
    "world": 3,
    "range": 30,
    "flip": true
-  },
-  {
-   "kind": "goat",
-   "x": 216.7,
-   "y": 2134.3,
-   "world": 3,
-   "range": 30,
-   "flip": false
   },
   {
    "kind": "rabbit",
-   "x": 160.5,
-   "y": 2488.2,
+   "x": 329.9,
+   "y": 2660.4,
    "world": 3,
-   "range": 30,
-   "flip": true
+   "range": 18.8,
+   "flip": false
   },
   {
    "kind": "goat",
-   "x": 293.3,
-   "y": 2745.6,
+   "x": 196.0,
+   "y": 2182.3,
    "world": 3,
-   "range": 30,
+   "range": 25.6,
    "flip": true
   },
   {
    "kind": "deer",
-   "x": 238.2,
-   "y": 3602.5,
+   "x": 200.7,
+   "y": 3577.5,
    "world": 4,
    "range": 30,
    "flip": true
   },
   {
    "kind": "fox_white",
-   "x": 281.8,
-   "y": 3527.8,
+   "x": 210.0,
+   "y": 3199.6,
    "world": 4,
    "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "rabbit_white",
+   "x": 66.2,
+   "y": 3249.4,
+   "world": 4,
+   "range": 17.0,
    "flip": true
   },
   {
    "kind": "rabbit_white",
-   "x": 217.8,
-   "y": 3224.3,
+   "x": 46.8,
+   "y": 3428.0,
    "world": 4,
-   "range": 30,
-   "flip": true
-  },
-  {
-   "kind": "rabbit_white",
-   "x": 312.5,
-   "y": 3638.5,
-   "world": 4,
-   "range": 30,
-   "flip": true
+   "range": 19.1,
+   "flip": false
   },
   {
    "kind": "lizard",
@@ -354,170 +346,170 @@
   },
   {
    "kind": "lizard",
-   "x": 361.9,
-   "y": 4539.8,
-   "world": 5,
-   "range": 25.0,
-   "flip": true
-  },
-  {
-   "kind": "rabbit",
-   "x": 190.8,
-   "y": 4275.8,
-   "world": 5,
-   "range": 24.4,
-   "flip": true
-  },
-  {
-   "kind": "lizard",
-   "x": 289.8,
-   "y": 4370.2,
+   "x": 347.1,
+   "y": 4508.6,
    "world": 5,
    "range": 30,
    "flip": true
   },
   {
-   "kind": "hedgehog",
-   "x": 198.7,
-   "y": 5312.3,
-   "world": 6,
-   "range": 8.7,
+   "kind": "rabbit",
+   "x": 187.1,
+   "y": 4283.6,
+   "world": 5,
+   "range": 25.2,
    "flip": false
+  },
+  {
+   "kind": "lizard",
+   "x": 133.5,
+   "y": 4556.3,
+   "world": 5,
+   "range": 19.6,
+   "flip": false
+  },
+  {
+   "kind": "fox",
+   "x": 100.3,
+   "y": 5370.2,
+   "world": 6,
+   "range": 6.0,
+   "flip": false
+  },
+  {
+   "kind": "hedgehog",
+   "x": 156.2,
+   "y": 5035.2,
+   "world": 6,
+   "range": 6.9,
+   "flip": true
   },
   {
    "kind": "squirrel",
-   "x": 50.2,
-   "y": 4942.2,
+   "x": 179.3,
+   "y": 5287.5,
    "world": 6,
-   "range": 10.7,
-   "flip": true
-  },
-  {
-   "kind": "butterfly",
-   "x": 340.1,
-   "y": 5291.6,
-   "world": 6,
-   "range": 12.0,
+   "range": 5.5,
    "flip": false
   },
   {
-   "kind": "hedgehog",
-   "x": 166.4,
-   "y": 5063.3,
+   "kind": "butterfly",
+   "x": 338.3,
+   "y": 5302.3,
    "world": 6,
-   "range": 14.2,
+   "range": 4.7,
    "flip": true
+  },
+  {
+   "kind": "hedgehog",
+   "x": 180.8,
+   "y": 5110.9,
+   "world": 6,
+   "range": 2.4,
+   "flip": false
   },
   {
    "kind": "rabbit",
    "x": 163.8,
    "y": 5803.9,
    "world": 7,
-   "range": 3.0,
+   "range": 7.7,
    "flip": true
   },
   {
    "kind": "squirrel",
-   "x": 263.7,
-   "y": 5922.7,
+   "x": 188.2,
+   "y": 5703.0,
    "world": 7,
-   "range": 7.8,
+   "range": 7.2,
    "flip": false
   },
   {
    "kind": "butterfly",
-   "x": 384.5,
-   "y": 6149.6,
+   "x": 322.6,
+   "y": 5547.1,
    "world": 7,
-   "range": 8.7,
-   "flip": true
+   "range": 12.6,
+   "flip": false
   },
   {
    "kind": "butterfly",
-   "x": 305.9,
-   "y": 6308.5,
+   "x": 384.8,
+   "y": 6140.8,
    "world": 7,
-   "range": 9.5,
-   "flip": true
-  },
-  {
-   "kind": "rabbit",
-   "x": 362.5,
-   "y": 6029.4,
-   "world": 7,
-   "range": 10.7,
-   "flip": true
+   "range": 7.5,
+   "flip": false
   },
   {
    "kind": "deer",
-   "x": 201.1,
-   "y": 7211.2,
+   "x": 148.9,
+   "y": 6892.2,
    "world": 8,
-   "range": 14.7,
+   "range": 13.5,
    "flip": false
   },
   {
    "kind": "rabbit",
+   "x": 291.7,
+   "y": 6654.4,
+   "world": 8,
+   "range": 21.5,
+   "flip": true
+  },
+  {
+   "kind": "butterfly",
+   "x": 92.6,
+   "y": 6671.2,
+   "world": 8,
+   "range": 8.6,
+   "flip": false
+  },
+  {
+   "kind": "butterfly",
    "x": 368.6,
    "y": 6671.4,
    "world": 8,
-   "range": 19.8,
+   "range": 12.7,
    "flip": true
-  },
-  {
-   "kind": "butterfly",
-   "x": 306.2,
-   "y": 7220.4,
-   "world": 8,
-   "range": 9.3,
-   "flip": true
-  },
-  {
-   "kind": "butterfly",
-   "x": 208.5,
-   "y": 6952.7,
-   "world": 8,
-   "range": 9.1,
-   "flip": false
   },
   {
    "kind": "fox",
-   "x": 132.2,
-   "y": 6849.8,
+   "x": 316.1,
+   "y": 6449.7,
    "world": 8,
-   "range": 21.3,
-   "flip": true
-  },
-  {
-   "kind": "goat",
-   "x": 118.1,
-   "y": 7563.2,
-   "world": 9,
-   "range": 30,
-   "flip": true
-  },
-  {
-   "kind": "goat",
-   "x": 337.6,
-   "y": 7921.7,
-   "world": 9,
-   "range": 30,
+   "range": 10.1,
    "flip": false
   },
   {
-   "kind": "rabbit",
-   "x": 227.7,
-   "y": 7914.7,
+   "kind": "goat",
+   "x": 72.2,
+   "y": 8129.5,
    "world": 9,
-   "range": 27.4,
+   "range": 30,
    "flip": true
   },
   {
    "kind": "goat",
-   "x": 337.1,
-   "y": 8103.0,
+   "x": 85.3,
+   "y": 7646.0,
    "world": 9,
-   "range": 30,
+   "range": 29.5,
+   "flip": true
+  },
+  {
+   "kind": "rabbit",
+   "x": 87.3,
+   "y": 7530.2,
+   "world": 9,
+   "range": 19.7,
+   "flip": true
+  },
+  {
+   "kind": "goat",
+   "x": 197.1,
+   "y": 7515.7,
+   "world": 9,
+   "range": 20.7,
    "flip": false
   },
   {
@@ -530,50 +522,34 @@
   },
   {
    "kind": "fox_white",
-   "x": 319.5,
-   "y": 8694.0,
+   "x": 117.7,
+   "y": 8911.2,
    "world": 10,
    "range": 30,
    "flip": false
   },
   {
    "kind": "rabbit_white",
-   "x": 43.5,
-   "y": 8898.2,
+   "x": 223.5,
+   "y": 9054.1,
    "world": 10,
-   "range": 19.9,
+   "range": 30,
+   "flip": false
+  },
+  {
+   "kind": "rabbit_white",
+   "x": 332.8,
+   "y": 8502.8,
+   "world": 10,
+   "range": 28.1,
    "flip": true
   },
   {
-   "kind": "rabbit_white",
-   "x": 308.3,
-   "y": 8526.0,
-   "world": 10,
-   "range": 24.8,
-   "flip": false
-  },
-  {
    "kind": "lizard",
-   "x": 314.0,
-   "y": 9339.3,
-   "world": 11,
-   "range": 26.7,
-   "flip": false
-  },
-  {
-   "kind": "lizard",
-   "x": 191.9,
-   "y": 9779.9,
+   "x": 151.5,
+   "y": 9764.9,
    "world": 11,
    "range": 30,
-   "flip": false
-  },
-  {
-   "kind": "rabbit",
-   "x": 89.5,
-   "y": 9963.2,
-   "world": 11,
-   "range": 16.3,
    "flip": true
   },
   {
@@ -585,11 +561,27 @@
    "flip": true
   },
   {
+   "kind": "rabbit",
+   "x": 222.7,
+   "y": 9797.5,
+   "world": 11,
+   "range": 23.9,
+   "flip": true
+  },
+  {
+   "kind": "lizard",
+   "x": 369.0,
+   "y": 9136.1,
+   "world": 11,
+   "range": 18.2,
+   "flip": true
+  },
+  {
    "kind": "hedgehog",
-   "x": 263.1,
-   "y": 10724.4,
+   "x": 280.2,
+   "y": 10276.7,
    "world": 12,
-   "range": 6.3,
+   "range": 8.8,
    "flip": true
   },
   {
@@ -602,50 +594,50 @@
   },
   {
    "kind": "butterfly",
-   "x": 193.5,
-   "y": 10048.1,
+   "x": 202.4,
+   "y": 10206.7,
    "world": 12,
-   "range": 7.5,
+   "range": 9.9,
    "flip": true
   },
   {
    "kind": "deer",
-   "x": 201.5,
-   "y": 11530.1,
+   "x": 68.5,
+   "y": 11164.8,
    "world": 13,
-   "range": 20.2,
+   "range": 30,
    "flip": false
   },
   {
    "kind": "rabbit",
-   "x": 353.3,
-   "y": 11461.6,
+   "x": 46.1,
+   "y": 11368.3,
    "world": 13,
-   "range": 24.8,
+   "range": 22.5,
    "flip": true
   },
   {
    "kind": "butterfly",
-   "x": 34.3,
-   "y": 11647.1,
+   "x": 215.3,
+   "y": 11163.1,
    "world": 13,
-   "range": 15.5,
-   "flip": true
+   "range": 15.0,
+   "flip": false
   },
   {
    "kind": "butterfly",
-   "x": 122.5,
-   "y": 11147.9,
+   "x": 108.9,
+   "y": 11315.2,
    "world": 13,
-   "range": 10.9,
-   "flip": true
+   "range": 20.5,
+   "flip": false
   },
   {
    "kind": "fox",
-   "x": 56.1,
-   "y": 11253.6,
+   "x": 320.5,
+   "y": 11376.4,
    "world": 13,
-   "range": 7.0,
+   "range": 15.0,
    "flip": false
   },
   {
@@ -658,24 +650,24 @@
   },
   {
    "kind": "goat",
-   "x": 188.6,
-   "y": 12611.8,
+   "x": 214.7,
+   "y": 12645.0,
    "world": 14,
    "range": 30,
-   "flip": false
-  },
-  {
-   "kind": "rabbit",
-   "x": 363.7,
-   "y": 12179.0,
-   "world": 14,
-   "range": 24.7,
    "flip": true
   },
   {
+   "kind": "rabbit",
+   "x": 49.6,
+   "y": 12648.5,
+   "world": 14,
+   "range": 26.0,
+   "flip": false
+  },
+  {
    "kind": "goat",
-   "x": 291.2,
-   "y": 12190.1,
+   "x": 98.2,
+   "y": 12092.7,
    "world": 14,
    "range": 30,
    "flip": false
@@ -709,7 +701,7 @@
    "x": 69.2,
    "y": 13453.8,
    "world": 15,
-   "range": 17.7,
+   "range": 23.5,
    "flip": true
   }
  ],
@@ -717,157 +709,157 @@
   {
    "kind": "bird",
    "world": 1,
-   "y": 172.6,
+   "y": 254.1,
    "seed": 0
   },
   {
    "kind": "bird",
    "world": 1,
-   "y": 881.4,
+   "y": 182.2,
    "seed": 1
   },
   {
    "kind": "bird",
    "world": 2,
-   "y": 1503.6,
+   "y": 1596.9,
    "seed": 10
   },
   {
    "kind": "bird",
    "world": 2,
-   "y": 1359.8,
+   "y": 1562.1,
    "seed": 11
   },
   {
    "kind": "eagle",
    "world": 3,
-   "y": 2428.8,
+   "y": 2646.2,
    "seed": 20
   },
   {
    "kind": "bird",
    "world": 3,
-   "y": 2514.7,
+   "y": 2697.1,
    "seed": 21
   },
   {
    "kind": "bird",
    "world": 4,
-   "y": 3112.5,
+   "y": 3137.1,
    "seed": 30
   },
   {
    "kind": "eagle",
    "world": 5,
-   "y": 4084.7,
+   "y": 4084.3,
    "seed": 40
   },
   {
    "kind": "bird",
    "world": 5,
-   "y": 3791.7,
+   "y": 4108.4,
    "seed": 41
   },
   {
    "kind": "bird",
    "world": 6,
-   "y": 5001.1,
+   "y": 5232.7,
    "seed": 50
   },
   {
    "kind": "bird",
    "world": 6,
-   "y": 5210.3,
+   "y": 4686.0,
    "seed": 51
   },
   {
    "kind": "bird",
    "world": 7,
-   "y": 6174.3,
+   "y": 6039.2,
    "seed": 60
   },
   {
    "kind": "bird",
    "world": 7,
-   "y": 6163.9,
+   "y": 6315.1,
    "seed": 61
   },
   {
    "kind": "bird",
    "world": 8,
-   "y": 6699.8,
+   "y": 6531.2,
    "seed": 70
   },
   {
    "kind": "bird",
    "world": 8,
-   "y": 6559.3,
+   "y": 6668.1,
    "seed": 71
   },
   {
    "kind": "eagle",
    "world": 9,
-   "y": 7489.6,
+   "y": 7927.4,
    "seed": 80
   },
   {
    "kind": "bird",
    "world": 9,
-   "y": 7924.2,
+   "y": 8014.8,
    "seed": 81
   },
   {
    "kind": "bird",
    "world": 10,
-   "y": 8498.1,
+   "y": 8654.8,
    "seed": 90
   },
   {
    "kind": "eagle",
    "world": 11,
-   "y": 9594.4,
+   "y": 9523.0,
    "seed": 100
   },
   {
    "kind": "bird",
    "world": 11,
-   "y": 9323.9,
+   "y": 9851.7,
    "seed": 101
   },
   {
    "kind": "bird",
    "world": 12,
-   "y": 10247.0,
+   "y": 10315.9,
    "seed": 110
   },
   {
    "kind": "bird",
    "world": 12,
-   "y": 10701.6,
+   "y": 10822.7,
    "seed": 111
   },
   {
    "kind": "bird",
    "world": 13,
-   "y": 11628.6,
+   "y": 11024.4,
    "seed": 120
   },
   {
    "kind": "bird",
    "world": 13,
-   "y": 11242.3,
+   "y": 11555.4,
    "seed": 121
   },
   {
    "kind": "eagle",
    "world": 14,
-   "y": 12161.2,
+   "y": 12478.0,
    "seed": 130
   },
   {
    "kind": "bird",
    "world": 14,
-   "y": 12615.2,
+   "y": 12541.4,
    "seed": 131
   },
   {
@@ -929,6 +921,1103 @@
     "x": 53,
     "yFromTop": 50
    }
+  }
+ ],
+ "villages": [
+  {
+   "world": 1,
+   "x0": 244,
+   "vb": 570,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 757.8
+    },
+    {
+     "x": 285.0,
+     "y": 740.8
+    },
+    {
+     "x": 394.6,
+     "y": 723.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 670
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 618
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 614
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 650
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 634
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 690
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 610
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 600
+    }
+   ]
+  },
+  {
+   "world": 2,
+   "x0": 8,
+   "vb": 1650,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 112.5,
+     "y": 1837.8
+    },
+    {
+     "x": 49.0,
+     "y": 1820.8
+    },
+    {
+     "x": 158.6,
+     "y": 1803.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 88,
+     "y": 1750
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 60,
+     "y": 1698
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 132,
+     "y": 1694
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 56,
+     "y": 1730
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 104,
+     "y": 1714
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 100,
+     "y": 1770
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 26,
+     "y": 1690
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 42,
+     "y": 1680
+    }
+   ]
+  },
+  {
+   "world": 3,
+   "x0": 8,
+   "vb": 2370,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 112.5,
+     "y": 2557.8
+    },
+    {
+     "x": 49.0,
+     "y": 2540.8
+    },
+    {
+     "x": 158.6,
+     "y": 2523.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 88,
+     "y": 2470
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 60,
+     "y": 2418
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 132,
+     "y": 2414
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 56,
+     "y": 2450
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 104,
+     "y": 2434
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 100,
+     "y": 2490
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 26,
+     "y": 2410
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 42,
+     "y": 2400
+    }
+   ]
+  },
+  {
+   "world": 4,
+   "x0": 244,
+   "vb": 3450,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 3637.8
+    },
+    {
+     "x": 285.0,
+     "y": 3620.8
+    },
+    {
+     "x": 394.6,
+     "y": 3603.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 3550
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 3498
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 3494
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 3530
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 3514
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 3570
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 3490
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 3480
+    }
+   ]
+  },
+  {
+   "world": 5,
+   "x0": 244,
+   "vb": 4170,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 4357.8
+    },
+    {
+     "x": 285.0,
+     "y": 4340.8
+    },
+    {
+     "x": 394.6,
+     "y": 4323.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 4270
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 4218
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 4214
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 4250
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 4234
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 4290
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 4210
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 4200
+    }
+   ]
+  },
+  {
+   "world": 6,
+   "x0": 244,
+   "vb": 4890,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 5077.8
+    },
+    {
+     "x": 285.0,
+     "y": 5060.8
+    },
+    {
+     "x": 394.6,
+     "y": 5043.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 4990
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 4938
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 4934
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 4970
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 4954
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 5010
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 4930
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 4920
+    }
+   ]
+  },
+  {
+   "world": 7,
+   "x0": 244,
+   "vb": 5700,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 5887.8
+    },
+    {
+     "x": 285.0,
+     "y": 5870.8
+    },
+    {
+     "x": 394.6,
+     "y": 5853.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 5800
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 5748
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 5744
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 5780
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 5764
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 5820
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 5740
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 5730
+    }
+   ]
+  },
+  {
+   "world": 8,
+   "x0": 244,
+   "vb": 7140,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 7327.8
+    },
+    {
+     "x": 285.0,
+     "y": 7310.8
+    },
+    {
+     "x": 394.6,
+     "y": 7293.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 7240
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 7188
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 7184
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 7220
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 7204
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 7260
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 7180
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 7170
+    }
+   ]
+  },
+  {
+   "world": 9,
+   "x0": 244,
+   "vb": 7860,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 8047.8
+    },
+    {
+     "x": 285.0,
+     "y": 8030.8
+    },
+    {
+     "x": 394.6,
+     "y": 8013.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 7960
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 7908
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 7904
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 7940
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 7924
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 7980
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 7900
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 7890
+    }
+   ]
+  },
+  {
+   "world": 10,
+   "x0": 244,
+   "vb": 8580,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 8767.8
+    },
+    {
+     "x": 285.0,
+     "y": 8750.8
+    },
+    {
+     "x": 394.6,
+     "y": 8733.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 8680
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 8628
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 8624
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 8660
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 8644
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 8700
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 8620
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 8610
+    }
+   ]
+  },
+  {
+   "world": 11,
+   "x0": 244,
+   "vb": 9300,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 9487.8
+    },
+    {
+     "x": 285.0,
+     "y": 9470.8
+    },
+    {
+     "x": 394.6,
+     "y": 9453.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 9400
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 9348
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 9344
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 9380
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 9364
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 9420
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 9340
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 9330
+    }
+   ]
+  },
+  {
+   "world": 12,
+   "x0": 244,
+   "vb": 10740,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 10927.8
+    },
+    {
+     "x": 285.0,
+     "y": 10910.8
+    },
+    {
+     "x": 394.6,
+     "y": 10893.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 10840
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 10788
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 10784
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 10820
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 10804
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 10860
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 10780
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 10770
+    }
+   ]
+  },
+  {
+   "world": 13,
+   "x0": 244,
+   "vb": 11460,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 11647.8
+    },
+    {
+     "x": 285.0,
+     "y": 11630.8
+    },
+    {
+     "x": 394.6,
+     "y": 11613.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 11560
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 11508
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 11504
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 11540
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 11524
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 11580
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 11500
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 11490
+    }
+   ]
+  },
+  {
+   "world": 14,
+   "x0": 244,
+   "vb": 12180,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 12367.8
+    },
+    {
+     "x": 285.0,
+     "y": 12350.8
+    },
+    {
+     "x": 394.6,
+     "y": 12333.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 12280
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 12228
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 12224
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 12260
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 12244
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 12300
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 12220
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 12210
+    }
+   ]
+  },
+  {
+   "world": 15,
+   "x0": 244,
+   "vb": 12900,
+   "width": 160,
+   "height": 200,
+   "chimneys": [
+    {
+     "x": 348.5,
+     "y": 13087.8
+    },
+    {
+     "x": 285.0,
+     "y": 13070.8
+    },
+    {
+     "x": 394.6,
+     "y": 13053.3
+    }
+   ],
+   "actors": [
+    {
+     "kind": "walker1",
+     "range": 26,
+     "x": 324,
+     "y": 13000
+    },
+    {
+     "kind": "walker2",
+     "range": 16,
+     "x": 296,
+     "y": 12948
+    },
+    {
+     "kind": "farmer",
+     "range": 0,
+     "x": 368,
+     "y": 12944
+    },
+    {
+     "kind": "wood",
+     "range": 0,
+     "flip": true,
+     "x": 292,
+     "y": 12980
+    },
+    {
+     "kind": "kid",
+     "range": 8,
+     "x": 340,
+     "y": 12964
+    },
+    {
+     "kind": "waver",
+     "range": 0,
+     "x": 336,
+     "y": 13020
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "x": 262,
+     "y": 12940
+    },
+    {
+     "kind": "chicken",
+     "range": 6,
+     "flip": true,
+     "x": 278,
+     "y": 12930
+    }
+   ]
   }
  ]
 }

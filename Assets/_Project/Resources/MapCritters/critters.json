@@ -114,6 +114,81 @@
    "name": "butterfly_blue",
    "w": 12,
    "h": 10
+  },
+  {
+   "name": "walker1_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "walker1_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "walker2_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "walker2_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "farmer_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "farmer_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "wood_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "wood_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "waver_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "waver_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "waver_c",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "kid_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "kid_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "chicken_a",
+   "w": 11,
+   "h": 10
+  },
+  {
+   "name": "chicken_b",
+   "w": 11,
+   "h": 10
   }
  ]
 }
