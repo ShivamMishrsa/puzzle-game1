@@ -630,7 +630,7 @@ namespace ColorGateBlast
             }
             Vector2 sp; bool voice;
             bool sh = ui.Map.SheruScreenPoint(0, out sp, out voice);
-            sb.Append("},\"signs\":" + ui.Map.SignPoints() + ",\"sheru\":[" + Mathf.RoundToInt(sp.x) + "," + Mathf.RoundToInt(sp.y) + "," + (sh ? 1 : 0) + "],\"voice\":" + (voice ? "true" : "false") + ",\"taps\":" + ui.Map.SheruTaps + ",\"clip\":\"" + ui.Map.voiceInfo + "\"}");
+            sb.Append("},\"village\":\"" + ui.Map.VillageInfo() + "\",\"signs\":" + ui.Map.SignPoints() + ",\"sheru\":[" + Mathf.RoundToInt(sp.x) + "," + Mathf.RoundToInt(sp.y) + "," + (sh ? 1 : 0) + "],\"voice\":" + (voice ? "true" : "false") + ",\"taps\":" + ui.Map.SheruTaps + ",\"clip\":\"" + ui.Map.voiceInfo + "\"}");
             Debug.Log(sb.ToString());
         }
 

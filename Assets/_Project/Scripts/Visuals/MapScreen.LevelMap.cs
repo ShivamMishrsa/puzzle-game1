@@ -161,8 +161,8 @@ namespace ColorGateBlast
             float leftX = 16f, rightX = mapData.designWidth - 16f - pw;
             float designX = mw.sign.side == "left" ? leftX : rightX;
             float otherX = designX == leftX ? rightX : leftX;
-            float cOther = SignHitsMascot(otherX, pw, top, ph) ? -1000f : SignClearance(mw, otherX, pw, top, ph);
-            float cDesign = SignHitsMascot(designX, pw, top, ph) ? -1000f : SignClearance(mw, designX, pw, top, ph);
+            float cOther = (SignHitsMascot(otherX, pw, top, ph) || SignHitsVillage(otherX, pw, top, ph)) ? -1000f : SignClearance(mw, otherX, pw, top, ph);
+            float cDesign = (SignHitsMascot(designX, pw, top, ph) || SignHitsVillage(designX, pw, top, ph)) ? -1000f : SignClearance(mw, designX, pw, top, ph);
             float x0 = cOther > cDesign + 4f ? otherX : designX;
             bool alignLeft = x0 == leftX;
 

@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ColorGateBlast
+{
+    /// <summary>
+    /// A village in every world of the level map (the cottages, well, garden and fence are painted into the world art; see
+    /// "villages" in map_extras.json). Here the villagers come alive: one strolls across the square, one carries a basket,
+    /// a farmer hoes the garden, a woodcutter chops logs, a girl waves from her door, a kid jumps by the well, chickens
+    /// peck about, and smoke curls from every chimney. Only the villages near the screen animate.
+    /// </summary>
+    public sealed partial class MapScreen
+    {
+        [Serializable] private class ExPoint { public float x, y; }
+        [Serializable] private class ExVActor { public string kind; public float x, y, range; public bool flip; }
+        [Serializable] private class ExVillage { public int world; public float x0, vb, width, height; public ExPoint[] chimneys; public ExVActor[] actors; }
+
+        private sealed class Villager
+        {
+            public string kind;
+            public int world;
+            public RectTransform rt;
+            public Image img;
+            public Sprite[] frames;
+            public Vector2 home, pos;
+            public float range, dir = 1f, timer, phase, t;
+            public int state;
+            public System.Random rng;
+        }
+
+        private sealed class Puff
+        {
+            public int world;
+            public RectTransform rt;
+            public Image img;
+            public Vector2 from;
+            public float age, life, drift;
+        }
+
+        private readonly List<Villager> villagers = new List<Villager>();
+        private readonly List<Puff> puffs = new List<Puff>();
+        private const float VillagerScale = 1.25f;
+        private static readonly Color SmokeColour = new Color(0.93f, 0.93f, 0.95f, 0.75f);
+
+        /// <summary>The villages (design units): signposts keep clear of them.</summary>
+        private bool SignHitsVillage(float x0, float pw, float top, float ph)
+        {
+            if (extrasData == null || extrasData.villages == null) return false;
+            float bottom = top - ph - 24f;
+            foreach (ExVillage v in extrasData.villages)
+                if (x0 < v.x0 + v.width + 6f && x0 + pw > v.x0 - 6f && bottom < v.vb + v.height && top > v.vb - 10f) return true;
+            return false;
+        }
+
+        private void BuildVillages()
+        {
+            if (extrasData == null || extrasData.villages == null) return;
+            int seed = 0;
+            foreach (ExVillage v in extrasData.villages)
+            {
+                int w = Mathf.Clamp(v.world - 1, 0, wildGroup.Length - 1);
+                // chimney smoke (behind the villagers)
+                if (v.chimneys != null)
+                    foreach (ExPoint c in v.chimneys)
+                        for (int k = 0; k < 5; k++)
+                        {
+                            Puff p = new Puff();
+                            p.world = w;
+                            p.from = new Vector2(c.x, c.y);
+                            p.life = 3.2f;
+                            p.age = k * p.life / 5f;            // a steady stream
+                            p.drift = 0.6f + 0.25f * k;
+                            p.img = Img(wildGroup[w], "Smoke", GlowSprite(), SmokeColour, Vector2.one * 14f * U, Vector2.zero, Vector2.zero);
+                            p.rt = p.img.rectTransform;
+                            puffs.Add(p);
+                        }
+                if (v.actors == null) continue;
+                foreach (ExVActor a in v.actors) BuildVillager(w, a, seed++);
+            }
+        }
+
+        private void BuildVillager(int world, ExVActor a, int seed)
+        {
+            string[] f;
+            switch (a.kind)
+            {
+                case "walker1": f = new[] { "walker1_a", "walker1_b" }; break;
+                case "walker2": f = new[] { "walker2_a", "walker2_b" }; break;
+                case "farmer": f = new[] { "farmer_a", "farmer_b" }; break;
+                case "wood": f = new[] { "wood_a", "wood_b" }; break;
+                case "waver": f = new[] { "waver_a", "waver_b", "waver_c" }; break;
+                case "kid": f = new[] { "kid_a", "kid_b" }; break;
+                case "chicken": f = new[] { "chicken_a", "chicken_b" }; break;
+                default: return;
+            }
+            Villager v = new Villager();
+            v.kind = a.kind;
+            v.world = world;
+            v.rng = new System.Random(9100 + seed * 37);
+            v.frames = new Sprite[f.Length];
+            for (int i = 0; i < f.Length; i++) v.frames[i] = Critter(f[i]);
+            Vector2 sz = critterSize.ContainsKey(f[0]) ? critterSize[f[0]] : new Vector2(14f, 24f);
+            float scale = a.kind == "kid" ? VillagerScale * 0.78f : VillagerScale;
+            v.img = Img(wildGroup[world], "Villager_" + a.kind, v.frames[0], CritterShade, sz * scale * U, Vector2.zero, Vector2.zero);
+            v.rt = v.img.rectTransform;
+            v.rt.pivot = new Vector2(0.5f, 0.04f);       // feet on the ground
+            v.home = v.pos = new Vector2(a.x, a.y);
+            v.range = a.range;
+            v.dir = a.flip ? -1f : 1f;
+            v.phase = (float)v.rng.NextDouble() * 10f;
+            v.timer = 0.5f + (float)v.rng.NextDouble() * 2.5f;
+            villagers.Add(v);
+        }
+
+        private float VRand(Villager v, float lo, float hi) { return lo + (float)v.rng.NextDouble() * (hi - lo); }
+
+        private void PlaceVillager(Villager v, Vector2 p)
+        {
+            v.rt.anchoredPosition = p * U;
+            v.rt.localScale = new Vector3(v.dir < 0f ? -1f : 1f, 1f, 1f);
+        }
+
+        private void UpdateVillages(float dt)
+        {
+            if (wildGroup == null) return;
+            float now = Time.unscaledTime;
+            for (int i = 0; i < puffs.Count; i++)
+            {
+                Puff p = puffs[i];
+                if (!wildGroup[p.world].gameObject.activeSelf) continue;
+                p.age += dt;
+                if (p.age > p.life) p.age -= p.life;
+                float u = p.age / p.life;
+                p.rt.anchoredPosition = (p.from + new Vector2(Mathf.Sin(u * 5f + p.drift) * 3f + u * 9f, 2f + u * 34f)) * U;
+                p.rt.localScale = Vector3.one * (0.5f + 1.6f * u);
+                Color c = SmokeColour; c.a = SmokeColour.a * Mathf.Clamp01(u / 0.15f) * (1f - u);
+                p.img.color = c;
+            }
+            for (int i = 0; i < villagers.Count; i++)
+            {
+                Villager v = villagers[i];
+                if (!wildGroup[v.world].gameObject.activeSelf) continue;
+                v.timer -= dt;
+                switch (v.kind)
+                {
+                    case "walker1":
+                    case "walker2":
+                        if (v.state == 0)
+                        {
+                            // a little chat: standing still
+                            v.img.sprite = v.frames[0];
+                            PlaceVillager(v, v.pos);
+                            if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 3f, 6f); }
+                        }
+                        else
+                        {
+                            float speed = v.kind == "walker1" ? 7f : 5.5f;
+                            v.pos.x += v.dir * speed * dt;
+                            if (v.pos.x > v.home.x + v.range) { v.pos.x = v.home.x + v.range; v.dir = -1f; }
+                            if (v.pos.x < v.home.x - v.range) { v.pos.x = v.home.x - v.range; v.dir = 1f; }
+                            v.img.sprite = v.frames[(int)((now + v.phase) / 0.2f) % 2];
+                            PlaceVillager(v, v.pos + new Vector2(0f, Mathf.Abs(Mathf.Sin((now + v.phase) * 15.7f)) * 0.6f));
+                            if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 1.2f, 3f); }
+                        }
+                        break;
+
+                    case "farmer":
+                        // hoeing: up, down, up, down... and a rest now and then
+                        if (v.state == 0) { v.img.sprite = v.frames[(int)((now + v.phase) / 0.45f) % 2]; if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 1.5f, 2.5f); } }
+                        else { v.img.sprite = v.frames[0]; if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 4f, 7f); } }
+                        PlaceVillager(v, v.pos);
+                        break;
+
+                    case "wood":
+                    {
+                        // chop: a slow lift, a quick swing down, a little bounce of the log
+                        float cyc = (now + v.phase) % 1.1f;
+                        v.img.sprite = v.frames[cyc < 0.85f ? 0 : 1];
+                        PlaceVillager(v, v.pos + new Vector2(0f, cyc > 0.85f && cyc < 0.95f ? -0.6f : 0f));
+                        break;
+                    }
+
+                    case "waver":
+                        // waves for a while, then stands by the door
+                        if (v.state == 1) { v.img.sprite = v.frames[1 + (int)((now + v.phase) / 0.28f) % 2]; if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 3f, 6f); } }
+                        else { v.img.sprite = v.frames[0]; if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 1.8f, 3f); } }
+                        PlaceVillager(v, v.pos);
+                        break;
+
+                    case "kid":
+                    {
+                        // jumps for joy, and runs a few steps back and forth
+                        float jump = Mathf.Abs(Mathf.Sin((now + v.phase) * 4.4f));
+                        v.img.sprite = v.frames[jump > 0.35f ? 1 : 0];
+                        v.pos.x = v.home.x + Mathf.Sin((now + v.phase) * 0.7f) * v.range;
+                        v.dir = Mathf.Cos((now + v.phase) * 0.7f) >= 0f ? 1f : -1f;
+                        PlaceVillager(v, v.pos + new Vector2(0f, jump * 5f));
+                        break;
+                    }
+
+                    case "chicken":
+                        // peck, peck... then a few quick steps
+                        if (v.state == 0)
+                        {
+                            v.img.sprite = v.frames[((int)((now + v.phase) / 0.22f) % 3 == 0) ? 1 : 0];
+                            PlaceVillager(v, v.pos);
+                            if (v.timer <= 0f) { v.state = 1; v.t = 0f; if (v.rng.NextDouble() < 0.5) v.dir = -v.dir; }
+                        }
+                        else
+                        {
+                            v.t += dt / 0.5f;
+                            v.pos.x = Mathf.Clamp(v.pos.x + v.dir * 10f * dt, v.home.x - v.range, v.home.x + v.range);
+                            v.img.sprite = v.frames[0];
+                            PlaceVillager(v, v.pos + new Vector2(0f, Mathf.Abs(Mathf.Sin(v.t * 9.4f)) * 0.8f));
+                            if (v.t >= 1f) { v.state = 0; v.timer = VRand(v, 1f, 3f); }
+                        }
+                        break;
+                }
+            }
+        }
+
+        /// <summary>Test hook: how many villagers and smoke puffs are moving right now.</summary>
+        public string VillageInfo()
+        {
+            int on = 0;
+            foreach (Villager v in villagers) if (wildGroup[v.world].gameObject.activeSelf) on++;
+            return villagers.Count + " villagers (" + on + " near the screen), " + puffs.Count + " smoke puffs";
+        }
+    }
+}
