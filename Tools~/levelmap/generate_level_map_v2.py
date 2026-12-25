@@ -69,6 +69,50 @@ def in_lake(x, y, pad):
 CLEARINGS = [(c['x1'], H - c['yTop'], c['x2'], H - c['yBottom']) for c in CFG.get('clearings', [])]
 def in_clearing(x, y, pad=0):
     return any(a1 - pad < x < a2 + pad and b1 - pad < y < b2 + pad for a1, b1, a2, b2 in CLEARINGS)
+def _lot_ok(hx, yb, z):
+    top, bot = zone_y(z)
+    x1, x2, y1, y2 = hx - 34, hx + 34, yb - 62, yb + 16       # the yard, and the house standing up the screen
+    if x1 < 4 or x2 > W - 4 or y1 < top + 30 or y2 > bot - 30: return False
+    sg = SIGNS[z]
+    if y1 < sg['y'] + sg['h'] + 40 and y2 > sg['y'] - 30: return False      # the sign's band (it may stand on either side)
+    if any(x1 - 4 < a2 and x2 + 4 > a1 and y1 - 4 < b2 and y2 + 4 > b1 for a1, b1, a2, b2 in CLEARINGS): return False
+    for i, (nx, ny) in enumerate(P, start=1):
+        if abs(ny - yb) > 220 or i % 10: continue
+        if i % 10 == 0:
+            side = -1 if nx > 206 else 1
+            c1, c2 = sorted((nx + side * 34, nx + side * 104))
+            if x1 < c2 + 12 and x2 > c1 - 12 and y1 - 14 < ny + 30 and y2 > ny - 30: return False
+    d = segdist(hx, yb - 23)
+    if d < 36: return False
+    if d < 100:
+        for sx in range(int(x1), int(x2) + 1, 8):
+            for sy in range(int(y1), int(y2) + 1, 8):
+                if segdist(sx, sy) < 36: return False
+    return True
+
+LOTS = {}
+for _v in CFG.get('villages', []):
+    _z = _v['world'] - 1; _vb = (150 + (_v['level'] - 1) * SP) - 120
+    _x0 = 244 if _v['side'] == 'right' else 8
+    _cx, _cy = _x0 + 80, H - (_vb + 150)
+    _rnd = random.Random(8100 + _z)
+    _cand = []
+    for _hx in range(34, W - 33, 8):
+        for _yb in range(int(H - (_vb + 500)), int(H - (_vb - 200)), 8):
+            _dd = math.hypot(max(0, abs(_hx - _cx) - 80), max(0, abs(_yb - 23 - _cy) - 150))
+            if _dd > 230 or not _lot_ok(_hx, _yb, _z): continue
+            # the way to the village square must not cross the trail
+            if any(segdist(_hx + (_cx - _hx) * t / 10, _yb - 10 + (_cy - _yb + 10) * t / 10) < 16 for t in range(11)): continue
+            _cand.append((_dd + _rnd.uniform(0, 14), _hx, _yb))
+    _cand.sort()
+    _got = []
+    for _d, _hx, _yb in _cand:
+        if len(_got) >= 8: break
+        if all(abs(_hx - a) > 72 or abs(_yb - b) > 80 for a, b in _got): _got.append((_hx, _yb))
+    _got.sort(key=lambda p: p[1])                              # back row first, so nearer houses draw over farther ones
+    LOTS[_z] = _got
+    for _hx, _yb in _got: CLEARINGS.append((_hx - 38, _yb - 66, _hx + 38, _yb + 20))
+print('village lots:', {z + 1: len(v) for z, v in LOTS.items()})
 def clear(x, y, m):
     if segdist(x, y) < m: return False
     if in_lake(x, y, 26): return False
@@ -336,7 +380,7 @@ def village(z, lv, side, theme):
     b = (150 + (lv - 1) * SP) - 30
     vb = b - 90
     x0 = 244 if side == 'right' else 8
-    PROPS.append({'k': 'village', 'x': x0, 'y': round(H - vb, 1), 'theme': theme, 'z': z})
+    PROPS.append({'k': 'village', 'x': x0, 'y': round(H - vb, 1), 'w': 160, 'h': 300, 'theme': theme, 'z': z})
     X = lambda u: x0 + u
     Y = lambda v: H - (vb + v)
     ground = {'snow': ('#D5DDE6', '#E3E9F0'), 'canyon': ('#E2BE88', '#ECCD9C')}.get(theme, ('#CFB27A', '#DDC38E'))
@@ -405,6 +449,28 @@ def village(z, lv, side, theme):
         # a flock of birds circling over the village
         dict(kind='flock', range=46, **P_(80, 240)),
     ]
+    sq = (X(80), vb + 150)
+    for j, (hx, yb) in enumerate(LOTS.get(z, [])):
+        S.append(f'<ellipse cx="{hx:.1f}" cy="{yb - 12:.1f}" rx="36" ry="30" fill="{ground[0]}"/><ellipse cx="{hx:.1f}" cy="{yb - 12:.1f}" rx="30" ry="25" fill="{ground[1]}"/>')
+        PROPS.append({'k': 'yard', 'x': round(hx - 34, 1), 'y': round(yb + 16, 1), 'w': 68, 'h': 78, 'theme': theme, 'z': z})
+        cx, cy = cottage(hx, yb, 40 + (j * 7) % 12, 28 + (j * 5) % 6, walls[(j + 3) % len(walls)], roofs[(j + 1) % len(roofs)], theme == 'snow')
+        chims.append({'x': round(cx, 1), 'y': round(H - cy, 1)})
+        door = (round(hx + 2, 1), round(H - yb - 6, 1))
+        # someone walks between this house and the square (a point on the square's edge, towards the house)
+        ang = math.atan2(door[1] - sq[1], door[0] - sq[0])
+        edge = (round(sq[0] + math.cos(ang) * 50, 1), round(sq[1] + math.sin(ang) * 80, 1))
+        mid = (round((door[0] + edge[0]) / 2 + (8 if j % 2 else -8), 1), round((door[1] + edge[1]) / 2, 1))
+        kind = ('walker1', 'walker2', 'walker4', 'carrier', 'walker3', 'walker1', 'walker4')[j % 7]
+        actors.append({'kind': kind, 'range': 0, 'path': [door[0], door[1], mid[0], mid[1], edge[0], edge[1], mid[0] + 6, mid[1] - 6], 'x': door[0], 'y': door[1]})
+        # and someone (or something) at home
+        hx2, hy2 = round(hx - 18, 1), round(H - yb - 10, 1)
+        extra = j % 4
+        if extra == 0: actors.append({'kind': 'waver', 'range': 0, 'x': hx2, 'y': hy2})
+        elif extra == 1:
+            actors.append({'kind': 'chicken', 'range': 6, 'x': hx2, 'y': hy2})
+            actors.append({'kind': 'chicken', 'range': 5, 'flip': True, 'x': round(hx + 22, 1), 'y': round(hy2 + 2, 1)})
+        elif extra == 2: actors.append({'kind': 'kid', 'range': 9, 'x': hx2, 'y': hy2})
+        else: actors.append({'kind': 'wood', 'range': 0, 'flip': True, 'x': round(hx + 24, 1), 'y': hy2})
     VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width': 160, 'height': 300, 'chimneys': chims, 'actors': actors})
 
 for v in CFG.get('villages', []):

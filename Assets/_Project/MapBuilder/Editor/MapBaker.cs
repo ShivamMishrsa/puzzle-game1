@@ -81,6 +81,13 @@ namespace ColorGateBlast.MapBuilder
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-mapRoot") root = args[i + 1];   // read inputs / write outputs in another checkout
             pf = JsonUtility.FromJson<PropsFile>(File.ReadAllText(Path.Combine(root, cfg.propsFile)));
+            villageAreas.Clear();
+            foreach (Prop p in pf.props)
+                if (p.k == "village" || p.k == "yard")
+                {
+                    if (p.w <= 0f) { p.w = 160f; p.h = 300f; }
+                    villageAreas.Add(p);
+                }
             lm = JsonUtility.FromJson<LMFile>(File.ReadAllText(Path.Combine(root, cfg.levelMapFile)));
             sinT = Mathf.Sin(cfg.cameraTilt * Mathf.Deg2Rad);
             cosT = Mathf.Cos(cfg.cameraTilt * Mathf.Deg2Rad);
@@ -230,6 +237,7 @@ namespace ColorGateBlast.MapBuilder
             public List<Prop> props = new List<Prop>();
             public List<Prop> lakes = new List<Prop>();
             public List<Prop> villages = new List<Prop>();
+            public List<Prop> yards = new List<Prop>();
             public List<Vector3> ao = new List<Vector3>();   // x, y, radius: darker ground at the foot of things
         }
 
@@ -248,6 +256,7 @@ namespace ColorGateBlast.MapBuilder
                 if (yUp < ctx.y0 - reach || yUp > ctx.y1 + 60) continue;
                 if (p.k == "lake") ctx.lakes.Add(p);
                 else if (p.k == "village") ctx.villages.Add(p);
+                else if (p.k == "yard") ctx.yards.Add(p);
                 ctx.props.Add(p);
             }
 
@@ -453,6 +462,20 @@ namespace ColorGateBlast.MapBuilder
                             Color soil = Hex("#6E4A2A") * (0.8f + 0.25f * Lum(Sample("Ground048", x / 20f, y / 20f)) / tex["Ground048"].mean);
                             if (Mathf.Repeat(gv - 31f, 8f) < 3f) soil *= 0.75f;   // furrows
                             c = soil;
+                        }
+                    }
+
+                    // cottage yards: a smaller trodden patch in front of each extra house
+                    foreach (Prop yd in ctx.yards)
+                    {
+                        float dx = (x - (yd.x + yd.w * 0.5f)) / (yd.w * 0.53f), dy = (y - (UpY(yd.y) + yd.h * 0.3f)) / (yd.h * 0.42f);
+                        float k = Mathf.Sqrt(dx * dx + dy * dy);
+                        if (k < 1.08f)
+                        {
+                            Color dirt = (yd.theme == "snow" ? Hex("#D9DFE6") : yd.theme == "canyon" ? Hex("#DDB683") : Hex("#C8A877"));
+                            Color gd = Sample("Gravel022", x / cfg.pathTile, y / cfg.pathTile);
+                            dirt *= 0.75f + 0.25f * Lum(gd) / tex["Gravel022"].mean;
+                            c = Color.Lerp(c, dirt, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.08f, 0.85f, k)));
                         }
                     }
 
@@ -776,6 +799,23 @@ namespace ColorGateBlast.MapBuilder
 
         private static System.Random rng;
         private static List<Prop> curVillages = new List<Prop>();
+        private static readonly List<Prop> villageAreas = new List<Prop>();   // every village square and cottage yard (map-wide)
+
+        /// <summary>Inside a village square or a cottage yard (x, y up from the map bottom)?</summary>
+        private static bool InVillage(float x, float y, float pad)
+        {
+            foreach (Prop v in villageAreas)
+                if (x > v.x - pad && x < v.x + v.w + pad && y > UpY(v.y) - pad && y < UpY(v.y) + v.h + pad) return true;
+            return false;
+        }
+
+        /// <summary>Does the rectangle overlap a village square or a cottage yard?</summary>
+        private static bool BoxHitsVillage(float x1, float x2, float y1, float y2)
+        {
+            foreach (Prop v in villageAreas)
+                if (x2 > v.x && x1 < v.x + v.w && y2 > UpY(v.y) && y1 < UpY(v.y) + v.h) return true;
+            return false;
+        }
         private static float R(float a, float b) { return a + (float)rng.NextDouble() * (b - a); }
 
         private static void BuildProps(WorldCtx ctx, Meshes m)
@@ -812,7 +852,7 @@ namespace ColorGateBlast.MapBuilder
             float across;
             if (x < 12 || x > lm.designWidth - 12) return false;
             if (TrailDist(x, y, out across) < trailGap) return false;
-            foreach (Prop v in pf.props) if (v.k == "village" && x > v.x - pad && x < v.x + 160 + pad && y > UpY(v.y) - pad && y < UpY(v.y) + 200 + pad) return false;
+            if (InVillage(x, y, pad)) return false;
             foreach (Prop l in pf.props) { if (l.k != "lake") continue; float dx = (x - l.x) / (l.rx + pad), dy = (y - UpY(l.y)) / (l.ry + pad); if (dx * dx + dy * dy < 1f) return false; }
             foreach (Prop p in extra) { float dx = x - p.x, dy = y - UpY(p.y); if (dx * dx + dy * dy < (pad + 20) * (pad + 20)) return false; }
             foreach (Prop p in pf.props)
@@ -1079,7 +1119,7 @@ namespace ColorGateBlast.MapBuilder
                 float across;
                 float sy = y + t * cosT;
                 bool hit = TrailDist(x, sy, out across) < corridor;
-                foreach (Prop v in curVillages) if (x > v.x - 12 && x < v.x + 172 && sy > UpY(v.y) - 8 && sy < UpY(v.y) + 205) hit = true;
+                if (InVillage(x, sy, 10f)) hit = true;
                 if (hit) { allowed = Mathf.Max(0f, t - 6f); break; }
             }
             return allowed;
@@ -1090,11 +1130,8 @@ namespace ColorGateBlast.MapBuilder
         {
             float bx = p.x, by = UpY(p.y), w = p.w, H = p.h * 0.62f / cosT;
             // a peak that would have to be flattened to keep the trail or a village visible is left out (a mountain pass)
-            foreach (Prop vv in curVillages)
-            {
-                float vb = UpY(vv.y);
-                if (bx + w * 0.5f > vv.x - 15 && bx - w * 0.5f < vv.x + 175 && by + w * 0.32f > vb - H * cosT - 15 && by - w * 0.32f < vb + 215) return;
-            }
+            if (BoxHitsVillage(bx - w * 0.5f - 15f, bx + w * 0.5f + 15f, by - w * 0.32f - 15f, by + w * 0.32f + 15f)) return;
+            if (BoxHitsVillage(bx - w * 0.5f - 15f, bx + w * 0.5f + 15f, by - H * cosT - 15f, by + w * 0.32f)) return;
             if (MaxHeightClearOfTrail(bx, by, H, 30f) < H * 0.75f) return;
             const int seg = 10, rings = 6;
             float seed = bx * 0.13f + by * 0.071f;
