@@ -34,6 +34,7 @@ namespace ColorGateBlast
         }
 
         private const float U = 3f;                    // layer units per design unit (the art is 3x)
+        private const float NodeScale = 0.8f;          // level buttons drawn a little smaller than their design size
         private const float MapAnimPeriod = 1.8f;      // glow pulse / YOU tag bob
         private MapData mapData;
         private RectTransform mapLayer, bgLayer, nodeLayer, topLayer, youPin;
@@ -277,6 +278,7 @@ namespace ColorGateBlast
             youPin = NewRect(topLayer, "YouTag");
             youPin.anchorMin = youPin.anchorMax = Vector2.zero;
             youPin.sizeDelta = new Vector2(48f, 30f) * U;
+            youPin.localScale = Vector3.one * NodeScale;
             Image arrow = Img(youPin, "Arrow", ArrowSprite(), Hex("#2B3036"), new Vector2(12f, 7f) * U, new Vector2(0.5f, 0.5f), new Vector2(0f, -10.5f * U));
             Image pill = Img(youPin, "Pill", PillSprite(), Hex("#2B3036"), new Vector2(46f, 21f) * U, new Vector2(0.5f, 0.5f), new Vector2(0f, 3.5f * U));
             pill.type = Image.Type.Sliced;
@@ -311,7 +313,8 @@ namespace ColorGateBlast
                 bool locked = !isCurrent && !done;
                 float r = isCurrent ? 38f : done ? (n.milestone ? 33f : 27f) : (n.milestone ? 30f : 25f);
                 float border = isCurrent ? 5f : 4f;
-                n.radius = r;
+                n.radius = r * NodeScale;
+                n.root.localScale = Vector3.one * NodeScale;
 
                 Color rimCol = isCurrent ? Hex("#FFD27A") : done ? (n.milestone ? Hex("#F2C14E") : Hex("#7A4A1E")) : (n.milestone ? Hex("#C9B27A") : Hex("#9C8C78"));
                 Color shCol = isCurrent ? Hex("#7A4A1E") : done ? Hex("#6A3E17") : Hex("#85765F");
@@ -401,7 +404,7 @@ namespace ColorGateBlast
             }
             youFaceRing.gameObject.SetActive(hero && youFace.sprite != null);
             youPill.SetActive(!youFaceRing.gameObject.activeSelf);
-            youPin.anchoredPosition = (n.pos + new Vector2(0f, n.radius + (youFaceRing.gameObject.activeSelf ? 30f : 40f) + bob)) * U;
+            youPin.anchoredPosition = (n.pos + new Vector2(0f, n.radius + ((youFaceRing.gameObject.activeSelf ? 30f : 40f) + bob) * NodeScale)) * U;
         }
 
         // ------------------------------------------------------------------ layout, culling, motion (called every frame while the map is open)
