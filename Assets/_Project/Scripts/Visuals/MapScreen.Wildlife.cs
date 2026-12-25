@@ -53,7 +53,7 @@ namespace ColorGateBlast
         }
 
         /// <summary>The painted worlds are shown a little darker and softer, so the level buttons and animals stand out.</summary>
-        private static readonly Color MapShade = new Color(0.80f, 0.83f, 0.80f, 1f);
+        private static readonly Color MapShade = new Color(0.97f, 0.97f, 0.96f, 1f);
         private static readonly Color CritterShade = new Color(0.94f, 0.95f, 0.93f, 1f);
         /// <summary>Animals are drawn a little larger than their real scale next to the trees, so they are easy to spot on a phone.</summary>
         private const float CritterScale = 1.35f;

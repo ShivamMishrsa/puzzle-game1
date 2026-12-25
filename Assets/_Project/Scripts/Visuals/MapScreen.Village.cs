@@ -14,7 +14,7 @@ namespace ColorGateBlast
     public sealed partial class MapScreen
     {
         [Serializable] private class ExPoint { public float x, y; }
-        [Serializable] private class ExVActor { public string kind; public float x, y, range; public bool flip; }
+        [Serializable] private class ExVActor { public string kind; public float x, y, range; public bool flip; public float[] path; }
         [Serializable] private class ExVillage { public int world; public float x0, vb, width, height; public ExPoint[] chimneys; public ExVActor[] actors; }
 
         private sealed class Villager
@@ -28,6 +28,9 @@ namespace ColorGateBlast
             public float range, dir = 1f, timer, phase, t;
             public int state;
             public System.Random rng;
+            public Vector2[] path;     // a walking route (design units), followed in a loop
+            public int target;
+            public Image[] birds;      // a flock
         }
 
         private sealed class Puff
@@ -93,6 +96,14 @@ namespace ColorGateBlast
                 case "waver": f = new[] { "waver_a", "waver_b", "waver_c" }; break;
                 case "kid": f = new[] { "kid_a", "kid_b" }; break;
                 case "chicken": f = new[] { "chicken_a", "chicken_b" }; break;
+                case "walker3": f = new[] { "walker3_a", "walker3_b" }; break;
+                case "walker4": f = new[] { "walker4_a", "walker4_b" }; break;
+                case "carrier": f = new[] { "carrier_a", "carrier_b" }; break;
+                case "water": f = new[] { "water_a", "water_b" }; break;
+                case "dog": f = new[] { "dog_a", "dog_b" }; break;
+                case "cow": f = new[] { "cow_a", "cow_b" }; break;
+                case "sheep": f = new[] { "sheep_a", "sheep_b" }; break;
+                case "flock": BuildFlock(world, a, seed); return;
                 default: return;
             }
             Villager v = new Villager();
@@ -111,7 +122,57 @@ namespace ColorGateBlast
             v.dir = a.flip ? -1f : 1f;
             v.phase = (float)v.rng.NextDouble() * 10f;
             v.timer = 0.5f + (float)v.rng.NextDouble() * 2.5f;
+            if (a.path != null && a.path.Length >= 4)
+            {
+                v.path = new Vector2[a.path.Length / 2];
+                for (int i = 0; i < v.path.Length; i++) v.path[i] = new Vector2(a.path[i * 2], a.path[i * 2 + 1]);
+                v.target = 1 % v.path.Length;
+                v.pos = v.path[0];
+            }
             villagers.Add(v);
+        }
+
+        /// <summary>Five little birds circling over the village, each at its own height and speed.</summary>
+        private void BuildFlock(int world, ExVActor a, int seed)
+        {
+            Villager v = new Villager();
+            v.kind = "flock"; v.world = world;
+            v.rng = new System.Random(7300 + seed * 11);
+            v.home = new Vector2(a.x, a.y);
+            v.range = a.range;
+            v.frames = new[] { Critter("bird_up"), Critter("bird_down") };
+            v.birds = new Image[5];
+            for (int i = 0; i < v.birds.Length; i++)
+                v.birds[i] = Img(skyGroup[world], "VillageBird", v.frames[0], CritterShade, new Vector2(14f, 10f) * 1.1f * U, Vector2.zero, Vector2.zero);
+            v.phase = (float)v.rng.NextDouble() * 6.28f;
+            v.img = v.birds[0];
+            v.rt = v.img.rectTransform;
+            villagers.Add(v);
+        }
+
+        /// <summary>Walks along the route; returns true while moving.</summary>
+        private bool Roam(Villager v, float speed, float dt, float now, float frameTime)
+        {
+            if (v.state == 0)
+            {
+                v.img.sprite = v.frames[0];
+                PlaceVillager(v, v.pos);
+                if (v.timer <= 0f) { v.state = 1; v.timer = 0f; }
+                return false;
+            }
+            Vector2 to = v.path[v.target], d = to - v.pos;
+            float step = speed * dt;
+            if (d.magnitude <= step)
+            {
+                v.pos = to;
+                v.target = (v.target + 1) % v.path.Length;
+                if (v.rng.NextDouble() < 0.45) { v.state = 0; v.timer = VRand(v, 1f, 3.5f); }   // stops for a chat now and then
+            }
+            else v.pos += d.normalized * step;
+            if (Mathf.Abs(d.x) > 0.2f) v.dir = d.x > 0f ? 1f : -1f;
+            v.img.sprite = v.frames[(int)((now + v.phase) / frameTime) % 2];
+            PlaceVillager(v, v.pos + new Vector2(0f, Mathf.Abs(Mathf.Sin((now + v.phase) * Mathf.PI / frameTime)) * 0.6f));
+            return true;
         }
 
         private float VRand(Villager v, float lo, float hi) { return lo + (float)v.rng.NextDouble() * (hi - lo); }
@@ -143,8 +204,51 @@ namespace ColorGateBlast
                 Villager v = villagers[i];
                 if (!wildGroup[v.world].gameObject.activeSelf) continue;
                 v.timer -= dt;
+                if (v.path != null)
+                {
+                    float speed = v.kind == "dog" ? 22f : v.kind == "walker3" ? 4f : v.kind == "carrier" ? 5f : 6.5f;
+                    float ft = v.kind == "dog" ? 0.12f : v.kind == "walker3" ? 0.3f : 0.22f;
+                    Roam(v, speed, dt, now, ft);
+                    continue;
+                }
                 switch (v.kind)
                 {
+                    case "flock":
+                        for (int b = 0; b < v.birds.Length; b++)
+                        {
+                            float a = now * (0.55f + b * 0.04f) + v.phase + b * 1.25f;
+                            Vector2 p = v.home + new Vector2(Mathf.Cos(a) * v.range * (0.7f + 0.08f * b), Mathf.Sin(a) * v.range * 0.45f + Mathf.Sin(now * 1.3f + b) * 4f + b * 3f);
+                            v.birds[b].rectTransform.anchoredPosition = p * U;
+                            v.birds[b].rectTransform.localScale = new Vector3(-Mathf.Sin(a) >= 0f ? 1f : -1f, 1f, 1f);
+                            v.birds[b].sprite = v.frames[(int)((now + b * 0.07f) / 0.12f) % 2];
+                        }
+                        break;
+
+                    case "water":
+                        // pulls the bucket up hand over hand, then lowers it again
+                        if (v.state == 0) { v.img.sprite = v.frames[(int)((now + v.phase) / 0.4f) % 2]; if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 1.5f, 3f); } }
+                        else { v.img.sprite = v.frames[0]; if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 3f, 5f); } }
+                        PlaceVillager(v, v.pos);
+                        break;
+
+                    case "cow":
+                    case "sheep":
+                        // grazes, lifts its head, and takes a few slow steps around the pen
+                        if (v.state == 0)
+                        {
+                            v.img.sprite = v.frames[1];
+                            PlaceVillager(v, v.pos);
+                            if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 1.5f, 3f); if (v.rng.NextDouble() < 0.5) v.dir = -v.dir; }
+                        }
+                        else
+                        {
+                            v.img.sprite = v.frames[0];
+                            v.pos.x = Mathf.Clamp(v.pos.x + v.dir * (v.kind == "cow" ? 2.4f : 3.2f) * dt, v.home.x - v.range, v.home.x + v.range);
+                            PlaceVillager(v, v.pos + new Vector2(0f, Mathf.Abs(Mathf.Sin((now + v.phase) * 6f)) * 0.3f));
+                            if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 3f, 7f); }
+                        }
+                        break;
+
                     case "walker1":
                     case "walker2":
                         if (v.state == 0)
