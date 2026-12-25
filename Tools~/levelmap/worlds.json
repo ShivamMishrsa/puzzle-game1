@@ -156,7 +156,7 @@
    "x1": 236,
    "x2": 432,
    "yBottom": 560,
-   "yTop": 870,
+   "yTop": 890,
    "world": 1,
    "village": true
   },
@@ -164,7 +164,7 @@
    "x1": -20,
    "x2": 176,
    "yBottom": 1640,
-   "yTop": 1950,
+   "yTop": 1970,
    "world": 2,
    "village": true
   },
@@ -172,15 +172,15 @@
    "x1": -20,
    "x2": 176,
    "yBottom": 2360,
-   "yTop": 2670,
+   "yTop": 2690,
    "world": 3,
    "village": true
   },
   {
-   "x1": 236,
-   "x2": 432,
-   "yBottom": 3440,
-   "yTop": 3750,
+   "x1": -20,
+   "x2": 176,
+   "yBottom": 3080,
+   "yTop": 3410,
    "world": 4,
    "village": true
   },
@@ -188,7 +188,7 @@
    "x1": 236,
    "x2": 432,
    "yBottom": 4160,
-   "yTop": 4470,
+   "yTop": 4490,
    "world": 5,
    "village": true
   },
@@ -196,7 +196,7 @@
    "x1": 236,
    "x2": 432,
    "yBottom": 4880,
-   "yTop": 5190,
+   "yTop": 5210,
    "world": 6,
    "village": true
   },
@@ -204,15 +204,15 @@
    "x1": 236,
    "x2": 432,
    "yBottom": 5690,
-   "yTop": 6000,
+   "yTop": 6020,
    "world": 7,
    "village": true
   },
   {
    "x1": 236,
    "x2": 432,
-   "yBottom": 7130,
-   "yTop": 7440,
+   "yBottom": 7040,
+   "yTop": 7370,
    "world": 8,
    "village": true
   },
@@ -220,7 +220,7 @@
    "x1": 236,
    "x2": 432,
    "yBottom": 7850,
-   "yTop": 8160,
+   "yTop": 8180,
    "world": 9,
    "village": true
   },
@@ -228,23 +228,23 @@
    "x1": 236,
    "x2": 432,
    "yBottom": 8570,
-   "yTop": 8880,
+   "yTop": 8900,
    "world": 10,
    "village": true
   },
   {
-   "x1": 236,
-   "x2": 432,
-   "yBottom": 9290,
-   "yTop": 9600,
+   "x1": -20,
+   "x2": 176,
+   "yBottom": 9650,
+   "yTop": 9980,
    "world": 11,
    "village": true
   },
   {
    "x1": 236,
    "x2": 432,
-   "yBottom": 10730,
-   "yTop": 11040,
+   "yBottom": 10640,
+   "yTop": 10970,
    "world": 12,
    "village": true
   },
@@ -252,7 +252,7 @@
    "x1": 236,
    "x2": 432,
    "yBottom": 11450,
-   "yTop": 11760,
+   "yTop": 11780,
    "world": 13,
    "village": true
   },
@@ -260,15 +260,15 @@
    "x1": 236,
    "x2": 432,
    "yBottom": 12170,
-   "yTop": 12480,
+   "yTop": 12500,
    "world": 14,
    "village": true
   },
   {
-   "x1": 236,
-   "x2": 432,
-   "yBottom": 12890,
-   "yTop": 13200,
+   "x1": -20,
+   "x2": 176,
+   "yBottom": 13250,
+   "yTop": 13580,
    "world": 15,
    "village": true
   }
@@ -348,9 +348,9 @@
   },
   {
    "world": 4,
-   "level": 39,
-   "side": "right",
-   "trailX": 90
+   "level": 35,
+   "side": "left",
+   "trailX": 322
   },
   {
    "world": 5,
@@ -372,9 +372,9 @@
   },
   {
    "world": 8,
-   "level": 80,
+   "level": 79,
    "side": "right",
-   "trailX": 96
+   "trailX": 98
   },
   {
    "world": 9,
@@ -390,15 +390,15 @@
   },
   {
    "world": 11,
-   "level": 104,
-   "side": "right",
-   "trailX": 91
+   "level": 108,
+   "side": "left",
+   "trailX": 321
   },
   {
    "world": 12,
-   "level": 120,
+   "level": 119,
    "side": "right",
-   "trailX": 89
+   "trailX": 111
   },
   {
    "world": 13,
@@ -414,9 +414,9 @@
   },
   {
    "world": 15,
-   "level": 144,
-   "side": "right",
-   "trailX": 88
+   "level": 148,
+   "side": "left",
+   "trailX": 324
   }
  ]
 }

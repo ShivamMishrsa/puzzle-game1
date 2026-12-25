@@ -197,6 +197,59 @@ person('waver_c', '#8E5BBF', skin='#F0C8A4', hair='#C87A3A', legs=0, arm=(9.4, 2
 person('kid_a', '#F2B91E', skin='#F2C8A0', hair='#3A2416', legs=0, arm=(9.6, 14.6))
 person('kid_b', '#F2B91E', skin='#F2C8A0', hair='#3A2416', legs=1, arm=(11.4, 4.4))
 
+# an old man with a cane, a girl with pigtails, a man carrying two buckets on a yoke, a woman drawing water at the well
+cane = lambda lx: f'<path d="M10.4 12.8 L{lx} 22.8" stroke="#6B4423" stroke-width="0.9" stroke-linecap="round"/>'
+person('walker3_a', '#6E6A86', skin='#E8C09A', hair='#E9E6E0', legs=1, arm=(10.4, 13.4), extra=cane(11.6))
+person('walker3_b', '#6E6A86', skin='#E8C09A', hair='#E9E6E0', legs=2, arm=(10.6, 13.6), extra=cane(12.4))
+tails = '<circle cx="4" cy="7.8" r="1.4" fill="#2E1E16"/><circle cx="4.4" cy="9.6" r="1.2" fill="#2E1E16"/>'
+person('walker4_a', '#E96A8E', skin='#D9A27A', hair='#2E1E16', legs=1, arm=(9.6, 15.2), dress=True, extra=tails)
+person('walker4_b', '#E96A8E', skin='#D9A27A', hair='#2E1E16', legs=2, arm=(6.6, 15.4), dress=True, extra=tails)
+def yoke(dy):
+    return (f'<path d="M1 10.2 L13 10.2" stroke="#8B5A2B" stroke-width="1" stroke-linecap="round"/>'
+            f'<path d="M1.6 10.4 L1.6 {14.2 + dy}" stroke="#4A3426" stroke-width="0.4"/><path d="M12.4 10.4 L12.4 {14.2 - dy}" stroke="#4A3426" stroke-width="0.4"/>'
+            f'<path d="M0.2 {14.2 + dy} L3 {14.2 + dy} L2.6 {17.4 + dy} L0.6 {17.4 + dy} Z" fill="#7E868E"/><path d="M11 {14.2 - dy} L13.8 {14.2 - dy} L13.4 {17.4 - dy} L11.4 {17.4 - dy} Z" fill="#7E868E"/>'
+            f'<ellipse cx="1.6" cy="{14.4 + dy}" rx="1.3" ry="0.4" fill="#6FB6F0"/><ellipse cx="12.4" cy="{14.4 - dy}" rx="1.3" ry="0.4" fill="#6FB6F0"/>')
+person('carrier_a', '#5A8A33', skin='#C68A5E', hair='#2E1E16', legs=1, arm=(11.4, 10.4), hat='straw', extra=yoke(0.4))
+person('carrier_b', '#5A8A33', skin='#C68A5E', hair='#2E1E16', legs=2, arm=(11.4, 10.2), hat='straw', extra=yoke(-0.4))
+rope = lambda y: f'<path d="M12.4 0.6 L12.4 {y}" stroke="#8B6A42" stroke-width="0.5"/><path d="M11 {y} L13.8 {y} L13.4 {y + 3} L11.4 {y + 3} Z" fill="#8B5A2B"/>'
+person('water_a', '#3E86D0', skin='#F0C8A4', hair='#8B5129', legs=0, arm=(12.4, 4.6), dress=True, hat='scarf', extra=rope(10))
+person('water_b', '#3E86D0', skin='#F0C8A4', hair='#8B5129', legs=0, arm=(12.4, 9.6), dress=True, hat='scarf', extra=rope(5))
+
+def dog(name, pose):
+    b = f'<ellipse cx="10" cy="11.2" rx="7" ry="0.8" {SH}/>'
+    legs = 'M5 8 L4 11 M7 8 L7.6 11 M13 8 L12.2 11 M15 8 L16 11' if pose == 0 else 'M5 8 L6 11 M7 8 L6.2 11 M13 8 L14 11 M15 8 L14.2 11'
+    b += f'<path d="{legs}" stroke="#7A4A24" stroke-width="1.3" stroke-linecap="round"/>'
+    b += '<path d="M3.6 6 Q 1 3.6 1.8 2.2" stroke="#A86A34" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+    b += '<ellipse cx="9.6" cy="6.6" rx="6.4" ry="2.6" fill="#A86A34"/><ellipse cx="10" cy="7.8" rx="4" ry="1.2" fill="#E8D2B0"/>'
+    b += '<circle cx="16.4" cy="4.8" r="2.6" fill="#A86A34"/><ellipse cx="18.8" cy="5.6" rx="1.6" ry="1.1" fill="#C68A4E"/><circle cx="19.9" cy="5.3" r="0.5" fill="#1E140C"/>'
+    b += '<path d="M15 2.8 L14.2 5.6 L15.8 4.8 Z" fill="#7A4A24"/><circle cx="17.2" cy="4.2" r="0.45" fill="#1E140C"/><path d="M14.6 6.4 L17.4 7" stroke="#E5432F" stroke-width="0.8"/>'
+    svg(name, 21, 12, b)
+dog('dog_a', 0); dog('dog_b', 1)
+
+def cow(name, graze):
+    b = f'<ellipse cx="14" cy="17.4" rx="11" ry="1.1" {SH}/>'
+    for x in (6, 9, 18, 21): b += f'<rect x="{x}" y="11" width="2.2" height="6.2" rx="0.6" fill="#EDE6DA"/><rect x="{x}" y="16.2" width="2.2" height="1" fill="#3A2E22"/>'
+    b += '<path d="M3.6 7 Q 1.6 10 2.4 13" stroke="#EDE6DA" stroke-width="0.9" fill="none"/><circle cx="2.4" cy="13.2" r="0.8" fill="#3A2E22"/>'
+    b += '<rect x="3.6" y="5" width="20" height="8" rx="3.6" fill="#F4EFE6"/>'
+    b += '<path d="M7 5.2 Q 9.4 8.6 12.6 6.4 Q 13.4 9.6 10 11 Q 7 10.4 6 8 Z" fill="#3A2E22"/><path d="M16 9 Q 19 7.6 20.4 10.6 Q 18 12.6 16 11.4 Z" fill="#3A2E22"/>'
+    b += '<ellipse cx="13" cy="12.6" rx="2.6" ry="1" fill="#F2B6B0"/>'
+    hx, hy = (25.4, 11.6) if graze else (25.2, 5.4)
+    b += f'<path d="M22 6 L{hx - 1.6} {hy - 0.6} L{hx - 1} {hy + 2.6} L22 10 Z" fill="#F4EFE6"/>'
+    b += f'<rect x="{hx - 2.4}" y="{hy - 2.4}" width="5" height="5" rx="1.8" fill="#F4EFE6"/><rect x="{hx - 0.4}" y="{hy + 0.6}" width="3.4" height="2.6" rx="1.2" fill="#F2B6B0"/>'
+    b += f'<circle cx="{hx}" cy="{hy - 0.6}" r="0.5" fill="#1E140C"/><path d="M{hx - 2.2} {hy - 2.4} L{hx - 3.4} {hy - 4} M{hx + 0.6} {hy - 2.4} L{hx + 1.4} {hy - 4}" stroke="#D9C9A8" stroke-width="0.8" stroke-linecap="round"/>'
+    svg(name, 29, 19, b)
+cow('cow_a', False); cow('cow_b', True)
+
+def sheep(name, graze):
+    b = f'<ellipse cx="9" cy="12.6" rx="7" ry="0.9" {SH}/>'
+    for x in (5, 7.4, 11, 13.4): b += f'<rect x="{x}" y="8" width="1.3" height="4.4" fill="#3A2E22"/>'
+    for cx, cy, r in ((5, 6.6, 2.6), (8, 5.4, 3), (11.4, 5.6, 2.9), (13.6, 7, 2.4), (8.6, 8, 2.8), (5.6, 8.4, 2.2), (12, 8.4, 2.4)):
+        b += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#F7F5F0"/>'
+    hx, hy = (17, 9.2) if graze else (16.6, 4.6)
+    b += f'<ellipse cx="{hx}" cy="{hy}" rx="2" ry="1.7" fill="#3A2E22"/><ellipse cx="{hx - 1.2}" cy="{hy - 1.2}" rx="1.1" ry="0.6" transform="rotate(-30 {hx - 1.2} {hy - 1.2})" fill="#3A2E22"/><circle cx="{hx + 0.6}" cy="{hy - 0.4}" r="0.4" fill="#FFFFFF"/>'
+    svg(name, 19, 13, b)
+sheep('sheep_a', False); sheep('sheep_b', True)
+
 def chicken(name, peck):
     b = f'<ellipse cx="5.4" cy="9.2" rx="3.6" ry="0.7" {SH}/><path d="M4.6 7.6 L4.2 9.2 M6 7.6 L6.4 9.2" stroke="#E0A030" stroke-width="0.6" stroke-linecap="round"/>'
     b += '<path d="M1 3.6 L2.6 5 L1.2 6.4 Z" fill="#E8E2D6"/><ellipse cx="5" cy="5.6" rx="3.6" ry="2.4" fill="#FFFFFF"/><ellipse cx="4.6" cy="5.6" rx="1.8" ry="1.1" fill="#ECE6DA"/>'

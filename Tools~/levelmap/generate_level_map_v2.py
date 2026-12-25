@@ -62,7 +62,7 @@ for w in WORLDS:
     x, y = P[w['first'] - 1]; sx = 16 if x > 206 else W - 176
     SIGNS.append({'x': sx, 'y': y - 110, 'w': 160, 'h': 80, 'side': 'left' if x > 206 else 'right'})
 
-LAKES = []; OBST = []; CURZ = [0]
+LAKES = []; OBST = []; CURZ = [0]; PROPS = []
 def in_lake(x, y, pad):
     return any(((x - lx) / (rx + pad)) ** 2 + ((y - ly) / (ry + pad)) ** 2 < 1 for lx, ly, rx, ry, ice, z in LAKES)
 # clearings kept free for Sheru (worlds.json 'clearings', units up from the map bottom)
@@ -87,6 +87,7 @@ def tree(x, y, s):
     if in_clearing(x, y): return
     OBST.append((x, y - s * 0.1, s * 0.45))
     d, m, l = random.choice(LEAF); r = s * 0.3
+    PROPS.append({'k': 'tree', 'x': round(x, 1), 'y': round(y, 1), 's': round(s, 1), 'c': [d, m, l], 'z': CURZ[0]})
     o = f'<ellipse cx="{x+s*0.08:.0f}" cy="{y+s*0.5:.0f}" rx="{s*0.5:.0f}" ry="{s*0.13:.0f}" fill="rgba(30,40,10,0.25)"/>'
     o += f'<path d="M {x-s*0.05:.0f} {y+s*0.52:.0f} L {x-s*0.03:.0f} {y+s*0.05:.0f} L {x+s*0.04:.0f} {y+s*0.05:.0f} L {x+s*0.06:.0f} {y+s*0.52:.0f} Z" fill="#6B4423"/>'
     for cx, cy, k in [(-0.22, 0.02, 0.85), (0.22, 0.0, 0.85), (0, -0.18, 1.0), (-0.1, 0.1, 0.8), (0.12, 0.12, 0.8)]:
@@ -101,6 +102,7 @@ def pine(x, y, s, snow=False):
     if in_clearing(x, y): return
     OBST.append((x, y, s * 0.36))
     lt, dk = ('#4C8B52', '#2D5E37') if not snow else ('#5C8C70', '#3B6550')
+    PROPS.append({'k': 'pine', 'x': round(x, 1), 'y': round(y, 1), 's': round(s, 1), 'snow': snow, 'z': CURZ[0]})
     o = f'<ellipse cx="{x+s*0.1:.0f}" cy="{y+s*0.5:.0f}" rx="{s*0.36:.0f}" ry="{s*0.09:.0f}" fill="rgba(30,40,10,0.25)"/><rect x="{x-s*0.04:.0f}" y="{y+s*0.32:.0f}" width="{s*0.08:.0f}" height="{s*0.2:.0f}" fill="#5E3B1E"/>'
     for k in range(5):
         f = k / 4; w = s * (0.4 - 0.27 * f); bot = y + s * (0.38 - 0.2 * k); top = bot - s * 0.34
@@ -113,10 +115,12 @@ def bush(x, y, s):
     if in_clearing(x, y): return
     OBST.append((x, y, s * 0.7))
     d, m, l = random.choice(LEAF)
+    PROPS.append({'k': 'bush', 'x': round(x, 1), 'y': round(y, 1), 's': round(s, 1), 'c': [d, m, l], 'z': CURZ[0]})
     S.append(f'<ellipse cx="{x:.0f}" cy="{y+s*0.35:.0f}" rx="{s*0.7:.0f}" ry="{s*0.15:.0f}" fill="rgba(30,40,10,0.2)"/><circle cx="{x-s*0.35:.0f}" cy="{y+s*0.1:.0f}" r="{s*0.32:.0f}" fill="{d}"/><circle cx="{x+s*0.35:.0f}" cy="{y+s*0.1:.0f}" r="{s*0.3:.0f}" fill="{d}"/><circle cx="{x:.0f}" cy="{y-s*0.05:.0f}" r="{s*0.4:.0f}" fill="{m}"/><circle cx="{x-s*0.1:.0f}" cy="{y-s*0.18:.0f}" r="{s*0.16:.0f}" fill="{l}"/>')
 
 def grass(x, y):
     if in_clearing(x, y): return
+    PROPS.append({'k': 'grass', 'x': round(x, 1), 'y': round(y, 1), 'z': CURZ[0]})
     S.append(f'<path d="M {x-4:.0f} {y:.0f} l -2 -7 M {x:.0f} {y:.0f} l 0 -9 M {x+4:.0f} {y:.0f} l 2 -7" stroke="#4E8A3C" stroke-width="1.6" stroke-linecap="round"/>')
 
 def lake(x, y, rx, ry, ice=False):
@@ -139,22 +143,26 @@ def lake(x, y, rx, ry, ice=False):
     else: S.append(f'<path d="M {x-rx*0.45:.0f} {y-ry*0.15:.0f} q 6 -5 12 0 t 12 0 M {x+rx*0.05:.0f} {y+ry*0.3:.0f} q 6 -5 12 0 t 12 0" fill="none" stroke="#E4F4F8" stroke-width="2" stroke-linecap="round"/>')
 
 def reeds(x, y):
+    PROPS_REEDS.append((x, y))
     if in_clearing(x, y, 12) or not any(abs(math.hypot((x - lx) / (rx + 14), (y - ly) / (ry + 10)) - 0.92) < 0.25 for lx, ly, rx, ry, ice, z in LAKES): return
     S.append(''.join(f'<path d="M {x+d:.0f} {y:.0f} q {d/3:.0f} -10 {d/2:.0f} -18" fill="none" stroke="#5E8C4A" stroke-width="2.5" stroke-linecap="round"/>' for d in (-6, 0, 6)))
 
 def rock(x, y, s):
     if in_clearing(x, y, s): return
     OBST.append((x, y, s))
+    PROPS.append({'k': 'rock', 'x': round(x, 1), 'y': round(y, 1), 's': round(s, 1), 'z': CURZ[0]})
     S.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{s:.0f}" ry="{s*0.65:.0f}" fill="#A3A9AF"/><ellipse cx="{x-s*0.25:.0f}" cy="{y-s*0.2:.0f}" rx="{s*0.45:.0f}" ry="{s*0.25:.0f}" fill="#C2C7CC"/>')
 
 def cactus(x, y, s):
     if in_clearing(x, y - s * 0.5, s * 0.5): return
     OBST.append((x, y - s * 0.5, s * 0.45))
+    PROPS.append({'k': 'cactus', 'x': round(x, 1), 'y': round(y, 1), 's': round(s, 1), 'z': CURZ[0]})
     S.append(f'<g fill="#5E9E58"><rect x="{x-s*0.12:.0f}" y="{y-s:.0f}" width="{s*0.24:.0f}" height="{s:.0f}" rx="{s*0.12:.0f}"/><rect x="{x-s*0.42:.0f}" y="{y-s*0.7:.0f}" width="{s*0.18:.0f}" height="{s*0.4:.0f}" rx="{s*0.09:.0f}"/><rect x="{x-s*0.42:.0f}" y="{y-s*0.38:.0f}" width="{s*0.34:.0f}" height="{s*0.14:.0f}" rx="{s*0.07:.0f}"/><rect x="{x+s*0.24:.0f}" y="{y-s*0.85:.0f}" width="{s*0.18:.0f}" height="{s*0.45:.0f}" rx="{s*0.09:.0f}"/><rect x="{x+s*0.08:.0f}" y="{y-s*0.5:.0f}" width="{s*0.34:.0f}" height="{s*0.14:.0f}" rx="{s*0.07:.0f}"/></g>')
 
 def mesa(x, y, w, h):
     if in_clearing(x, y - h * 0.5, w * 0.5): return
     OBST.append((x, y - h * 0.5, w * 0.5))
+    PROPS.append({'k': 'mesa', 'x': round(x, 1), 'y': round(y, 1), 'w': round(w, 1), 'h': round(h, 1), 'z': CURZ[0]})
     S.append(f'<polygon points="{x-w/2:.0f},{y:.0f} {x+w/2:.0f},{y:.0f} {x+w*0.36:.0f},{y-h:.0f} {x-w*0.36:.0f},{y-h:.0f}" fill="#D48A52"/><rect x="{x-w*0.4:.0f}" y="{y-h*0.6:.0f}" width="{w*0.8:.0f}" height="{h*0.12:.0f}" fill="#C0743F"/><rect x="{x-w*0.44:.0f}" y="{y-h*0.3:.0f}" width="{w*0.88:.0f}" height="{h*0.1:.0f}" fill="#C0743F"/>')
 
 def free_x(y, margin=70, w=0):
@@ -187,6 +195,7 @@ def ridge(base, h0, h1, light, shade, snowline):
         w = random.uniform(120, 190); h = random.uniform(h0, h1); peaks.append((x + w / 2, w, h)); x += w * random.uniform(0.5, 0.7)
     for cx, w, h in peaks:
         top = (cx + random.uniform(-10, 10), base - h); L = (cx - w / 2, base); R = (cx + w / 2, base)
+        PROPS.append({'k': 'peak', 'x': round(top[0], 1), 'y': round(base, 1), 'w': round(w, 1), 'h': round(h, 1), 'light': light, 'shade': shade, 'snowline': snowline, 'z': CURZ[0]})
         sh1 = (cx - w * 0.2, base - h * 0.55); sh2 = (cx + w * 0.15, base - h * 0.6)
         S.append(f'<polygon points="{L[0]:.0f},{L[1]:.0f} {sh1[0]:.0f},{sh1[1]:.0f} {top[0]:.0f},{top[1]:.0f} {sh2[0]:.0f},{sh2[1]:.0f} {R[0]:.0f},{R[1]:.0f}" fill="{light}"/>')
         S.append(f'<polygon points="{top[0]:.0f},{top[1]:.0f} {top[0]+w*0.05:.0f},{base-h*0.45:.0f} {cx+w*0.02:.0f},{base:.0f} {R[0]:.0f},{R[1]:.0f} {sh2[0]:.0f},{sh2[1]:.0f}" fill="{shade}"/>')
@@ -204,10 +213,12 @@ def treeline(base, snow=False):
         pine(x, base - 14 + random.uniform(-6, 6), random.uniform(26, 36), snow); x += random.uniform(12, 20)
 
 def meadow(y1, y2, c1, c2, op=1):
+    PROPS.append({'k': 'meadow', 'y1': round(y1, 1), 'y2': round(y2, 1), 'c1': c1, 'c2': c2, 'op': op, 'z': CURZ[0]})
     gid = f'm{len(S)}'
     S.append(f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}" stop-opacity="{op}"/></linearGradient></defs><rect x="0" y="{y1:.0f}" width="{W}" height="{y2-y1:.0f}" fill="url(#{gid})"/>')
 
 BRIDGES = []
+PROPS_REEDS = []
 def pond(t, b, rx=58, ry=26):
     for k in range(400):
         y = random.uniform(t + 120, b - 120)
@@ -301,6 +312,7 @@ for z, w in enumerate(WORLDS):
 
 VILLAGES = []
 def cottage(x, yb, w, h, wall, roof, snow):
+    PROPS.append({'k': 'house', 'x': round(x, 1), 'y': round(yb, 1), 'w': w, 'h': h, 'wall': wall, 'roof': roof, 'snow': snow, 'z': CURZ[0]})
     rh = h * 0.8
     o = f'<ellipse cx="{x + w * 0.1:.1f}" cy="{yb + 1.5:.1f}" rx="{w * 0.62:.1f}" ry="{w * 0.12:.1f}" fill="rgba(30,30,10,0.28)"/>'
     o += f'<rect x="{x - w / 2:.1f}" y="{yb - h:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{wall}"/>'
@@ -324,10 +336,11 @@ def village(z, lv, side, theme):
     b = (150 + (lv - 1) * SP) - 30
     vb = b - 90
     x0 = 244 if side == 'right' else 8
+    PROPS.append({'k': 'village', 'x': x0, 'y': round(H - vb, 1), 'theme': theme, 'z': z})
     X = lambda u: x0 + u
     Y = lambda v: H - (vb + v)
     ground = {'snow': ('#D5DDE6', '#E3E9F0'), 'canyon': ('#E2BE88', '#ECCD9C')}.get(theme, ('#CFB27A', '#DDC38E'))
-    S.append(f'<ellipse cx="{X(80):.1f}" cy="{Y(84):.1f}" rx="80" ry="54" fill="{ground[0]}"/><ellipse cx="{X(80):.1f}" cy="{Y(86):.1f}" rx="70" ry="45" fill="{ground[1]}"/>')
+    S.append(f'<ellipse cx="{X(80):.1f}" cy="{Y(150):.1f}" rx="82" ry="128" fill="{ground[0]}"/><ellipse cx="{X(80):.1f}" cy="{Y(150):.1f}" rx="72" ry="118" fill="{ground[1]}"/>')
     # garden
     S.append(f'<rect x="{X(98):.1f}" y="{Y(62):.1f}" width="52" height="32" rx="3" fill="#8B5A2B"/>' + ''.join(
         f'<rect x="{X(101):.1f}" y="{Y(58 - r * 8):.1f}" width="46" height="2.6" fill="#6E4520"/>' + ''.join(f'<circle cx="{X(104 + c * 8):.1f}" cy="{Y(57.5 - r * 8):.1f}" r="2.4" fill="{"#5EA243" if (r + c) % 3 else "#E5603A"}"/>' for c in range(6)) for r in range(4)))
@@ -335,8 +348,10 @@ def village(z, lv, side, theme):
     roofs = ['#C0503A', '#3F7FB8', '#7A9A3A', '#B5652B', '#8E5BBF']
     random.shuffle(walls); random.shuffle(roofs)
     chims = []
-    for i, (u, v, w, h) in enumerate([(92, 128, 52, 34), (30, 118, 46, 30), (142, 104, 36, 28)]):
-        cx, cy = cottage(X(u), Y(v), w, h, walls[i], roofs[i], theme == 'snow')
+    walls = walls + walls; roofs = roofs + roofs
+    # six cottages: the upper row first (further back), then the front row
+    for i, (u, v, w, h) in enumerate([(86, 250, 50, 34), (28, 236, 44, 30), (140, 230, 38, 28), (92, 128, 52, 34), (30, 118, 46, 30), (142, 104, 36, 28)]):
+        cx, cy = cottage(X(u), Y(v), w, h, walls[i], roofs[(i + 2) % len(roofs)], theme == 'snow')
         chims.append({'x': round(cx, 1), 'y': round(H - cy, 1)})
     # well
     wx, wy = X(70), Y(66)
@@ -356,12 +371,41 @@ def village(z, lv, side, theme):
     for v in (20, 15):
         o += f'<line x1="{X(4):.1f}" y1="{Y(v):.1f}" x2="{X(70):.1f}" y2="{Y(v):.1f}" stroke="#A0703C" stroke-width="1.6"/><line x1="{X(92):.1f}" y1="{Y(v):.1f}" x2="{X(158):.1f}" y2="{Y(v):.1f}" stroke="#A0703C" stroke-width="1.6"/>'
     S.append(o)
+    # the animal pen (cows and sheep) and two haystacks
+    o = ''
+    for u in range(100, 158, 9):
+        for v in (162, 208): o += f'<rect x="{X(u) - 1.1:.1f}" y="{Y(v + 8):.1f}" width="2.2" height="9" fill="#8B5A2B"/>'
+    for v in range(162, 210, 9):
+        for u in (100, 156): o += f'<rect x="{X(u) - 1.1:.1f}" y="{Y(v + 8):.1f}" width="2.2" height="9" fill="#8B5A2B"/>'
+    for hx, hy in ((20, 192), (40, 200)):
+        o += f'<ellipse cx="{X(hx):.1f}" cy="{Y(hy):.1f}" rx="9" ry="7" fill="#E2C25A"/>'
+    S.append(o)
     P_ = lambda u, v: {'x': round(X(u), 1), 'y': round(vb + v, 1)}
-    actors = [dict(kind='walker1', range=26, **P_(80, 100)), dict(kind='walker2', range=16, **P_(52, 48)),
-              dict(kind='farmer', range=0, **P_(124, 44)), dict(kind='wood', range=0, flip=True, **P_(48, 80)),
-              dict(kind='kid', range=8, **P_(96, 64)), dict(kind='waver', range=0, **P_(92, 120)),
-              dict(kind='chicken', range=6, **P_(18, 40)), dict(kind='chicken', range=6, flip=True, **P_(34, 30))]
-    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width': 160, 'height': 200, 'chimneys': chims, 'actors': actors})
+    def path(*pts): return [round(X(u), 1) if k % 2 == 0 else round(vb + u, 1) for p in pts for k, u in enumerate(p)]
+    actors = [
+        # people strolling between the houses, the well and the garden
+        dict(kind='walker1', range=0, path=path((50, 100), (78, 140), (70, 205), (46, 214), (56, 150)), **P_(50, 100)),
+        dict(kind='walker2', range=0, path=path((110, 96), (84, 150), (92, 214), (120, 150)), **P_(110, 96)),
+        dict(kind='walker3', range=0, path=path((60, 140), (90, 146), (84, 180), (56, 176)), **P_(60, 140)),
+        dict(kind='walker4', range=0, path=path((30, 206), (62, 216), (76, 184), (40, 168)), **P_(30, 206)),
+        dict(kind='carrier', range=0, path=path((84, 62), (104, 38), (126, 38), (100, 56)), **P_(84, 62)),
+        # work
+        dict(kind='water', range=0, flip=True, **P_(84, 66)),
+        dict(kind='farmer', range=0, **P_(124, 44)), dict(kind='farmer', range=0, flip=True, **P_(144, 52)),
+        dict(kind='wood', range=0, flip=True, **P_(48, 80)),
+        dict(kind='waver', range=0, **P_(92, 120)), dict(kind='waver', range=0, **P_(86, 242)),
+        # kids at play
+        dict(kind='kid', range=8, **P_(100, 70)), dict(kind='kid', range=12, **P_(64, 186)),
+        # animals
+        dict(kind='dog', range=0, path=path((40, 120), (112, 118), (120, 190), (40, 196)), **P_(40, 120)),
+        dict(kind='cow', range=10, **P_(116, 176)), dict(kind='cow', range=8, flip=True, **P_(142, 194)),
+        dict(kind='sheep', range=8, **P_(128, 170)), dict(kind='sheep', range=8, flip=True, **P_(148, 182)), dict(kind='sheep', range=6, **P_(110, 198)),
+        dict(kind='chicken', range=6, **P_(18, 40)), dict(kind='chicken', range=6, flip=True, **P_(34, 30)),
+        dict(kind='chicken', range=6, **P_(58, 34)), dict(kind='chicken', range=5, flip=True, **P_(46, 50)),
+        # a flock of birds circling over the village
+        dict(kind='flock', range=46, **P_(80, 240)),
+    ]
+    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width': 160, 'height': 300, 'chimneys': chims, 'actors': actors})
 
 for v in CFG.get('villages', []):
     village(v['world'] - 1, v['level'], v['side'], WORLDS[v['world'] - 1]['theme'])
@@ -373,6 +417,17 @@ for k, (mx, my, i0) in enumerate(BRIDGES):
     TRAIL += f'<defs><clipPath id="lake{k}"><ellipse cx="{mx:.0f}" cy="{my:.0f}" rx="172" ry="56"/></clipPath></defs><g clip-path="url(#lake{k})"><path d="{seg}" fill="none" stroke="rgba(30,60,80,0.25)" stroke-width="34" transform="translate(3 6)"/><path d="{seg}" fill="none" stroke="#6A3E17" stroke-width="32"/><path d="{seg}" fill="none" stroke="#B27A42" stroke-width="25" stroke-dasharray="7 3"/></g>'
 
 BODY = GRAD + ''.join(S) + TRAIL
+# reeds that were really drawn (beside a lake that exists)
+for rx_, ry_ in PROPS_REEDS:
+    if any(abs(math.hypot((rx_ - lx) / (rx + 14), (ry_ - ly) / (ry + 10)) - 0.92) < 0.25 for lx, ly, rx, ry, ice, z in LAKES) and not in_clearing(rx_, ry_, 12):
+        PROPS.append({'k': 'reeds', 'x': round(rx_, 1), 'y': round(ry_, 1)})
+for lx, ly, rx, ry, ice, z in LAKES:
+    PROPS.append({'k': 'lake', 'x': round(lx, 1), 'y': round(ly, 1), 'rx': rx, 'ry': ry, 'ice': ice, 'z': z})
+for mx, my, i0 in BRIDGES:
+    PROPS.append({'k': 'bridge', 'x': round(mx, 1), 'y': round(my, 1), 'i0': i0})
+json.dump({'H': H, 'W': W, 'ground': [{'y': round(y, 1), 'c': c} for y, c in stops], 'trail': [{'x': round(x, 2), 'y': round(y, 2)} for x, y in P],
+           'props': PROPS}, open('out/props.json', 'w'))
+print('props:', len(PROPS))
 os.makedirs('out', exist_ok=True)
 
 def to_png(svg_path, png_path):
