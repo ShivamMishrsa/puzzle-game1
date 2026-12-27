@@ -35,9 +35,10 @@ namespace ColorGateBlast.MapBuilder
         {
             public string k, light, shade, wall, roof, theme, c1, c2;
             public float x, y, s, w, h, rx, ry, snowline, y1, y2, op;
-            public bool snow, ice;
+            public bool snow, ice, dead;
             public int z, i0;
             public string[] c;
+            public float[] pts;       // roads and streams: x, y pairs (svg)
         }
         [Serializable] private class PropsFile { public float H, W; public Stop[] ground; public Pt[] trail; public Prop[] props; }
         [Serializable] private class LMWorld { public int index; public string theme; public float bandBottom, bandHeight; }
@@ -88,6 +89,7 @@ namespace ColorGateBlast.MapBuilder
                     if (p.w <= 0f) { p.w = 160f; p.h = 300f; }
                     villageAreas.Add(p);
                 }
+            BuildLanes();
             lm = JsonUtility.FromJson<LMFile>(File.ReadAllText(Path.Combine(root, cfg.levelMapFile)));
             sinT = Mathf.Sin(cfg.cameraTilt * Mathf.Deg2Rad);
             cosT = Mathf.Cos(cfg.cameraTilt * Mathf.Deg2Rad);
@@ -269,6 +271,7 @@ namespace ColorGateBlast.MapBuilder
             BuildGround(ctx, rootGo.transform, ground);
             meshes.Emit(rootGo.transform);
             BuildWater(ctx, rootGo.transform);
+            BuildCreekWater(ctx, rootGo.transform);
             SetupLighting();
 
             // camera
@@ -426,6 +429,8 @@ namespace ColorGateBlast.MapBuilder
             int tw = Mathf.RoundToInt(lm.designWidth * tpu), th = Mathf.RoundToInt((ctx.y1 - ctx.y0) * tpu);
             Color32[] px = new Color32[tw * th];
             Color trailC = Hex(cfg.trailColor), edgeC = Hex(cfg.trailEdgeColor);
+            List<Lane> ctxLanes = new List<Lane>();
+            foreach (Lane l in lanes) if (LaneInWorld(l, ctx)) ctxLanes.Add(l);
             float hw = cfg.trailHalfWidth;
             for (int j = 0; j < th; j++)
             {
@@ -492,6 +497,26 @@ namespace ColorGateBlast.MapBuilder
                         }
                     }
 
+                    // village roads and gate tracks: packed earth with two wheel ruts and worn grassy edges
+                    foreach (Lane l in ctxLanes)
+                    {
+                        if (l.k == "creek") continue;
+                        float ld = LaneDist(l, x, y, l.hw + 4f);
+                        if (l.dead) ld = Mathf.Min(ld, (new Vector2(x, y) - l.p[l.p.Count - 1]).magnitude * (l.hw / (l.hw + 3.5f)));   // a turning place
+                        if (ld > l.hw + 3f) continue;
+                        Color gr = Sample("Gravel022", x / cfg.pathTile + 0.37f, y / cfg.pathTile);
+                        Color earth = (l.k == "spur" ? Hex("#AE8858") : Hex("#A27B4F"));
+                        string lth = ThemeAt(y);
+                        if (lth == "snow") earth = Hex("#B0A189");
+                        else if (lth == "canyon") earth = Hex("#A06E44");
+                        earth *= 0.82f + 0.24f * Lum(gr) / tex["Gravel022"].mean;
+                        if (l.k == "road" && Mathf.Abs(ld - 2.8f) < 0.9f) earth *= 0.84f;
+                        float en = (Fbm(x / 4f + 7f, y / 4f) - 0.5f) * 2f;
+                        float e = Mathf.InverseLerp(l.hw + 2.5f + en, l.hw - 1f + en, ld);
+                        c = Color.Lerp(c, Color.Lerp(c, earth, 0.55f), Mathf.Clamp01(e * 2f));
+                        if (ld < l.hw - 1f + en) c = earth;
+                    }
+
                     // the trail: packed dirt and gravel, worn edges and two faint wheel ruts
                     float across;
                     float d = TrailDist(x, y, out across);
@@ -506,6 +531,17 @@ namespace ColorGateBlast.MapBuilder
                         Color worn = Color.Lerp(c, edgeC, 0.55f);
                         c = d > hw - 1.5f + edgeNoise ? Color.Lerp(c, worn, e) : dirt;
                         if (d <= hw - 1.5f + edgeNoise && d > hw - 3.5f + edgeNoise) c = Color.Lerp(dirt, worn, 0.35f);
+                    }
+
+                    // streams: a wet sandy bank and the dark water bed (the water itself is a mesh above it)
+                    foreach (Lane l in ctxLanes)
+                    {
+                        if (l.k != "creek") continue;
+                        float ld = LaneDist(l, x, y, l.hw + 5f);
+                        if (ld > l.hw + 4f) continue;
+                        Color shore = l.ice ? Hex("#E8EEF3") : Hex("#B7A77E");
+                        c = Color.Lerp(c, shore, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(l.hw + 4f, l.hw + 0.5f, ld)));
+                        if (ld < l.hw) c = l.ice ? Hex("#C9DCE6") : Hex("#3D6F78");
                     }
 
                     px[j * tw + i] = new Color32((byte)(Mathf.Clamp01(c.r) * 255), (byte)(Mathf.Clamp01(c.g) * 255), (byte)(Mathf.Clamp01(c.b) * 255), 255);
@@ -549,6 +585,13 @@ namespace ColorGateBlast.MapBuilder
                 float dx = (x - l.x) / l.rx, dy = (y - UpY(l.y)) / l.ry;
                 float k = Mathf.Sqrt(dx * dx + dy * dy);
                 if (k < 1.25f) h = Mathf.Lerp(-2.5f, h, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.0f, 1.25f, k)));
+            }
+            foreach (Lane l in lanes)
+            {
+                float ld = LaneDist(l, x, y, l.hw + 12f);
+                if (ld > l.hw + 12f) continue;
+                if (l.k == "creek") h = Mathf.Lerp(-2.5f, h, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(l.hw + 1f, l.hw + 6f, ld)));
+                else h *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(l.hw + 1f, l.hw + 10f, ld));
             }
             return h;
         }
@@ -795,6 +838,202 @@ namespace ColorGateBlast.MapBuilder
             }
         }
 
+        // ------------------------------------------------------------------ village roads and streams
+
+        /// <summary>A road, a gate track or a stream: a polyline in design units (y up) with a half width.</summary>
+        private class Lane { public string k; public List<Vector2> p = new List<Vector2>(); public float hw, x0, x1, y0, y1; public bool ice, dead; }
+        private static readonly List<Lane> lanes = new List<Lane>();
+
+        private static void BuildLanes()
+        {
+            lanes.Clear();
+            foreach (Prop pr in pf.props)
+            {
+                if ((pr.k != "road" && pr.k != "creek" && pr.k != "spur") || pr.pts == null || pr.pts.Length < 4) continue;
+                Lane l = new Lane { k = pr.k, hw = pr.w, ice = pr.ice, dead = pr.dead, x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f };
+                for (int i = 0; i + 1 < pr.pts.Length; i += 2)
+                {
+                    Vector2 q = new Vector2(pr.pts[i], UpY(pr.pts[i + 1]));
+                    l.p.Add(q);
+                    l.x0 = Mathf.Min(l.x0, q.x); l.x1 = Mathf.Max(l.x1, q.x); l.y0 = Mathf.Min(l.y0, q.y); l.y1 = Mathf.Max(l.y1, q.y);
+                }
+                lanes.Add(l);
+            }
+        }
+
+        /// <summary>Distance from a point to the lane's centre line (1e9 when far outside its box).</summary>
+        private static float LaneDist(Lane l, float x, float y, float reach)
+        {
+            if (x < l.x0 - reach || x > l.x1 + reach || y < l.y0 - reach || y > l.y1 + reach) return 1e9f;
+            float best = 1e9f;
+            Vector2 p = new Vector2(x, y);
+            for (int i = 0; i < l.p.Count - 1; i++)
+            {
+                Vector2 a = l.p[i], b = l.p[i + 1];
+                if (Mathf.Max(a.x, b.x) < x - reach || Mathf.Min(a.x, b.x) > x + reach) continue;
+                Vector2 ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+                best = Mathf.Min(best, (p - (a + ab * t)).magnitude);
+            }
+            return best;
+        }
+
+        /// <summary>How far outside the nearest road / stream edge a point is (negative inside one).</summary>
+        private static float LaneEdge(float x, float y, bool creeksOnly = false)
+        {
+            float best = 1e9f;
+            foreach (Lane l in lanes)
+            {
+                if (creeksOnly && l.k != "creek") continue;
+                float d = LaneDist(l, x, y, l.hw + 40f);
+                if (d < 1e8f) best = Mathf.Min(best, d - l.hw);
+            }
+            return best;
+        }
+
+        private static bool LaneInWorld(Lane l, WorldCtx ctx) { return l.y1 + 20f > ctx.y0 && l.y0 - 20f < ctx.y1; }
+
+        /// <summary>A box standing on the map: centre and direction in design units (y up), heights above the ground.</summary>
+        private static void MapBox(Meshes m, Color c, Vector2 centre, Vector2 dir, float len, float wid, float h0, float h1)
+        {
+            Vector2 d = dir.normalized * (len * 0.5f), n = new Vector2(-dir.y, dir.x).normalized * (wid * 0.5f);
+            Vector2[] q = { centre - d - n, centre + d - n, centre + d + n, centre - d + n };
+            Vector3[] lo = new Vector3[4], hi = new Vector3[4];
+            for (int i = 0; i < 4; i++) { lo[i] = W3(q[i].x, q[i].y, h0); hi[i] = W3(q[i].x, q[i].y, h1); }
+            Color top = Quantize(c * 1.06f);
+            m.Tri2(top, hi[0], hi[1], hi[2]); m.Tri2(top, hi[0], hi[2], hi[3]);
+            for (int i = 0; i < 4; i++)
+            {
+                int j = (i + 1) % 4;
+                Color side = Quantize(c * (i % 2 == 0 ? 0.86f : 0.74f));
+                m.Tri2(side, lo[i], lo[j], hi[j]); m.Tri2(side, lo[i], hi[j], hi[i]);
+            }
+        }
+
+        /// <summary>A wooden bridge carrying a path of half width hw over a stream: planks across, a rail and posts each side.</summary>
+        private static void PlankBridge(Meshes m, List<Vector2> path, float hw, Lane creek)
+        {
+            float span = creek.hw + 4.5f;
+            int count = 0;
+            for (int i = 0; i < path.Count - 1; i++)
+            {
+                Vector2 p = path[i];
+                float d = LaneDist(creek, p.x, p.y, span + 2f);
+                if (d > span) continue;
+                Vector2 t = (path[i + 1] - p).normalized;
+                Vector2 nrm = new Vector2(-t.y, t.x);
+                float arch = 1.2f * (1f - (d / span) * (d / span));
+                float top = 1.4f + arch;
+                rng = new System.Random(PosSeed(p.x, p.y, "plank"));
+                MapBox(m, Hex("#B27A42") * R(0.86f, 1.08f), p, nrm, hw * 2f + 4f, 1.7f, top - 0.9f, top);
+                if (count % 3 == 0)
+                    foreach (float side in new[] { -1f, 1f })
+                    {
+                        Vector2 q = p + nrm * side * (hw + 1.6f);
+                        MapBox(m, Hex("#6A4222"), q, t, 1.4f, 1.4f, -1.5f, top + 4.2f);
+                    }
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    Vector2 q = p + nrm * side * (hw + 1.6f);
+                    MapBox(m, Hex("#7A4E2A"), q, t, (path[i + 1] - p).magnitude + 0.4f, 1.1f, top + 3f, top + 4.1f);
+                }
+                count++;
+            }
+        }
+
+        private static List<Vector2> Densify(List<Vector2> pts, float step)
+        {
+            List<Vector2> o = new List<Vector2>();
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                int n = Mathf.Max(1, Mathf.CeilToInt((pts[i + 1] - pts[i]).magnitude / step));
+                for (int k = 0; k < n; k++) o.Add(Vector2.Lerp(pts[i], pts[i + 1], k / (float)n));
+            }
+            o.Add(pts[pts.Count - 1]);
+            return o;
+        }
+
+        /// <summary>Bridges where the trail and the village tracks cross a stream, and reeds and stones along its banks.</summary>
+        private static void LaneProps(WorldCtx ctx, Meshes m)
+        {
+            foreach (Lane c in lanes)
+            {
+                if (c.k != "creek" || !LaneInWorld(c, ctx)) continue;
+                List<Vector2> near = new List<Vector2>();
+                foreach (Vector2 tp in trail) if (tp.y > c.y0 - 40f && tp.y < c.y1 + 40f) near.Add(tp);
+                if (near.Count > 1) PlankBridge(m, Densify(near, 1.6f), cfg.trailHalfWidth, c);
+                foreach (Lane r in lanes)
+                    if ((r.k == "road" || r.k == "spur") && LaneInWorld(r, ctx)) PlankBridge(m, Densify(r.p, 1.6f), r.hw, c);
+                if (c.ice) continue;
+                List<Vector2> d = Densify(c.p, 5f);
+                for (int i = 1; i < d.Count - 1; i++)
+                {
+                    rng = new System.Random(PosSeed(d[i].x, d[i].y, "bank"));
+                    if (rng.NextDouble() > 0.3) continue;
+                    Vector2 t = (d[i + 1] - d[i - 1]).normalized, nrm = new Vector2(-t.y, t.x) * (rng.NextDouble() < 0.5 ? -1f : 1f);
+                    Vector2 q = d[i] + nrm * (c.hw + R(0.5f, 2.5f));
+                    float across;
+                    if (q.x < 6 || q.x > lm.designWidth - 6 || TrailDist(q.x, q.y, out across) < cfg.trailHalfWidth + 10f) continue;
+                    bool nearTrack = false;
+                    foreach (Lane r in lanes) if (r.k != "creek" && LaneDist(r, q.x, q.y, 20f) < r.hw + 12f) nearTrack = true;
+                    if (nearTrack) continue;
+                    if (rng.NextDouble() < 0.6) Reeds(m, q.x, q.y);
+                    else Rock(ctx, m, q.x, q.y, R(2.5f, 4.5f));
+                }
+            }
+        }
+
+        private static void BuildCreekWater(WorldCtx ctx, Transform parent)
+        {
+            foreach (Lane c in lanes)
+            {
+                if (c.k != "creek" || !LaneInWorld(c, ctx)) continue;
+                List<Vector2> d = Densify(c.p, 3f);
+                foreach (bool foam in new[] { false, true })
+                {
+                    List<Vector3> v = new List<Vector3>();
+                    List<int> t = new List<int>();
+                    for (int i = 0; i < d.Count; i++)
+                    {
+                        Vector2 tg = (d[Mathf.Min(d.Count - 1, i + 1)] - d[Mathf.Max(0, i - 1)]).normalized, n = new Vector2(-tg.y, tg.x);
+                        if (!foam)
+                        {
+                            Vector2 a = d[i] + n * c.hw * 0.97f, b = d[i] - n * c.hw * 0.97f;
+                            v.Add(W3(a.x, a.y, 0.5f)); v.Add(W3(b.x, b.y, 0.5f));
+                        }
+                        else
+                        {
+                            // a light rim along both banks
+                            foreach (float s in new[] { 1f, -1f })
+                            {
+                                Vector2 a = d[i] + n * s * c.hw * 0.86f, b = d[i] + n * s * c.hw;
+                                v.Add(W3(a.x, a.y, 0.55f)); v.Add(W3(b.x, b.y, 0.55f));
+                            }
+                        }
+                    }
+                    int stride = foam ? 4 : 2;
+                    for (int i = 0; i < d.Count - 1; i++)
+                        for (int k = 0; k < stride; k += 2)
+                        {
+                            int a = i * stride + k, b = a + 1, a2 = a + stride, b2 = b + stride;
+                            t.Add(a); t.Add(a2); t.Add(b); t.Add(b); t.Add(a2); t.Add(b2);
+                            t.Add(a); t.Add(b); t.Add(a2); t.Add(b); t.Add(b2); t.Add(a2);
+                        }
+                    Mesh mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
+                    mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+                    Vector3[] nn = new Vector3[v.Count];
+                    for (int i = 0; i < nn.Length; i++) nn[i] = Vector3.up;
+                    mesh.normals = nn;
+                    GameObject go = new GameObject(foam ? "CreekFoam" : "Creek");
+                    go.transform.SetParent(parent, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    MeshRenderer mr = go.AddComponent<MeshRenderer>();
+                    mr.sharedMaterial = foam ? Lit(c.ice ? Hex("#FFFFFF") : Hex("#D9EEF2"), 0.4f) : (c.ice ? Lit(Hex("#D7E8F0"), 0.75f) : Lit(Hex("#4E93AE"), 0.93f));
+                    mr.shadowCastingMode = ShadowCastingMode.Off;
+                }
+            }
+        }
+
         // ------------------------------------------------------------------ props
 
         private static System.Random rng;
@@ -844,6 +1083,7 @@ namespace ColorGateBlast.MapBuilder
             }
             Pebbles(ctx, m);
             Scatter(ctx, m);
+            LaneProps(ctx, m);
         }
 
         /// <summary>Open ground? Checked against the whole map (not just this picture), so every render agrees.</summary>
@@ -853,6 +1093,7 @@ namespace ColorGateBlast.MapBuilder
             if (x < 12 || x > lm.designWidth - 12) return false;
             if (TrailDist(x, y, out across) < trailGap) return false;
             if (InVillage(x, y, pad)) return false;
+            if (LaneEdge(x, y) < pad + 4f || LaneEdge(x, y + 24f) < pad + 2f) return false;
             foreach (Prop l in pf.props) { if (l.k != "lake") continue; float dx = (x - l.x) / (l.rx + pad), dy = (y - UpY(l.y)) / (l.ry + pad); if (dx * dx + dy * dy < 1f) return false; }
             foreach (Prop p in extra) { float dx = x - p.x, dy = y - UpY(p.y); if (dx * dx + dy * dy < (pad + 20) * (pad + 20)) return false; }
             foreach (Prop p in pf.props)
@@ -1008,6 +1249,7 @@ namespace ColorGateBlast.MapBuilder
                 Vector2 q = p + n * (cfg.trailHalfWidth + R(0.5f, 3.5f));
                 bool inWater = false;
                 foreach (Prop l in ctx.lakes) { float dx = (q.x - l.x) / l.rx, dy = (q.y - UpY(l.y)) / l.ry; if (dx * dx + dy * dy < 1.1f) inWater = true; }
+                if (LaneEdge(q.x, q.y, true) < 1.5f) inWater = true;
                 if (inWater) continue;
                 float s = R(0.9f, 2.2f);
                 Blob(m, Hex("#A9A49A") * R(0.8f, 1.05f), W3(q.x, q.y, Gh(ctx, q.x, q.y) + s * 0.2f), new Vector3(s, s * 0.6f, s * 0.8f), q.x + q.y, 0.25f, 0.2f);
@@ -1120,6 +1362,7 @@ namespace ColorGateBlast.MapBuilder
                 float sy = y + t * cosT;
                 bool hit = TrailDist(x, sy, out across) < corridor;
                 if (InVillage(x, sy, 10f)) hit = true;
+                if (LaneEdge(x, sy) < 3f) hit = true;
                 if (hit) { allowed = Mathf.Max(0f, t - 6f); break; }
             }
             return allowed;
