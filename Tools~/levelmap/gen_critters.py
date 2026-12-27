@@ -259,6 +259,81 @@ def chicken(name, peck):
     svg(name, 11, 10, b)
 chicken('chicken_a', False); chicken('chicken_b', True)
 
+# ---------------------------------------------------------------- World 1's village folk (original characters)
+# a big strongman doing squats (front view), two girls rolling laddoos at a sweet stall, twins playing catch, a monkey
+def strongman(name, squat):
+    skin, shorts = '#C68A5E', '#7A2E8E'
+    d = 3 if squat else 0
+    b = f'<ellipse cx="10" cy="25.2" rx="6.4" ry="1" {SH}/>'
+    if squat: b += f'<path d="M7.4 {18 + d} L4.4 21.6 L5.8 24.8 M12.6 {18 + d} L15.6 21.6 L14.2 24.8" stroke="{skin}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    else: b += f'<path d="M7.6 18 L7.2 24.8 M12.4 18 L12.8 24.8" stroke="{skin}" stroke-width="2.6" stroke-linecap="round"/>'
+    b += f'<path d="M5.4 24.6 L8.2 24.6 M11.8 24.6 L14.6 24.6" stroke="#4A3426" stroke-width="1.2" stroke-linecap="round"/>'   # feet
+    b += f'<rect x="5.2" y="{15.2 + d}" width="9.6" height="4.4" rx="1.4" fill="{shorts}"/><rect x="5.2" y="{15.2 + d}" width="9.6" height="1.2" fill="#E8B83A"/>'
+    b += f'<ellipse cx="10" cy="{11.4 + d}" rx="6" ry="5" fill="{skin}"/><ellipse cx="10" cy="{13 + d}" rx="3.6" ry="2.6" fill="#D49A6E"/>'
+    b += f'<path d="M7.6 {9.6 + d} Q 10 {10.8 + d} 12.4 {9.6 + d}" stroke="#A86E46" stroke-width="0.5" fill="none"/>'
+    if squat:   # arms held straight out in front
+        b += f'<path d="M4.6 {10 + d} L0.9 {11 + d} M15.4 {10 + d} L19.1 {11 + d}" stroke="{skin}" stroke-width="2.3" stroke-linecap="round"/>'
+    else:       # flexing both arms
+        b += f'<path d="M4.6 9.6 L1.8 7.4 L2.4 3.4 M15.4 9.6 L18.2 7.4 L17.6 3.4" stroke="{skin}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        b += '<circle cx="2.4" cy="3.2" r="1.3" fill="#B87A50"/><circle cx="17.6" cy="3.2" r="1.3" fill="#B87A50"/>'
+    hy = 4.6 + d
+    b += f'<circle cx="10" cy="{hy}" r="3.1" fill="{skin}"/><path d="M6.9 {hy - 0.4} Q 7.4 {hy - 3.8} 10 {hy - 3.6} Q 12.8 {hy - 3.8} 13.1 {hy - 0.4} Q 10 {hy - 2.4} 6.9 {hy - 0.4} Z" fill="#1E140C"/>'
+    b += f'<circle cx="8.8" cy="{hy + 0.1}" r="0.45" fill="#1E140C"/><circle cx="11.2" cy="{hy + 0.1}" r="0.45" fill="#1E140C"/>'
+    b += f'<path d="M7.8 {hy + 1.5} Q 9 {hy + 0.9} 10 {hy + 1.4} Q 11 {hy + 0.9} 12.2 {hy + 1.5}" stroke="#1E140C" stroke-width="0.8" fill="none" stroke-linecap="round"/>'   # big moustache
+    svg(name, 20, 26, b)
+strongman('strong_a', False); strongman('strong_b', True)
+
+def laddoo_ball(x, y): return f'<circle cx="{x}" cy="{y}" r="1.1" fill="#F2A42E"/><circle cx="{x - 0.3}" cy="{y - 0.3}" r="0.4" fill="#FFD27A"/>'
+braid = '<path d="M4.4 6.4 Q 3 10 4 13.6" stroke="#1E140C" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="4" cy="14" r="0.8" fill="#E5432F"/>'
+bun = '<circle cx="3.9" cy="4.4" r="1.7" fill="#1E140C"/><circle cx="3.6" cy="3.4" r="0.6" fill="#F7F1E7"/>'
+person('laddoo1_a', '#F2B91E', skin='#D9A27A', hair='#1E140C', legs=0, arm=(11.6, 12.6), dress=True, extra=braid + laddoo_ball(12.2, 12.2))
+person('laddoo1_b', '#F2B91E', skin='#D9A27A', hair='#1E140C', legs=0, arm=(12, 11.2), dress=True, extra=braid + laddoo_ball(12.6, 10.8))
+person('laddoo2_a', '#2FA39A', skin='#E8B890', hair='#1E140C', legs=0, arm=(12, 11.4), dress=True, extra=bun + laddoo_ball(12.6, 11))
+person('laddoo2_b', '#2FA39A', skin='#E8B890', hair='#1E140C', legs=0, arm=(11.4, 12.8), dress=True, extra=bun + laddoo_ball(12, 12.4))
+
+def stall():
+    b = f'<ellipse cx="17" cy="29.2" rx="16" ry="1.2" {SH}/>'
+    b += '<rect x="2" y="7" width="1.6" height="21" fill="#7A4A24"/><rect x="30.4" y="7" width="1.6" height="21" fill="#7A4A24"/>'
+    b += '<rect x="3.6" y="9" width="26.8" height="9" fill="rgba(90,50,20,0.35)"/>'          # the shady inside
+    for i in range(8):                                                                       # striped awning
+        b += f'<rect x="{1 + i * 4}" y="4.6" width="4" height="5" fill="{"#E96A8E" if i % 2 == 0 else "#FFF3D6"}"/>'
+        b += f'<circle cx="{3 + i * 4}" cy="9.6" r="2" fill="{"#E96A8E" if i % 2 == 0 else "#FFF3D6"}"/>'
+    b += '<rect x="9" y="0.4" width="16" height="4.4" rx="1" fill="#F2B91E" stroke="#B5652B" stroke-width="0.5"/>'
+    b += '<text x="17" y="3.7" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="3.4" fill="#7A2E10">MITHAI</text>'
+    b += '<rect x="1" y="17" width="32" height="2" rx="0.6" fill="#8B4A22"/><rect x="1.6" y="19" width="30.8" height="9" fill="#B5652B"/>'
+    b += '<path d="M1.6 22 L32.4 22 M1.6 25 L32.4 25" stroke="#9A5426" stroke-width="0.5"/>'
+    b += '<path d="M6 19.4 L6 28 M17 19.4 L17 28 M28 19.4 L28 28" stroke="#9A5426" stroke-width="0.5"/>'
+    for tx in (7, 17, 27):                                                                   # three trays piled with laddoos
+        b += f'<ellipse cx="{tx}" cy="16.8" rx="4.4" ry="1" fill="#D9D2C2"/>'
+        for lx, ly in ((-2.2, 15.6), (0, 15.6), (2.2, 15.6), (-1.1, 13.9), (1.1, 13.9), (0, 12.2)):
+            b += laddoo_ball(tx + lx, ly)
+    svg('stall', 34, 30, b)
+stall()
+
+stripes = ''.join(f'<rect x="4.2" y="{9.8 + k * 1.8}" width="5.8" height="0.8" fill="#FFFFFF"/>' for k in range(3))
+person('twin_a', '#E5432F', skin='#E0B08A', hair='#2E1E16', legs=0, arm=(10.6, 3.6), extra=stripes)
+person('twin_b', '#E5432F', skin='#E0B08A', hair='#2E1E16', legs=1, arm=(11.8, 11), extra=stripes)
+svg('ball', 4, 4, '<circle cx="2" cy="2" r="1.8" fill="#3E86D0"/><path d="M0.4 2 L3.6 2" stroke="#F2B91E" stroke-width="0.7"/>')
+
+def monkey(name, leap):
+    c, face = '#8B5A2B', '#E8C9A0'
+    b = f'<ellipse cx="8" cy="12.4" rx="5" ry="0.7" {SH}/>'
+    if leap:
+        b += f'<path d="M3.6 7 Q 0.6 5 1.4 1.6 Q 2.4 0.4 3.2 1.8" stroke="{c}" stroke-width="0.9" fill="none" stroke-linecap="round"/>'
+        b += f'<path d="M5 8 L1.8 10.4 M6.6 8.4 L3.6 11 M10.4 7.6 L14 5.4 M11.6 7.2 L15 4" stroke="{c}" stroke-width="1.2" stroke-linecap="round"/>'
+        b += f'<ellipse cx="8" cy="7.2" rx="4.4" ry="2.2" fill="{c}" transform="rotate(-14 8 7.2)"/>'
+        hx, hy = 12.6, 3.8
+    else:
+        b += f'<path d="M3 8.6 Q -0.2 7 0.8 3.4 Q 1.8 2 2.8 3.6" stroke="{c}" stroke-width="0.9" fill="none" stroke-linecap="round"/>'
+        b += f'<path d="M4.6 9 L4 12 M6.6 9.4 L6.6 12 M9.6 9.4 L10 12 M11 9 L12 11.6" stroke="{c}" stroke-width="1.2" stroke-linecap="round"/>'
+        b += f'<ellipse cx="7.6" cy="8.4" rx="4.4" ry="2.4" fill="{c}"/>'
+        hx, hy = 12, 5.6
+    b += f'<circle cx="{hx}" cy="{hy}" r="2.4" fill="{c}"/><circle cx="{hx - 1.8}" cy="{hy - 1}" r="0.9" fill="{face}"/>'
+    b += f'<ellipse cx="{hx + 0.7}" cy="{hy + 0.3}" rx="1.6" ry="1.5" fill="{face}"/><circle cx="{hx + 0.9}" cy="{hy - 0.3}" r="0.35" fill="#1E140C"/>'
+    b += f'<path d="M{hx + 0.4} {hy + 1} Q {hx + 1.2} {hy + 1.5} {hx + 1.9} {hy + 0.8}" stroke="#7A4A24" stroke-width="0.35" fill="none"/>'
+    svg(name, 16, 13, b)
+monkey('monkey_a', False); monkey('monkey_b', True)
+
 os.makedirs('critters', exist_ok=True)
 meta = {}
 for name, (w, h, pw, ph, body) in SPR.items():

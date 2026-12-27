@@ -259,6 +259,66 @@
    "name": "chicken_b",
    "w": 11,
    "h": 10
+  },
+  {
+   "name": "strong_a",
+   "w": 20,
+   "h": 26
+  },
+  {
+   "name": "strong_b",
+   "w": 20,
+   "h": 26
+  },
+  {
+   "name": "laddoo1_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "laddoo1_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "laddoo2_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "laddoo2_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "stall",
+   "w": 34,
+   "h": 30
+  },
+  {
+   "name": "twin_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "twin_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "ball",
+   "w": 4,
+   "h": 4
+  },
+  {
+   "name": "monkey_a",
+   "w": 16,
+   "h": 13
+  },
+  {
+   "name": "monkey_b",
+   "w": 16,
+   "h": 13
   }
  ]
 }
