@@ -465,12 +465,30 @@ def village(z, lv, side, theme):
         # and someone (or something) at home
         hx2, hy2 = round(hx - 18, 1), round(H - yb - 10, 1)
         extra = j % 4
+        nl = len(LOTS.get(z, []))
+        if z == 0 and j == nl - 1:
+            # World 1: the sweet shop in front of the nearest cottage, a girl rolling laddoos on each side of it
+            sy = round(H - yb - 14, 1)
+            actors.append({'kind': 'stall', 'range': 0, 'x': round(hx, 1), 'y': sy})
+            actors.append({'kind': 'laddoo1', 'range': 0, 'x': round(hx - 28, 1), 'y': round(sy - 1, 1)})
+            actors.append({'kind': 'laddoo2', 'range': 0, 'flip': True, 'x': round(hx + 28, 1), 'y': round(sy - 1, 1)})
+            continue
+        if z == 0 and j == nl - 2:
+            # World 1: the village strongman doing his squats in the yard
+            actors.append({'kind': 'strong', 'range': 0, 'x': round(hx + 24, 1), 'y': round(H - yb - 8, 1)})
+            continue
         if extra == 0: actors.append({'kind': 'waver', 'range': 0, 'x': hx2, 'y': hy2})
         elif extra == 1:
             actors.append({'kind': 'chicken', 'range': 6, 'x': hx2, 'y': hy2})
             actors.append({'kind': 'chicken', 'range': 5, 'flip': True, 'x': round(hx + 22, 1), 'y': round(hy2 + 2, 1)})
         elif extra == 2: actors.append({'kind': 'kid', 'range': 9, 'x': hx2, 'y': hy2})
         else: actors.append({'kind': 'wood', 'range': 0, 'flip': True, 'x': round(hx + 24, 1), 'y': hy2})
+    if z == 0:
+        # World 1's square: twins playing catch, and a cheeky monkey with a kid chasing it round and round
+        actors.append({'kind': 'ballgame', 'range': 18, **P_(62, 176)})
+        loop = [(35, 150), (90, 160), (86, 212), (50, 206)]
+        actors.append({'kind': 'monkey', 'range': 0, 'path': path(*loop), **P_(*loop[0])})
+        actors.append({'kind': 'chaser', 'range': 0, 'path': path(*(loop[2:] + loop[:2])), **P_(*loop[2])})
     VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width': 160, 'height': 300, 'chimneys': chims, 'actors': actors})
 
 for v in CFG.get('villages', []):
