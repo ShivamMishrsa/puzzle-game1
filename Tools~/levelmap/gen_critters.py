@@ -334,6 +334,107 @@ def monkey(name, leap):
     svg(name, 16, 13, b)
 monkey('monkey_a', False); monkey('monkey_b', True)
 
+# ---------------------------------------------------------------- the village roads and streams
+def wheel(cx, cy, r, rot, rim='#3A2A1E', hub='#C9A26E', spokes=6, tyre=None):
+    b = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{tyre or rim}"/>'
+    if tyre: b += f'<circle cx="{cx}" cy="{cy}" r="{r * 0.62}" fill="{hub}"/>'
+    else: b += f'<circle cx="{cx}" cy="{cy}" r="{r * 0.8}" fill="none" stroke="{hub}" stroke-width="{r * 0.16}"/>'
+    for k in range(spokes):
+        a = math.radians(rot + k * 360 / spokes); rr = r * (0.5 if tyre else 0.8)
+        b += f'<path d="M{cx} {cy} L{cx + math.cos(a) * rr:.2f} {cy + math.sin(a) * rr:.2f}" stroke="{rim if tyre else hub}" stroke-width="{r * 0.13:.2f}"/>'
+    return b + f'<circle cx="{cx}" cy="{cy}" r="{r * 0.18:.2f}" fill="{rim}"/>'
+
+def car(name, body, roof, rot):
+    b = f'<ellipse cx="13" cy="13.2" rx="12" ry="0.9" {SH}/>'
+    b += f'<path d="M1.4 10.6 L1.4 7.4 Q 1.6 5.8 3.4 5.6 L7 5.2 L9.6 1.8 Q 10.2 1.2 11.2 1.2 L18.2 1.2 Q 19.2 1.2 19.8 2 L22.4 5.2 L24 5.6 Q 25.4 6 25.4 7.6 L25.4 10.6 Z" fill="{body}"/>'
+    b += f'<path d="M10.4 2.4 L14.2 2.4 L14.2 5.2 L8.4 5.2 Z" fill="#CFE8F4"/><path d="M15.2 2.4 L18.8 2.4 L21 5.2 L15.2 5.2 Z" fill="#CFE8F4"/>'
+    b += f'<path d="M9.4 1.6 L19.6 1.6" stroke="{roof}" stroke-width="0.9" stroke-linecap="round"/>'
+    b += f'<rect x="1.4" y="8.2" width="24" height="1" fill="rgba(0,0,0,0.15)"/><rect x="13.4" y="6.4" width="1.8" height="0.6" rx="0.3" fill="rgba(0,0,0,0.35)"/>'
+    b += '<rect x="24.2" y="6.4" width="1.4" height="1.4" rx="0.5" fill="#FFE59A"/><rect x="1.2" y="6.6" width="1" height="1.2" rx="0.4" fill="#E5432F"/>'
+    b += '<rect x="0.8" y="10" width="25.2" height="1.2" rx="0.6" fill="#5A5F66"/>'
+    b += wheel(6.4, 10.8, 2.5, rot, rim='#2B2B2E', hub='#C8CDD2', spokes=4, tyre='#2B2B2E') + wheel(19.6, 10.8, 2.5, rot, rim='#2B2B2E', hub='#C8CDD2', spokes=4, tyre='#2B2B2E')
+    svg(name, 26, 14, b)
+car('car_a', '#E5432F', '#B8321F', 0); car('car_b', '#E5432F', '#B8321F', 45)
+car('car2_a', '#3E86D0', '#2C64A0', 0); car('car2_b', '#3E86D0', '#2C64A0', 45)
+
+def bullock(x0, y0, step, c='#EDE6DA', dark='#C9BFAE'):
+    """A humped white bullock facing right, its feet at y0 + 11."""
+    lg = ((2, 0.8), (4, -0.8), (11, -0.8), (13, 0.8)) if step else ((2, -0.6), (4, 0.6), (11, 0.6), (13, -0.6))
+    b = ''.join(f'<path d="M{x0 + x} {y0 + 6} L{x0 + x + d} {y0 + 11}" stroke="{dark}" stroke-width="1.3" stroke-linecap="round"/>' for x, d in lg)
+    b += f'<path d="M{x0 + 0.6} {y0 + 3} Q {x0 - 1.4} {y0 + 6} {x0 - 0.6} {y0 + 8.4}" stroke="{dark}" stroke-width="0.6" fill="none"/>'
+    b += f'<rect x="{x0}" y="{y0 + 1.4}" width="15" height="6" rx="2.8" fill="{c}"/><ellipse cx="{x0 + 11.4}" cy="{y0 + 1}" rx="2.8" ry="2.6" fill="{c}"/><ellipse cx="{x0 + 11.8}" cy="{y0 + 0.4}" rx="1.4" ry="1.2" fill="#FFFFFF" opacity="0.5"/>'
+    b += f'<path d="M{x0 + 14} {y0 + 2.4} L{x0 + 17.6} {y0 + 3.6} L{x0 + 17.2} {y0 + 6.8} L{x0 + 14} {y0 + 6} Z" fill="{c}"/>'
+    b += f'<rect x="{x0 + 16.4}" y="{y0 + 5.6}" width="2.4" height="1.8" rx="0.8" fill="#E8B4A8"/><circle cx="{x0 + 16.6}" cy="{y0 + 4.2}" r="0.45" fill="#1E140C"/>'
+    b += f'<path d="M{x0 + 15} {y0 + 2.8} Q {x0 + 14} {y0 + 1.4} {x0 + 14.8} {y0 + 0.2} M{x0 + 16.6} {y0 + 2.8} Q {x0 + 17.8} {y0 + 1.6} {x0 + 17.4} {y0 + 0.2}" stroke="#A8865A" stroke-width="0.8" fill="none" stroke-linecap="round"/><path d="M{x0 + 13.8} {y0 + 3.4} L{x0 + 13} {y0 + 4.6}" stroke="{dark}" stroke-width="1" stroke-linecap="round"/>'
+    return b
+
+def cart(name, step, rot):
+    b = f'<ellipse cx="21" cy="21.4" rx="20" ry="1" {SH}/>'
+    # the second bullock, a little behind the first
+    b += f'<g opacity="0.92">{bullock(21.4, 8.8, not step, "#D9D1C3", "#B5AB9A")}</g>'
+    b += '<path d="M15 14.4 L24 13" stroke="#7A4A24" stroke-width="1" stroke-linecap="round"/>'                 # the pole
+    b += bullock(20, 10, step)
+    b += '<path d="M33 10.2 L34.6 11.6" stroke="#6B4423" stroke-width="1.1" stroke-linecap="round"/>'           # the yoke
+    # the cart: a wooden bed piled with sacks of grain, one big spoked wheel
+    b += '<rect x="1" y="12.4" width="16" height="2.4" fill="#8B5A2B"/><path d="M1 12.4 L1 9 M17 12.4 L17 9" stroke="#7A4A24" stroke-width="0.9"/>'
+    for sx, sy, c in ((3.2, 9, '#E8D9B0'), (7.4, 8.6, '#D9C48E'), (11.6, 9, '#E8D9B0'), (5.4, 5.8, '#D9C48E'), (9.6, 5.8, '#E8D9B0')):
+        b += f'<rect x="{sx}" y="{sy}" width="4.4" height="3.8" rx="1.4" fill="{c}"/><path d="M{sx + 1} {sy + 0.8} L{sx + 3.4} {sy + 0.8}" stroke="#A88A5A" stroke-width="0.4"/>'
+    b += wheel(8.4, 16.2, 5, rot, rim='#5A3A1E', hub='#A0703C', spokes=8)
+    # the driver, sitting up front with a stick
+    b += '<rect x="14.6" y="7.6" width="4" height="5" rx="1.6" fill="#F7F1E7"/><circle cx="16.6" cy="6" r="2" fill="#B87A50"/>'
+    b += '<path d="M14.6 5.4 Q 16.6 2.6 18.6 5.2 Q 16.6 4.4 14.6 5.4 Z" fill="#E5432F"/><path d="M14.4 5 Q 16.6 3.4 18.8 5" stroke="#F2B91E" stroke-width="0.5" fill="none"/>'
+    b += f'<path d="M18 9.4 L{24 if step else 23.4} {3.6 if step else 4.4}" stroke="#6B4423" stroke-width="0.6" stroke-linecap="round"/><path d="M17.2 12.4 L19.2 15" stroke="#B87A50" stroke-width="1" stroke-linecap="round"/>'
+    svg(name, 42, 22, b)
+cart('cart_a', False, 0); cart('cart_b', True, 22.5)
+
+def cyclist(name, ph):
+    b = f'<ellipse cx="9" cy="19.6" rx="8" ry="0.8" {SH}/>'
+    b += wheel(3.6, 16, 3.3, ph * 30, rim='#2B2B2E', hub='#9AA2AA', spokes=6) + wheel(14.4, 16, 3.3, ph * 30, rim='#2B2B2E', hub='#9AA2AA', spokes=6)
+    b += '<path d="M3.6 16 L7.6 11.4 L13 11.4 L14.4 16 M7.6 11.4 L9 16 L13 11.4 M13 11.4 L12.6 9.4 L14.2 9.2 M7.2 10.6 L8.4 10.6" stroke="#2F9E5A" stroke-width="0.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    px, py = (9 + 1.6 * math.cos(ph * 3.14), 16 + 1.6 * math.sin(ph * 3.14))
+    qx, qy = (9 - 1.6 * math.cos(ph * 3.14), 16 - 1.6 * math.sin(ph * 3.14))
+    b += f'<path d="M7.8 10 L{(7.8 + qx) / 2 + 1.4:.2f} {(10 + qy) / 2 - 0.6:.2f} L{qx:.2f} {qy:.2f}" stroke="#2E4A7A" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.8"/>'
+    b += '<rect x="5.6" y="3.8" width="4.4" height="6.6" rx="1.8" transform="rotate(14 7.8 7)" fill="#F2B91E"/>'
+    b += f'<path d="M7.8 10 L{(7.8 + px) / 2 + 1.6:.2f} {(10 + py) / 2 - 0.8:.2f} L{px:.2f} {py:.2f}" stroke="#3A5A8E" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+    b += '<path d="M9.4 5.4 L13 8.4 L13.6 9.2" stroke="#D9A27A" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+    b += '<circle cx="9.6" cy="2.6" r="2.2" fill="#D9A27A"/><path d="M7.4 2.4 Q 7.8 0 10 0.4 Q 11.6 0.8 11.8 2 Q 9.6 1.4 7.4 2.4 Z" fill="#1E140C"/><circle cx="10.8" cy="2.6" r="0.4" fill="#1E140C"/>'
+    svg(name, 18, 20, b)
+cyclist('cycle_a', 0); cyclist('cycle_b', 1)
+
+def fisher(name, tug):
+    """A man sitting on the bank with a rod; the line hangs down into the water in front of him (below his seat)."""
+    b = f'<ellipse cx="6" cy="14.2" rx="5" ry="0.7" {SH}/>'
+    tip = (19, 4.4) if not tug else (18.6, 6)
+    b += f'<path d="M8.6 9 L{tip[0]} {tip[1]}" stroke="#8B5A2B" stroke-width="0.6" stroke-linecap="round"/>'
+    by = 20.2 if not tug else 20.8
+    b += f'<path d="M{tip[0]} {tip[1]} L{tip[0]} {by}" stroke="rgba(240,240,240,0.9)" stroke-width="0.3"/><circle cx="{tip[0]}" cy="{by}" r="0.7" fill="#E5432F"/>'
+    b += '<path d="M5 13.6 L9.4 13.6 L10.4 16.6" stroke="#4A6A8E" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'   # legs over the edge
+    b += '<rect x="3" y="6.6" width="5" height="7.2" rx="2" fill="#5A8A33"/><path d="M6.4 8.4 L8.8 9.2" stroke="#C68A5E" stroke-width="1.2" stroke-linecap="round"/>'
+    b += '<circle cx="5.8" cy="4.4" r="2.6" fill="#C68A5E"/><ellipse cx="5.8" cy="2.6" rx="4" ry="0.9" fill="#E6C25A"/><path d="M4 2.6 Q 5.8 -0.4 7.6 2.6 Z" fill="#D9B04A"/>'
+    b += '<circle cx="7.2" cy="4.4" r="0.4" fill="#2A1A10"/>'
+    b += '<path d="M0.6 13.4 L3.4 13.4 L3 15 L1 15 Z" fill="#8B6A42"/>'                                            # the bait tin
+    svg(name, 20, 22, b)
+fisher('fisher_a', False); fisher('fisher_b', True)
+
+def washer(name, up):
+    """A woman kneeling at the water's edge, beating the washing on a flat stone."""
+    b = f'<ellipse cx="8" cy="15.4" rx="7" ry="0.8" {SH}/>'
+    b += '<ellipse cx="13.2" cy="14.4" rx="4.4" ry="1.4" fill="#9AA2AA"/><ellipse cx="13" cy="13.8" rx="3.8" ry="0.9" fill="#B5BCC3"/>'   # the stone
+    b += '<path d="M2.6 14.6 L8.4 14.6 L8 11.6 L4 11.6 Z" fill="#C0503A"/>'                                       # kneeling
+    b += '<path d="M4 6.4 L7.6 6.4 L8.6 12.2 L3.4 12.2 Z" fill="#E96A8E"/>'
+    if up:
+        b += '<path d="M6.8 7.4 L9.4 3.8" stroke="#D9A27A" stroke-width="1.2" stroke-linecap="round"/>'
+        b += '<path d="M9 3.6 Q 12.4 1.6 14.6 4.6 Q 12.4 4 10 5.2 Z" fill="#3E86D0"/>'
+    else:
+        b += '<path d="M6.8 7.4 L11.2 11.4" stroke="#D9A27A" stroke-width="1.2" stroke-linecap="round"/>'
+        b += '<path d="M10.6 11.6 Q 13.4 12 16.2 13.2 L 11 13.4 Z" fill="#3E86D0"/>'
+        b += '<circle cx="16.8" cy="11" r="0.5" fill="#BFE3F2"/><circle cx="17.8" cy="12.4" r="0.4" fill="#BFE3F2"/><circle cx="9.8" cy="12" r="0.4" fill="#BFE3F2"/>'
+    b += '<circle cx="5.8" cy="4" r="2.4" fill="#D9A27A"/><path d="M3.4 4.4 Q 3.2 1.4 5.8 1.4 Q 8.2 1.4 8.4 3.6 Q 6.6 2.6 5 3.4 Q 4.2 4.4 4 6 Z" fill="#1E140C"/>'
+    b += '<path d="M3.2 4 Q 3.6 1 5.8 1 Q 8.4 1 8.6 3.6 L 8.6 2.6 Q 5.8 0 3.2 3 Z" fill="#F2B91E"/><circle cx="7.2" cy="4" r="0.4" fill="#1E140C"/>'
+    b += '<path d="M0.8 15 L3 11.6 L4.2 15 Z" fill="#B5823E"/>'                                                     # a basket of washing
+    svg(name, 18, 16, b)
+washer('washer_a', True); washer('washer_b', False)
+
 os.makedirs('critters', exist_ok=True)
 meta = {}
 for name, (w, h, pw, ph, body) in SPR.items():
