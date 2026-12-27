@@ -9,7 +9,9 @@ namespace ColorGateBlast
     /// A village in every world of the level map (the cottages, well, garden and fence are painted into the world art; see
     /// "villages" in map_extras.json). Here the villagers come alive: one strolls across the square, one carries a basket,
     /// a farmer hoes the garden, a woodcutter chops logs, a girl waves from her door, a kid jumps by the well, chickens
-    /// peck about, and smoke curls from every chimney. Only the villages near the screen animate.
+    /// peck about, and smoke curls from every chimney. On the road below the village a bullock cart, a car and a cyclist
+    /// come and go, and by the stream a woman beats the washing on a stone while a man fishes. Only the villages near the
+    /// screen animate.
     /// </summary>
     public sealed partial class MapScreen
     {
@@ -30,6 +32,7 @@ namespace ColorGateBlast
             public System.Random rng;
             public Vector2[] path;     // a walking route (design units), followed in a loop
             public int target;
+            public int fwd = 1;        // vehicles: which way along the road
             public Image[] birds;      // a flock
         }
 
@@ -109,6 +112,12 @@ namespace ColorGateBlast
                 case "stall": f = new[] { "stall" }; break;
                 case "monkey": f = new[] { "monkey_a", "monkey_b" }; break;
                 case "chaser": f = new[] { "kid_a", "kid_b" }; break;
+                case "car": f = new[] { "car_a", "car_b" }; break;
+                case "car2": f = new[] { "car2_a", "car2_b" }; break;
+                case "cart": f = new[] { "cart_a", "cart_b" }; break;
+                case "cycle": f = new[] { "cycle_a", "cycle_b" }; break;
+                case "fisher": f = new[] { "fisher_a", "fisher_b" }; break;
+                case "washer": f = new[] { "washer_a", "washer_b" }; break;
                 case "flock": BuildFlock(world, a, seed); return;
                 case "ballgame": BuildBallGame(world, a, seed); return;
                 default: return;
@@ -123,7 +132,7 @@ namespace ColorGateBlast
             float scale = a.kind == "kid" || a.kind == "chaser" ? VillagerScale * 0.78f : VillagerScale;
             v.img = Img(wildGroup[world], "Villager_" + a.kind, v.frames[0], CritterShade, sz * scale * U, Vector2.zero, Vector2.zero);
             v.rt = v.img.rectTransform;
-            v.rt.pivot = new Vector2(0.5f, 0.04f);       // feet on the ground
+            v.rt.pivot = new Vector2(0.5f, a.kind == "fisher" ? 0.355f : 0.04f);       // feet on the ground (the angler sits on the bank, his line hangs below)
             v.home = v.pos = new Vector2(a.x, a.y);
             v.range = a.range;
             v.dir = a.flip ? -1f : 1f;
@@ -135,6 +144,23 @@ namespace ColorGateBlast
                 for (int i = 0; i < v.path.Length; i++) v.path[i] = new Vector2(a.path[i * 2], a.path[i * 2 + 1]);
                 v.target = 1 % v.path.Length;
                 v.pos = v.path[0];
+            }
+            if (IsVehicle(a.kind))
+            {
+                // waits out of sight at the end of the road, then drives across (they set off at different times)
+                v.state = 0;
+                v.timer = a.kind == "cart" ? VRand(v, 0f, 5f) : a.kind == "cycle" ? VRand(v, 2f, 9f) : VRand(v, 5f, 14f);
+                v.img.enabled = false;
+                if (v.path.Length > 3 && (a.kind == "cart" || (a.kind == "cycle" && v.rng.NextDouble() < 0.5)))
+                {
+                    // the cart (and now and then the cyclist) is already on its way when the map opens
+                    int k = 2 + v.rng.Next(v.path.Length - 3);
+                    v.pos = Vector2.Lerp(v.path[k - 1], v.path[k], (float)v.rng.NextDouble());
+                    v.target = k;
+                    v.state = 1;
+                    v.img.enabled = true;
+                }
+                PlaceVillager(v, v.pos);
             }
             villagers.Add(v);
         }
@@ -210,6 +236,51 @@ namespace ColorGateBlast
 
         private float VRand(Villager v, float lo, float hi) { return lo + (float)v.rng.NextDouble() * (hi - lo); }
 
+        private static bool IsVehicle(string k) { return k == "car" || k == "car2" || k == "cart" || k == "cycle"; }
+
+        /// <summary>
+        /// A cart, car or bicycle on the village road: drives from one end to the other, waits out of sight, and comes back
+        /// the other way. On a road that stops short (range 1) it waits at the end, turns round and drives back.
+        /// </summary>
+        private void Drive(Villager v, float dt, float now)
+        {
+            float speed = v.kind == "cart" ? 7f : v.kind == "cycle" ? 13f : 30f;
+            float ft = v.kind == "cart" ? 0.28f : v.kind == "cycle" ? 0.16f : 0.08f;
+            if (v.state == 0)
+            {
+                // out of sight (or turning round at a dead end)
+                if (v.timer > 0f) return;
+                v.state = 1;
+                v.img.enabled = true;
+            }
+            Vector2 to = v.path[v.target], d = to - v.pos;
+            float step = speed * dt;
+            if (d.magnitude <= step)
+            {
+                v.pos = to;
+                int next = v.target + v.fwd;
+                if (next < 0 || next >= v.path.Length)
+                {
+                    bool deadEnd = v.range > 0f && next >= v.path.Length;
+                    v.fwd = -v.fwd;
+                    v.target = Mathf.Clamp(v.target + v.fwd, 0, v.path.Length - 1);
+                    v.state = 0;
+                    v.timer = deadEnd ? VRand(v, 1.5f, 3f) : v.kind == "cart" ? VRand(v, 3f, 8f) : VRand(v, 6f, 16f);
+                    if (!deadEnd) v.img.enabled = false;
+                    v.img.sprite = v.frames[0];
+                    PlaceVillager(v, v.pos + new Vector2(0f, v.fwd > 0 ? -1.5f : 1.5f));
+                    return;
+                }
+                v.target = next;
+            }
+            else v.pos += d.normalized * step;
+            if (Mathf.Abs(d.x) > 0.2f) v.dir = d.x > 0f ? 1f : -1f;
+            v.img.sprite = v.frames[(int)((now + v.phase) / ft) % 2];
+            // keep to one side of the road each way; a little bump now and then on the ruts
+            float bump = v.kind == "cart" ? Mathf.Abs(Mathf.Sin((now + v.phase) * 3.1f)) * 0.5f : v.kind == "car" || v.kind == "car2" ? Mathf.Abs(Mathf.Sin((now + v.phase) * 9f)) * 0.2f : 0f;
+            PlaceVillager(v, v.pos + new Vector2(0f, (v.fwd > 0 ? -1.5f : 1.5f) + bump));
+        }
+
         private void PlaceVillager(Villager v, Vector2 p)
         {
             v.rt.anchoredPosition = p * U;
@@ -237,6 +308,7 @@ namespace ColorGateBlast
                 Villager v = villagers[i];
                 if (!wildGroup[v.world].gameObject.activeSelf) continue;
                 v.timer -= dt;
+                if (v.path != null && IsVehicle(v.kind)) { Drive(v, dt, now); continue; }
                 if (v.path != null)
                 {
                     float speed = v.kind == "dog" ? 22f : v.kind == "monkey" ? 15f : v.kind == "chaser" ? 13f : v.kind == "walker3" ? 4f : v.kind == "carrier" ? 5f : 6.5f;
@@ -252,6 +324,27 @@ namespace ColorGateBlast
                     case "stall":
                         PlaceVillager(v, v.pos);
                         break;
+
+                    case "fisher":
+                        // sits quietly; now and then a fish nibbles and the rod twitches
+                        if (v.state == 0) { v.img.sprite = v.frames[0]; if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 0.8f, 1.6f); } }
+                        else { v.img.sprite = v.frames[(int)((now + v.phase) / 0.18f) % 2]; if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 3f, 7f); } }
+                        PlaceVillager(v, v.pos);
+                        break;
+
+                    case "washer":
+                    {
+                        // beats the washing on the stone: a lift, a slap... and a rest to wring it out
+                        if (v.state == 0)
+                        {
+                            float cyc = (now + v.phase) % 0.9f;
+                            v.img.sprite = v.frames[cyc < 0.6f ? 0 : 1];
+                            if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 1.2f, 2.5f); }
+                        }
+                        else { v.img.sprite = v.frames[1]; if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 4f, 7f); } }
+                        PlaceVillager(v, v.pos);
+                        break;
+                    }
 
                     case "strong":
                     {
@@ -402,9 +495,13 @@ namespace ColorGateBlast
         /// <summary>Test hook: how many villagers and smoke puffs are moving right now.</summary>
         public string VillageInfo()
         {
-            int on = 0;
-            foreach (Villager v in villagers) if (wildGroup[v.world].gameObject.activeSelf) on++;
-            return villagers.Count + " villagers (" + on + " near the screen), " + puffs.Count + " smoke puffs";
+            int on = 0, driving = 0, vehicles = 0;
+            foreach (Villager v in villagers)
+            {
+                if (wildGroup[v.world].gameObject.activeSelf) on++;
+                if (IsVehicle(v.kind)) { vehicles++; if (v.img.enabled) driving++; }
+            }
+            return villagers.Count + " villagers (" + on + " near the screen), " + puffs.Count + " smoke puffs, " + driving + "/" + vehicles + " vehicles on the road";
         }
     }
 }
