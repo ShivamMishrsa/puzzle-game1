@@ -267,7 +267,8 @@ rep("def clear(x, y, m):\n", '''def _lot_ok(hx, yb, z):
     if y1 < sg['y'] + sg['h'] + 40 and y2 > sg['y'] - 30: return False      # the sign's band (it may stand on either side)
     if any(x1 - 4 < a2 and x2 + 4 > a1 and y1 - 4 < b2 and y2 + 4 > b1 for a1, b1, a2, b2 in CLEARINGS): return False
     for L in LANES:     # nor on a road or a stream (its roof may hide a bit of one behind it, as a real house would)
-        if L['y0'] - 90 < yb < L['y1'] + 90 and any(x1 - L['hw'] - 4 < px < x2 + L['hw'] + 4 and yb - 26 - L['hw'] - 4 < py < y2 + L['hw'] + 3 for px, py in L['dense']): return False
+        reach = 26 if L['k'] == 'creek' else 58      # a roof may hide a bit of the stream, never the road or the track
+        if L['y0'] - 90 < yb < L['y1'] + 90 and any(x1 - L['hw'] - 4 < px < x2 + L['hw'] + 4 and yb - reach - L['hw'] - 4 < py < y2 + L['hw'] + 3 for px, py in L['dense']): return False
     for i, (nx, ny) in enumerate(P, start=1):
         if abs(ny - yb) > 220 or i % 10: continue
         if i % 10 == 0:
@@ -680,6 +681,133 @@ rep("    if style != 'farm': actors = place_square(style, z, x0, vb, X, Y, P_, p
         PROPS.append({'k': 'feat', 'f': 'station', 'x': sx, 'y': sy, 'w': 56, 'h': 18, 'style': style, 'z': z})
         actors.append({'kind': 'guard', 'range': 0, 'x': round(sx - 14, 1), 'y': round(H - sy + 4, 1)})
         actors.append({'kind': 'porter', 'range': 0, 'path': [round(sx + 18, 1), round(H - sy + 4, 1), round(X(81) + 6, 1), round(H - sy + 4, 1), round(X(81) + 6, 1), round(vb + 30, 1), round(X(81) + 6, 1), round(H - sy + 4, 1)], 'x': round(sx + 18, 1), 'y': round(H - sy + 4, 1)})
+""")
+# ---------------------------------------------------------------- nobody walks over a house
+# Every building and tall landmark covers a patch of the picture: its footprint and, up the screen, its walls and roof
+# (the 3D map shows a height h about h/2 further up). No villager may stand inside one (it would look as if standing on
+# the roof); a walk that would cross one goes round it on a grid path, still keeping off the trail and out of the stream.
+rep("    PROPS.append({'k': 'village', 'x': x0, 'y': round(H - vb, 1), 'w': 160, 'h': 300, 'theme': theme, 'style': style, 'z': z})\n",
+    "    PROPS.append({'k': 'village', 'x': x0, 'y': round(H - vb, 1), 'w': 160, 'h': 300, 'theme': theme, 'style': style, 'z': z})\n    p_start = len(PROPS)\n")
+rep("    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width': 160, 'height': 300, 'chimneys': chims, 'actors': actors})\n",
+    "    actors = keep_off_buildings(actors, PROPS[p_start:])\n    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width': 160, 'height': 300, 'chimneys': chims, 'actors': actors})\n")
+rep("def village(z, lv, side, theme):\n", """# (half width, below the base, above the base) of each landmark's patch of the picture, in map units
+FEAT_BOX = {'windmill': (14, 13, 34), 'tower': (27, 3, 72), 'clocktower': (13, 3, 58), 'observatory': (22, 21, 38), 'chapel': (26, 3, 54),
+            'lighthouse': (11, 10, 42), 'watertower': (11, 10, 32), 'ferris': (28, 7, 48), 'carousel': (20, 19, 30), 'crane': (24, 6, 20),
+            'fountain': (12, 12, 12), 'foodstall': (9, 4, 11), 'cafe': (10, 5, 10), 'gramophone': (8, 5, 12), 'wagon': (24, 6, 9), 'boat': (15, 7, 6)}
+EXEMPT = {'blades', 'ferris', 'beam', 'flame', 'jet', 'notes', 'flock', 'gulls', 'crows', 'ballgame', 'stall', 'laddoo1', 'laddoo2', 'strong',
+          'drummer', 'guitar', 'singer', 'sub', 'fisher', 'washer', 'cart', 'car', 'car2', 'cycle', 'bus', 'sleigh', 'camelcart', 'train', 'skater'}
+
+def building_boxes(props):
+    boxes = []   # (x1, x2, y1, y2) in up coordinates
+    for q in props:
+        if q['k'] == 'house':
+            x, base, w, h, b = q['x'], H - q['y'], q['w'], q['h'], q.get('b', 'cottage')
+            tall = {'block': 46, 'shop': 26, 'barn': 1.45 * h, 'tent': 1.1 * h + 5, 'igloo': 0.4 * w, 'hut': 1.62 * h, 'adobe': h + 4, 'dome': h + 5 + 0.3 * w, 'warehouse': 0.8 * h + 4}.get(b, 1.42 * h)
+            half = w * (0.62 if b == 'warehouse' else 0.5) + 5
+            boxes.append((x - half, x + half, base - 3, base + 0.66 * w + 0.5 * tall + 3))
+        elif q['k'] == 'feat':
+            x, base, w, d = q['x'], H - q['y'], q.get('w', 0), q.get('h', 0)
+            f = q['f']
+            if f in FEAT_BOX:
+                hw, lo, hi = FEAT_BOX[f]
+                if f == 'boat': hw = (w or 28) * 0.5 + 2
+                boxes.append((x - hw, x + hw, base - lo, base + hi))
+            elif f == 'market':
+                boxes.append((x - w * 0.5 - 2, x + w * 0.5 + 2, base - d * 0.15 - 4, base + d * 0.13 + 13))
+            elif f in ('stage', 'station'):
+                boxes.append((x - w * 0.5 - 2, x + w * 0.5 + 2, base - d * 0.5 - 2, base + d * 0.5 + 12))
+    return boxes
+
+def keep_off_buildings(actors, props):
+    boxes = building_boxes(props)
+    if not boxes: return actors
+    spur = [L for L in LANES if L['k'] == 'spur']
+    def in_box(x, y, pad=4):
+        return any(x1 - pad < x < x2 + pad and y1 < y < y2 for x1, x2, y1, y2 in boxes)
+    def wet(x, y):   # in the stream, unless on a bridge of the gate track
+        if not near_lane(x, H - y, 2, ('creek',)): return False
+        return not any(_pdist(x, H - y, L['pts']) < 6 for L in spur)
+    def blocked(x, y, trail=True): return in_box(x, y) or x < 4 or x > W - 4 or (trail and segdist(x, H - y) < 13) or wet(x, y)
+    def seg_hits(a, b, test):
+        n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 2))
+        return any(test(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1))
+    def nearest_free(x, y):
+        if not blocked(x, y): return (x, y)
+        for r in range(3, 64, 3):
+            for k in range(16):
+                a = k * math.pi / 8
+                px, py = x + math.cos(a) * r, y + math.sin(a) * r * 0.8
+                if not blocked(px, py): return (round(px, 1), round(py, 1))
+        return (x, y)
+    def plan(a, b):
+        # A* on a 6-unit grid round the buildings, then pulled straight wherever the way is clear (a walk that already
+        # crossed the trail, along the road, may still cross it)
+        crosses = seg_hits(a, b, lambda x, y: segdist(x, H - y) < 13)
+        blk = lambda x, y: blocked(x, y, not crosses)
+        S = 6.0
+        xs0, ys0 = min(a[0], b[0]) - 150, min(a[1], b[1]) - 150
+        nx, ny = int((abs(a[0] - b[0]) + 300) / S) + 1, int((abs(a[1] - b[1]) + 300) / S) + 1
+        P_ = lambda i, j: (xs0 + i * S, ys0 + j * S)
+        free = {}
+        def ok(i, j):
+            if (i, j) not in free: free[(i, j)] = 0 <= i < nx and 0 <= j < ny and not blk(*P_(i, j))
+            return free[(i, j)]
+        si, sj = round((a[0] - xs0) / S), round((a[1] - ys0) / S)
+        gi, gj = round((b[0] - xs0) / S), round((b[1] - ys0) / S)
+        import heapq
+        openh = [(0, si, sj)]; came = {(si, sj): None}; g = {(si, sj): 0}
+        while openh:
+            _, i, j = heapq.heappop(openh)
+            if (i, j) == (gi, gj): break
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1):
+                    if not di and not dj: continue
+                    q = (i + di, j + dj)
+                    if q != (gi, gj) and not ok(*q): continue
+                    if di and dj and not (ok(i + di, j) and ok(i, j + dj)): continue
+                    ng = g[(i, j)] + math.hypot(di, dj)
+                    if ng < g.get(q, 1e9):
+                        g[q] = ng; came[q] = (i, j)
+                        heapq.heappush(openh, (ng + math.hypot(gi - q[0], gj - q[1]), q[0], q[1]))
+        if (gi, gj) not in came: return None
+        cells = []; c = (gi, gj)
+        while c: cells.append(P_(*c)); c = came[c]
+        pts = [a] + cells[::-1][1:-1] + [b]
+        out = [pts[0]]; k = 0
+        while k < len(pts) - 1:
+            m = len(pts) - 1
+            while m > k + 1 and seg_hits(pts[k], pts[m], blk): m -= 1
+            out.append(pts[m]); k = m
+        return [(round(x, 1), round(y, 1)) for x, y in out]
+    fixed = []
+    for a in actors:
+        if a['kind'] in EXEMPT: fixed.append(a); continue
+        if a.get('path'):
+            pts = [(a['path'][i], a['path'][i + 1]) for i in range(0, len(a['path']), 2)]
+            pts = [nearest_free(*p) if in_box(*p) else p for p in pts]
+            loop = pts + [pts[0]]
+            route = [pts[0]]
+            for p0, p1 in zip(loop, loop[1:]):
+                if seg_hits(p0, p1, in_box):
+                    r = plan(p0, p1)
+                    route += (r[1:] if r else [p1])
+                else: route.append(p1)
+            route = route[:-1]            # the walk loops back to its start by itself
+            if any(seg_hits(p0, p1, lambda x, y: in_box(x, y, 0)) for p0, p1 in zip(route, route[1:] + route[:1])):
+                continue                  # no way round: this one stays at home
+            a = dict(a, path=[c for p in route for c in p], x=route[0][0], y=route[0][1])
+        else:
+            rng = a.get('range', 0) or 0
+            if any(in_box(a['x'] + dx, a['y']) for dx in (-rng, 0, rng)):
+                nx_, ny_ = nearest_free(a['x'], a['y'])
+                for _ in range(10):
+                    if not any(in_box(nx_ + dx, ny_) for dx in (-rng, 0, rng)): break
+                    nx_, ny_ = nearest_free(nx_, ny_ - 6)
+                a = dict(a, x=nx_, y=ny_)
+        fixed.append(a)
+    return fixed
+
+def village(z, lv, side, theme):
 """)
 # the weather of every world (shown over the map by the game)
 rep("ex['villages'] = VILLAGES\n", "ex['villages'] = VILLAGES\nex['weather'] = [{'world': v['world'], 'kind': v.get('weather', 'sunny')} for v in CFG.get('villages', [])]\n")
