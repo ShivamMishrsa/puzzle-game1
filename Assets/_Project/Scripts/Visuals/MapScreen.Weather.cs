@@ -61,8 +61,37 @@ namespace ColorGateBlast
         {
             MapWorld mw = mapData.worlds[w];
             float width = mapData.designWidth * U;
-            Image im = Img(wildGroup[w], "WeatherTint", null, c, new Vector2(width, mw.bandHeight * U), Vector2.zero, new Vector2(width * 0.5f, (mw.bandBottom + mw.bandHeight * 0.5f) * U));
+            // a little taller than the world, fading out softly at both ends, so no line shows where the next world begins
+            const float over = 90f;
+            Image im = Img(wildGroup[w], "WeatherTint", SoftBandSprite(), c, new Vector2(width, (mw.bandHeight + over * 2f) * U), Vector2.zero, new Vector2(width * 0.5f, (mw.bandBottom + mw.bandHeight * 0.5f) * U));
             im.raycastTarget = false;
+        }
+
+        private static Sprite softBand;
+
+        /// <summary>Full strength in the middle, fading to nothing over the top and bottom 18%.</summary>
+        private static Sprite SoftBandSprite()
+        {
+            if (softBand != null) return softBand;
+            const int H = 128;
+            Texture2D t = MapTex(4, H);
+            Color32[] px = new Color32[4 * H];
+            for (int y = 0; y < H; y++)
+            {
+                float v = (y + 0.5f) / H, a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Min(v, 1f - v) / 0.18f));
+                for (int x = 0; x < 4; x++) px[y * 4 + x] = new Color(1f, 1f, 1f, a);
+            }
+            t.SetPixels32(px);
+            t.Apply();
+            softBand = Sprite.Create(t, new Rect(0, 0, 4, H), new Vector2(0.5f, 0.5f), 100f);
+            return softBand;
+        }
+
+        /// <summary>Weather thins out over the last stretch of its world, so it never stops at a line.</summary>
+        private float EdgeFade(Particle p)
+        {
+            float lo = bandLo[p.world], hi = bandHi[p.world];
+            return Mathf.Clamp01(Mathf.Min(p.pos.y - lo, hi - p.pos.y) / 90f);
         }
 
         private void Spawn(System.Random r, int w, Fx fx, int n)
@@ -157,6 +186,13 @@ namespace ColorGateBlast
                 if (p.pos.y < lo) p.pos.y += hi - lo;
                 if (p.pos.y > hi) p.pos.y -= hi - lo;
                 p.rt.anchoredPosition = p.pos * U;
+                if (p.fx != Fx.Star && p.fx != Fx.Dust)
+                {
+                    Color c = p.img.color;
+                    c.a = p.alpha * EdgeFade(p);
+                    p.img.color = c;
+                }
+                else { Color c = p.img.color; c.a *= EdgeFade(p); p.img.color = c; }
             }
         }
     }

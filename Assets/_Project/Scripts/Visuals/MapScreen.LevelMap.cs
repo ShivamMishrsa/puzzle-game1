@@ -365,6 +365,8 @@ namespace ColorGateBlast
                 int town = w + 1;
                 bool saved = StoryData.TownSaved(town);
                 worldHaze[w].enabled = town > curTown && !saved;
+                // the haze fades in only where it meets a clear world below; over another hazy world it carries straight on
+                worldHaze[w].sprite = w > 0 && worldHaze[w - 1].enabled ? null : HazeSprite();
                 if (signBadge[w] == null) continue;
                 int n = StoryData.BombsDefused(town);
                 signBadgeText[w].text = saved ? "SAVED" : n + "/10";
