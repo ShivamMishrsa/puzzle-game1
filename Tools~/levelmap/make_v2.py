@@ -18,7 +18,10 @@ rep("def clear(x, y, m):\n    if segdist(x, y) < m: return False\n",
     "# clearings kept free for Sheru (worlds.json 'clearings', units up from the map bottom)\n"
     "CLEARINGS = [(c['x1'], H - c['yTop'], c['x2'], H - c['yBottom']) for c in CFG.get('clearings', [])]\n"
     "def in_clearing(x, y, pad=0):\n"
-    "    return any(a1 - pad < x < a2 + pad and b1 - pad < y < b2 + pad for a1, b1, a2, b2 in CLEARINGS)\n"
+    "    if any(a1 - pad < x < a2 + pad and b1 - pad < y < b2 + pad for a1, b1, a2, b2 in CLEARINGS): return True\n"
+    "    # the village roads and streams too (and the ground just below them, where a tall thing would cover them on screen)\n"
+    "    # (the 3D map stands trees half their size lower down the screen, so look below the spot too)\n"
+    "    return near_lane(x, y, pad + 6) or near_lane(x, y - 28, pad + 4) or near_lane(x, y + 28, pad + 6)\n"
     "def clear(x, y, m):\n    if segdist(x, y) < m: return False\n    if in_lake(x, y, 26): return False\n    if in_clearing(x, y): return False\n")
 # free_x (small lakes, cacti, mesas, rocks) tries again until it is outside every clearing
 rep("def free_x(y, margin=70, w=0):\n",
@@ -31,7 +34,7 @@ rep("def cactus(x, y, s):\n", "def cactus(x, y, s):\n    if in_clearing(x, y - s
 rep("def mesa(x, y, w, h):\n", "def mesa(x, y, w, h):\n    if in_clearing(x, y - h * 0.5, w * 0.5): return\n    OBST.append((x, y - h * 0.5, w * 0.5))\n")
 rep("def lake(x, y, rx, ry, ice=False):\n", "def lake(x, y, rx, ry, ice=False):\n"
     "    # a lake that would land on a clearing (a village, Sheru) moves to the nearest free spot beside the trail\n"
-    "    hit = lambda x, y: any(x - rx - 6 < a2 and x + rx + 6 > a1 and y - ry - 6 < b2 and y + ry + 6 > b1 for a1, b1, a2, b2 in CLEARINGS)\n"
+    "    hit = lambda x, y: any(x - rx - 6 < a2 and x + rx + 6 > a1 and y - ry - 6 < b2 and y + ry + 6 > b1 for a1, b1, a2, b2 in CLEARINGS) or near_lane(x, y, min(rx, ry) + 10) or any(near_lane(x + rx * math.cos(a), y + ry * math.sin(a), 12) for a in [i * math.pi / 8 for i in range(16)])\n"
     "    if hit(x, y):\n"
     "        spot = None\n"
     "        for dy in (0, -60, 60, -120, 120, -180, 180, -240, 240):\n"
@@ -263,6 +266,8 @@ rep("def clear(x, y, m):\n", '''def _lot_ok(hx, yb, z):
     sg = SIGNS[z]
     if y1 < sg['y'] + sg['h'] + 40 and y2 > sg['y'] - 30: return False      # the sign's band (it may stand on either side)
     if any(x1 - 4 < a2 and x2 + 4 > a1 and y1 - 4 < b2 and y2 + 4 > b1 for a1, b1, a2, b2 in CLEARINGS): return False
+    for L in LANES:     # nor on a road or a stream (its roof may hide a bit of one behind it, as a real house would)
+        if L['y0'] - 90 < yb < L['y1'] + 90 and any(x1 - L['hw'] - 4 < px < x2 + L['hw'] + 4 and yb - 26 - L['hw'] - 4 < py < y2 + L['hw'] + 3 for px, py in L['dense']): return False
     for i, (nx, ny) in enumerate(P, start=1):
         if abs(ny - yb) > 220 or i % 10: continue
         if i % 10 == 0:
@@ -277,7 +282,97 @@ rep("def clear(x, y, m):\n", '''def _lot_ok(hx, yb, z):
                 if segdist(sx, sy) < 36: return False
     return True
 
+# ---- a cart road and a stream at every village
+# A stream runs across the map just below the village fence and a road one level lower; a track runs from the village
+# gate down to the road, over the stream on a little bridge, and the trail crosses the stream on another. Both keep
+# clear of every level button and chest; where Sheru stands they stop short (the stream then ends in a pond).
+LANES = []
+def _pdist(x, y, pts):
+    best = 1e9
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        dx, dy = x2 - x1, y2 - y1; LL = dx * dx + dy * dy
+        t = 0 if LL == 0 else max(0, min(1, ((x - x1) * dx + (y - y1) * dy) / LL))
+        best = min(best, math.hypot(x - x1 - t * dx, y - y1 - t * dy))
+    return best
+def near_lane(x, y, pad, kinds=('road', 'creek', 'spur')):
+    for L in LANES:
+        if L['k'] in kinds and L['y0'] - pad - 12 < y < L['y1'] + pad + 12 and _pdist(x, y, L['pts']) < L['hw'] + pad: return True
+    return False
+def _dense(pts, step=3):
+    out = []
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x2 - x1, y2 - y1) / step))
+        out += [(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n) for k in range(n)]
+    return out + [pts[-1]]
+def _add_lane(k, pts, hw, z):
+    ys = [p[1] for p in pts]
+    LANES.append({'k': k, 'pts': pts, 'hw': hw, 'z': z, 'y0': min(ys), 'y1': max(ys), 'dense': _dense(pts)})
+    PROPS.append({'k': k, 'x': round(sum(p[0] for p in pts) / len(pts), 1), 'y': round(sum(ys) / len(ys), 1), 'w': hw, 'z': z,
+                  'pts': [round(c, 1) for p in pts for c in p]})
+def _side(x, y): return x - pathx(y)
+
+def _lanes(z, lv, side):
+    vb = (150 + (lv - 1) * SP) - 120                      # up from the bottom, as in village()
+    x0 = 244 if side == 'right' else 8
+    theme = WORLDS[z]['theme']
+    sq = (x0 - 8, H - (vb + 300), x0 + 168, H - (vb + 12))   # the village square (svg)
+    # Sheru's spots (not the villages): a lane that would run into one stops short of it
+    sheru = [r for r in CLEARINGS if not (r[0] < sq[0] + 30 < r[2] and r[1] < sq[1] + 30 < r[3])]
+    nodes = [(i, nx, ny) for i, (nx, ny) in enumerate(P, start=1) if abs(ny - (H - vb)) < 420]
+    def clearance(pts, hw):
+        d = 1e9
+        for i, nx, ny in nodes:
+            d = min(d, _pdist(nx, ny, pts))
+            if i % 10 == 0:                                  # the milestone chest beside the button
+                s = -1 if nx > 206 else 1
+                c1, c2 = sorted((nx + s * 34, nx + s * 104))
+                for px, py in _dense(pts, 6):
+                    if c1 - hw - 8 < px < c2 + hw + 8 and ny - 30 - hw - 8 < py < ny + 30 + hw + 8: return -1
+        return d
+    # from the village's side of the map to the other
+    xs = [-12 + k * 8 for k in range(55)]
+    if side == 'right': xs = xs[::-1]
+    def lane(up, hw, amp_max, seed):
+        rnd = random.Random(seed)
+        for amp in (amp_max, amp_max * 0.6, amp_max * 0.3, 0):
+            for _ in range(12):
+                ph = rnd.uniform(0, 6.3)
+                pts = []
+                for x in xs:
+                    y = H - up + amp * math.sin(x / W * 5 + ph)
+                    if any(a1 - hw - 10 < x < a2 + hw + 10 and b1 - hw - 10 < y < b2 + hw + 10 for a1, b1, a2, b2 in sheru): break
+                    pts.append((round(x, 1), round(y, 1)))
+                if len(pts) > 6 and clearance(pts, hw) >= 34: return pts, len(pts) < len(xs)
+        return None, False
+    # halfway between two level buttons, where the trail crosses at its farthest from both: the stream just below the
+    # village fence, the road one button lower
+    ups = [H - y for x, y in P]
+    mids = [(ups[i] + ups[i + 1]) / 2 for i in range(len(ups) - 1)]
+    m = max(v for v in mids if v < vb - 4)
+    creek, cut_c = lane(m, 7, 5, 8800 + z)
+    road, cut_r = lane(m - SP, 6, 3, 8900 + z)
+    if not creek or not road:
+        print('  world', z + 1, ': no room for a road and a stream'); return
+    _add_lane('creek', creek, 7, z)
+    if theme == 'snow': PROPS[-1]['ice'] = True
+    if cut_c:                                             # a stream that has to stop ends in a little pond
+        ex_, ey_ = creek[-1]
+        LAKES.append((ex_ + (-22 if side == 'right' else 22), ey_, 28, 15, theme == 'snow', z))
+    _add_lane('road', road, 6, z)
+    if cut_r: PROPS[-1]['dead'] = True
+    gx = x0 + 81; gy = H - (vb + 18)                          # a track from the gate down to the road, over the stream
+    ry = min(road, key=lambda p: abs(p[0] - gx))[1]
+    _add_lane('spur', [(gx, gy), (gx, round(ry, 1))], 4.5, z)
+for _v in CFG.get('villages', []): _lanes(_v['world'] - 1, _v['level'], _v['side'])
+print('lanes:', len(LANES))
+
 LOTS = {}
+LOT_ROUTE = {}     # (world, x, y) -> the way to the square when the straight way would wade through the stream
+def _seg_clear(a, b, wet_ok=False):
+    for t in range(21):
+        x, y = a[0] + (b[0] - a[0]) * t / 20, a[1] + (b[1] - a[1]) * t / 20
+        if segdist(x, y) < 16 or (not wet_ok and near_lane(x, y, 3, ('creek',))): return False
+    return True
 for _v in CFG.get('villages', []):
     _z = _v['world'] - 1; _vb = (150 + (_v['level'] - 1) * SP) - 120
     _x0 = 244 if _v['side'] == 'right' else 8
@@ -285,11 +380,28 @@ for _v in CFG.get('villages', []):
     _rnd = random.Random(8100 + _z)
     _cand = []
     for _hx in range(34, W - 33, 8):
-        for _yb in range(int(H - (_vb + 500)), int(H - (_vb - 200)), 8):
+        for _yb in range(int(H - (_vb + 500)), int(H - (_vb - 330)), 8):
             _dd = math.hypot(max(0, abs(_hx - _cx) - 80), max(0, abs(_yb - 23 - _cy) - 150))
             if _dd > 230 or not _lot_ok(_hx, _yb, _z): continue
-            # the way to the village square must not cross the trail
-            if any(segdist(_hx + (_cx - _hx) * t / 10, _yb - 10 + (_cy - _yb + 10) * t / 10) < 16 for t in range(11)): continue
+            # the way to the village square must not cross the trail, nor wade through the stream: across the water it
+            # goes up the gate track and over its bridge
+            _door = (_hx, _yb - 10)
+            if _seg_clear(_door, (_cx, _cy)): _route = []
+            else:
+                _sp = [L for L in LANES if L['z'] == _z and L['k'] == 'spur']
+                if not _sp: continue
+                (_gx, _gy), (_, _ry) = _sp[0]['pts']
+                _route = None
+                for _wy in ((_door[1], _ry) if _gy < _door[1] < _ry else (_ry,)):    # onto the track beside the house, or at its foot
+                    if _seg_clear(_door, (_gx, _wy)) and _seg_clear((_gx, _wy), (_gx, _gy), True): _route = [(_gx, _wy), (_gx, _gy)]; break
+                if _route is None:
+                    # or down to the road and along it (it crosses the trail anyway), then up the track
+                    _rd = [L for L in LANES if L['z'] == _z and L['k'] == 'road'][0]
+                    _px, _py = min(_rd['pts'], key=lambda q: abs(q[0] - _hx))
+                    if abs(_px - _hx) < 10 and _seg_clear(_door, (_px, _py)) and _seg_clear((_gx, _ry), (_gx, _gy), True):
+                        _route = [(_px, _py), (_gx, _ry), (_gx, _gy)]
+                if _route is None: continue
+            LOT_ROUTE[(_z, _hx, _yb)] = _route
             _cand.append((_dd + _rnd.uniform(0, 14), _hx, _yb))
     _cand.sort()
     _got = []
@@ -316,7 +428,12 @@ rep("    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width':
         edge = (round(sq[0] + math.cos(ang) * 50, 1), round(sq[1] + math.sin(ang) * 80, 1))
         mid = (round((door[0] + edge[0]) / 2 + (8 if j % 2 else -8), 1), round((door[1] + edge[1]) / 2, 1))
         kind = ('walker1', 'walker2', 'walker4', 'carrier', 'walker3', 'walker1', 'walker4')[j % 7]
-        actors.append({'kind': kind, 'range': 0, 'path': [door[0], door[1], mid[0], mid[1], edge[0], edge[1], mid[0] + 6, mid[1] - 6], 'x': door[0], 'y': door[1]})
+        route = [(round(rx_, 1), round(H - ry_, 1)) for rx_, ry_ in LOT_ROUTE.get((z, hx, yb), [])]
+        if route:   # over the bridge on the gate track, and back the same way
+            wp = [door] + route + [(round(X(81), 1), round(vb + 40, 1))] + route[::-1]
+            actors.append({'kind': kind, 'range': 0, 'path': [c for p_ in wp for c in p_], 'x': door[0], 'y': door[1]})
+        else:
+            actors.append({'kind': kind, 'range': 0, 'path': [door[0], door[1], mid[0], mid[1], edge[0], edge[1], mid[0] + 6, mid[1] - 6], 'x': door[0], 'y': door[1]})
         # and someone (or something) at home
         hx2, hy2 = round(hx - 18, 1), round(H - yb - 10, 1)
         extra = j % 4
@@ -338,6 +455,31 @@ rep("    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width':
             actors.append({'kind': 'chicken', 'range': 5, 'flip': True, 'x': round(hx + 22, 1), 'y': round(hy2 + 2, 1)})
         elif extra == 2: actors.append({'kind': 'kid', 'range': 9, 'x': hx2, 'y': hy2})
         else: actors.append({'kind': 'wood', 'range': 0, 'flip': True, 'x': round(hx + 24, 1), 'y': hy2})
+    # traffic on the road: a bullock cart, a car and a cyclist, each driving off one side and coming back later
+    up = lambda pts: [(x, round(H - y, 1)) for x, y in pts]
+    for L in LANES:
+        if L['z'] != z or L['k'] != 'road': continue
+        rp = up(L['pts'])
+        ext = [(rp[0][0] + (30 if rp[0][0] > 206 else -30), rp[0][1])] + rp
+        dead = len(L['pts']) < 50
+        if not dead: ext = ext + [(rp[-1][0] + (30 if rp[-1][0] > 206 else -30), rp[-1][1])]
+        flat = [round(c, 1) for p in ext for c in p]
+        for kind in ('cart', 'car2' if z % 2 else 'car', 'cycle'):
+            actors.append({'kind': kind, 'range': 1 if dead else 0, 'path': flat, 'x': ext[0][0], 'y': ext[0][1]})
+    # by the stream: a woman washing clothes on a flat stone and a man fishing (on the far bank, the water in front)
+    for L in LANES:
+        if L['z'] != z or L['k'] != 'creek': continue
+        gx = X(81)
+        spots = []
+        for x, y in sorted(L['pts'], key=lambda p: abs(p[0] - X(80))):
+            if not (16 < x < W - 16) or abs(x - gx) < 22 or segdist(x, y) < 34: continue
+            if any(math.hypot(x - nx, y - ny) < 40 for nx, ny in P): continue
+            if any(hx - 40 < x < hx + 40 and yb - 70 < y - L['hw'] < yb + 24 for hx, yb in LOTS.get(z, [])): continue
+            if all(abs(x - sx) > 40 for sx, sy in spots): spots.append((x, y))
+            if len(spots) == 2: break
+        kinds = ['fisher'] if theme == 'snow' else ['washer', 'fisher']
+        for kind, (x, y) in zip(kinds, spots):
+            actors.append({'kind': kind, 'range': 0, 'flip': x > X(80), 'x': round(x, 1), 'y': round(H - y + L['hw'] + 1.5, 1)})
     if z == 0:
         # World 1's square: twins playing catch, and a cheeky monkey with a kid chasing it round and round
         actors.append({'kind': 'ballgame', 'range': 18, **P_(62, 176)})
