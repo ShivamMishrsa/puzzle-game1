@@ -379,6 +379,386 @@
    "name": "washer_b",
    "w": 18,
    "h": 16
+  },
+  {
+   "name": "picker_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "picker_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "sitter_a",
+   "w": 14,
+   "h": 18
+  },
+  {
+   "name": "sitter_b",
+   "w": 14,
+   "h": 18
+  },
+  {
+   "name": "suit_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "suit_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "umbrella_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "umbrella_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "pigeon_a",
+   "w": 10,
+   "h": 9
+  },
+  {
+   "name": "pigeon_b",
+   "w": 10,
+   "h": 9
+  },
+  {
+   "name": "netmender_a",
+   "w": 18,
+   "h": 16
+  },
+  {
+   "name": "netmender_b",
+   "w": 18,
+   "h": 16
+  },
+  {
+   "name": "fishman_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "fishman_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "skater_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "skater_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "drummer_a",
+   "w": 18,
+   "h": 24
+  },
+  {
+   "name": "drummer_b",
+   "w": 18,
+   "h": 24
+  },
+  {
+   "name": "guitar_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "guitar_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "singer_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "singer_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "dancer_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "dancer_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "gazer_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "gazer_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "astro_a",
+   "w": 19,
+   "h": 24
+  },
+  {
+   "name": "astro_b",
+   "w": 19,
+   "h": 24
+  },
+  {
+   "name": "guard_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "guard_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "porter_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "porter_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "sailor_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "sailor_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "robot_a",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "robot_b",
+   "w": 14,
+   "h": 24
+  },
+  {
+   "name": "balloonman_a",
+   "w": 16,
+   "h": 24
+  },
+  {
+   "name": "balloonman_b",
+   "w": 16,
+   "h": 24
+  },
+  {
+   "name": "cat_a",
+   "w": 12,
+   "h": 10
+  },
+  {
+   "name": "cat_b",
+   "w": 12,
+   "h": 10
+  },
+  {
+   "name": "camel_a",
+   "w": 28,
+   "h": 22
+  },
+  {
+   "name": "camel_b",
+   "w": 28,
+   "h": 22
+  },
+  {
+   "name": "gull_up",
+   "w": 16,
+   "h": 8
+  },
+  {
+   "name": "gull_down",
+   "w": 16,
+   "h": 8
+  },
+  {
+   "name": "blades",
+   "w": 52,
+   "h": 52
+  },
+  {
+   "name": "ferris",
+   "w": 56,
+   "h": 56
+  },
+  {
+   "name": "beam",
+   "w": 60,
+   "h": 16
+  },
+  {
+   "name": "flame_a",
+   "w": 10,
+   "h": 11
+  },
+  {
+   "name": "flame_b",
+   "w": 10,
+   "h": 11
+  },
+  {
+   "name": "note_a",
+   "w": 6,
+   "h": 8
+  },
+  {
+   "name": "note_b",
+   "w": 8,
+   "h": 8
+  },
+  {
+   "name": "train_a",
+   "w": 80,
+   "h": 18
+  },
+  {
+   "name": "train_b",
+   "w": 80,
+   "h": 18
+  },
+  {
+   "name": "sub_a",
+   "w": 30,
+   "h": 14
+  },
+  {
+   "name": "sub_b",
+   "w": 30,
+   "h": 14
+  },
+  {
+   "name": "bus_a",
+   "w": 34,
+   "h": 16
+  },
+  {
+   "name": "bus_b",
+   "w": 34,
+   "h": 16
+  },
+  {
+   "name": "sleigh_a",
+   "w": 44,
+   "h": 20
+  },
+  {
+   "name": "sleigh_b",
+   "w": 44,
+   "h": 20
+  },
+  {
+   "name": "camelcart_a",
+   "w": 48,
+   "h": 22
+  },
+  {
+   "name": "camelcart_b",
+   "w": 48,
+   "h": 22
+  },
+  {
+   "name": "flake",
+   "w": 6,
+   "h": 6
+  },
+  {
+   "name": "drop",
+   "w": 3,
+   "h": 10
+  },
+  {
+   "name": "leaf_a",
+   "w": 8,
+   "h": 6
+  },
+  {
+   "name": "leaf_b",
+   "w": 8,
+   "h": 6
+  },
+  {
+   "name": "leaf_c",
+   "w": 8,
+   "h": 6
+  },
+  {
+   "name": "dust",
+   "w": 6,
+   "h": 6
+  },
+  {
+   "name": "balloon_a",
+   "w": 8,
+   "h": 14
+  },
+  {
+   "name": "balloon_b",
+   "w": 8,
+   "h": 14
+  },
+  {
+   "name": "balloon_c",
+   "w": 8,
+   "h": 14
+  },
+  {
+   "name": "balloon_d",
+   "w": 8,
+   "h": 14
+  },
+  {
+   "name": "confetti_0",
+   "w": 3,
+   "h": 2
+  },
+  {
+   "name": "confetti_1",
+   "w": 3,
+   "h": 2
+  },
+  {
+   "name": "confetti_2",
+   "w": 3,
+   "h": 2
+  },
+  {
+   "name": "confetti_3",
+   "w": 3,
+   "h": 2
+  },
+  {
+   "name": "confetti_4",
+   "w": 3,
+   "h": 2
   }
  ]
 }

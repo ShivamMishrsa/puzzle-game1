@@ -435,6 +435,272 @@ def washer(name, up):
     svg(name, 18, 16, b)
 washer('washer_a', True); washer('washer_b', False)
 
+# ---------------------------------------------------------------- folk of the fifteen places
+# pickers with baskets, cafe guests, office workers, umbrellas in the rain, net menders, skaters, a band, astronomers,
+# guards, porters, sailors, robots (the automaton arcade), a balloon seller...
+bask = lambda y: f'<path d="M8.6 {y} L12.8 {y} L12.2 {y + 3.4} L9.2 {y + 3.4} Z" fill="#B5823E"/><path d="M9.2 {y} Q 10.7 {y - 2.4} 12.2 {y}" stroke="#8B5A2B" stroke-width="0.5" fill="none"/>'
+person('picker_a', '#C9A24A', skin='#C68A5E', hair='#1E140C', legs=0, arm=(11.2, 8.4), dress=True, hat='scarf', extra=bask(13) + '<circle cx="10" cy="13.2" r="0.6" fill="#D8342A"/><circle cx="11.2" cy="12.9" r="0.6" fill="#D8342A"/>')
+person('picker_b', '#C9A24A', skin='#C68A5E', hair='#1E140C', legs=0, arm=(10.4, 12.6), dress=True, hat='scarf', extra=bask(13) + '<circle cx="10" cy="13.2" r="0.6" fill="#D8342A"/><circle cx="11.6" cy="12.8" r="0.6" fill="#D8342A"/>')
+
+def sitter(name, sip, shirt='#3E86D0'):
+    """Someone sitting on a stool (a cafe guest, a bench sitter), lifting a cup now and then."""
+    b = f'<ellipse cx="7" cy="17.4" rx="4.6" ry="0.8" {SH}/><rect x="4.6" y="13" width="5" height="1.2" fill="#8B5A2B"/><path d="M5.4 14.2 L5 17.2 M9.2 14.2 L9.6 17.2" stroke="#6B4423" stroke-width="0.7"/>'
+    b += '<path d="M6.6 12.6 L10.6 12.6 L10.8 16.8" stroke="#4A3426" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    b += f'<rect x="4.4" y="5.6" width="5.2" height="7.4" rx="2" fill="{shirt}"/>'
+    b += f'<path d="M7.4 8 L{10 if sip else 10.6} {5.8 if sip else 10}" stroke="#E0B08A" stroke-width="1.3" stroke-linecap="round"/>'
+    b += f'<rect x="{9.4 if sip else 10.2}" y="{4.4 if sip else 9.2}" width="1.8" height="1.8" rx="0.4" fill="#F7F1E7"/>'
+    b += '<circle cx="7.2" cy="3.2" r="2.6" fill="#E0B08A"/><path d="M4.6 3.2 Q 4.8 0.4 7.2 0.6 Q 9.6 0.8 9.8 2.6 Q 7.6 1.8 4.6 3.2 Z" fill="#3A2416"/><circle cx="8.6" cy="3.2" r="0.4" fill="#1E140C"/>'
+    svg(name, 14, 18, b)
+sitter('sitter_a', False); sitter('sitter_b', True)
+
+brief = '<rect x="10.2" y="14.6" width="3.6" height="2.8" rx="0.5" fill="#5A3A1E"/><path d="M11.2 14.6 L11.2 14 L12.8 14 L12.8 14.6" stroke="#3A2416" stroke-width="0.4" fill="none"/>'
+tie = '<path d="M7.2 9.4 L6.8 12 L7.4 12.8 L7.9 12 L7.6 9.4 Z" fill="#C0503A"/>'
+person('suit_a', '#3A4A5E', skin='#E8C09A', hair='#2E1E16', legs=1, arm=(11.6, 15.4), extra=tie + brief)
+person('suit_b', '#3A4A5E', skin='#E8C09A', hair='#2E1E16', legs=2, arm=(11.6, 15.2), extra=tie + brief)
+umb = lambda c: f'<path d="M7.6 10.4 L8.4 -1.6" stroke="#3A2416" stroke-width="0.5"/><path d="M1.6 0.4 Q 8 -5.4 14.4 0.4 Q 12.8 -0.6 11.2 0.4 Q 9.6 -0.6 8 0.4 Q 6.4 -0.6 4.8 0.4 Q 3.2 -0.6 1.6 0.4 Z" fill="{c}" transform="translate(0 2.6)"/>'
+person('umbrella_a', '#E96A8E', skin='#E8C09A', hair='#3A2416', legs=1, arm=(8.4, 10.6), dress=True, extra=umb('#F2B91E'))
+person('umbrella_b', '#E96A8E', skin='#E8C09A', hair='#3A2416', legs=2, arm=(8.4, 10.6), dress=True, extra=umb('#F2B91E'))
+def pigeon(name, peck):
+    b = f'<ellipse cx="5" cy="8.4" rx="3.4" ry="0.6" {SH}/><path d="M4.4 6.8 L4.2 8.4 M5.6 6.8 L5.8 8.4" stroke="#D96A6A" stroke-width="0.5"/>'
+    b += '<path d="M1 3.8 L2.6 5.2 L0.8 6 Z" fill="#6E7680"/><ellipse cx="4.8" cy="5.4" rx="3.4" ry="2" fill="#9AA2AA"/><ellipse cx="4.4" cy="5.2" rx="1.8" ry="1" fill="#7E868E"/>'
+    hx, hy = (8, 6.2) if peck else (7.6, 2.8)
+    b += f'<circle cx="{hx}" cy="{hy}" r="1.3" fill="#6E7680"/><path d="M{hx - 0.6} {hy + 0.8} L{hx + 0.4} {hy + 2}" stroke="#5FA88A" stroke-width="0.9"/><path d="M{hx + 1.1} {hy} L{hx + 2.1} {hy + 0.4} L{hx + 1.1} {hy + 0.7} Z" fill="#3A3A3A"/><circle cx="{hx + 0.3}" cy="{hy - 0.3}" r="0.3" fill="#E5803A"/>'
+    svg(name, 10, 9, b)
+pigeon('pigeon_a', False); pigeon('pigeon_b', True)
+
+def netmender(name, pull):
+    """Sitting cross-legged on the sand, mending a net spread over the knees."""
+    b = f'<ellipse cx="8" cy="15.2" rx="7" ry="0.8" {SH}/>'
+    b += '<path d="M3 13.6 Q 8 11.6 14.6 14.4" stroke="#4A6A8E" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    b += '<path d="M7 12 L16.6 12 L17.8 15 L8 15 Z" fill="none" stroke="#5E7A6A" stroke-width="0.4"/>' + ''.join(f'<path d="M{8 + k * 1.6} 12 L{8.6 + k * 1.6} 15" stroke="#5E7A6A" stroke-width="0.35"/>' for k in range(6)) + '<path d="M7.6 13.5 L17.2 13.5" stroke="#5E7A6A" stroke-width="0.35"/>'
+    b += '<rect x="4.4" y="5.8" width="5.4" height="7" rx="2" fill="#E2B23A"/>'
+    b += f'<path d="M7.6 8 L{12 if pull else 11} {11.6 if pull else 12.4}" stroke="#C68A5E" stroke-width="1.2" stroke-linecap="round"/><path d="M{12 if pull else 11} {11.6 if pull else 12.4} L{13 if pull else 11.6} {8.6 if pull else 12}" stroke="#E8E2D6" stroke-width="0.3"/>'
+    b += '<circle cx="7.2" cy="3.4" r="2.6" fill="#C68A5E"/><ellipse cx="7.2" cy="1.6" rx="3.8" ry="0.8" fill="#E6C25A"/><path d="M5.4 1.6 Q 7.2 -1.2 9 1.6 Z" fill="#D9B04A"/><circle cx="8.6" cy="3.4" r="0.4" fill="#1E140C"/>'
+    svg(name, 18, 16, b)
+netmender('netmender_a', False); netmender('netmender_b', True)
+fishes = lambda dy: f'<path d="M10.4 12 L10.4 {14.6 + dy}" stroke="#8B6A42" stroke-width="0.4"/>' + ''.join(f'<ellipse cx="{10.4 + o}" cy="{15.6 + dy + abs(o) * 0.4}" rx="0.7" ry="1.6" fill="#9AA8B2"/>' for o in (-1, 0, 1))
+person('fishman_a', '#2FA39A', skin='#C68A5E', hair='#1E140C', legs=1, arm=(10.4, 12), hat='straw', extra=fishes(0))
+person('fishman_b', '#2FA39A', skin='#C68A5E', hair='#1E140C', legs=2, arm=(10.4, 12.2), hat='straw', extra=fishes(0.3))
+
+def skater(name, glide):
+    b = f'<ellipse cx="7" cy="23.2" rx="4.6" ry="0.7" {SH}/>'
+    lp = 'M6 15.4 L3.6 21.6 M8 15.4 L10.6 21.4' if glide else 'M6.2 15.4 L5.6 22.2 M7.8 15.4 L11.8 19.6'
+    b += f'<path d="{lp}" stroke="#2E4A7A" stroke-width="1.8" stroke-linecap="round"/>'
+    b += '<path d="M2.4 22.6 L5.2 22.6 M9.4 22.4 L12.2 22.2" stroke="#C8CDD2" stroke-width="0.7"/>' if glide else '<path d="M4.2 23 L7 23 M10.6 20.2 L13.2 19.2" stroke="#C8CDD2" stroke-width="0.7"/>'
+    b += '<rect x="4.2" y="8.6" width="5.8" height="7.6" rx="2.2" fill="#C0503A"/><path d="M4 9.6 L10.2 9.6" stroke="#F7F1E7" stroke-width="1.2"/>'
+    b += f'<path d="M5 10.6 L{1.2 if glide else 2.4} {12.4 if glide else 8}" stroke="#C0503A" stroke-width="1.4" stroke-linecap="round"/><path d="M9.4 10.6 L{13 if glide else 12} {12.6 if glide else 14}" stroke="#C0503A" stroke-width="1.4" stroke-linecap="round"/>'
+    b += '<circle cx="7.4" cy="5.6" r="3.2" fill="#F2C8A0"/><path d="M4.2 5.6 Q 4 1.6 7.4 1.6 Q 10.8 1.6 10.6 5 Z" fill="#3E86D0"/><circle cx="7.4" cy="1.2" r="1.1" fill="#F7F1E7"/><circle cx="9.2" cy="5.8" r="0.5" fill="#1E140C"/>'
+    b += '<path d="M5.4 8.4 L4 13.4" stroke="#F2B91E" stroke-width="1.2" stroke-linecap="round"/>'
+    svg(name, 14, 24, b)
+skater('skater_a', True); skater('skater_b', False)
+
+def drummer(name, hit):
+    b = f'<ellipse cx="9" cy="23.2" rx="7" ry="0.8" {SH}/>'
+    b += '<path d="M6 16 L5.8 22.6 M8.2 16 L8.4 22.6" stroke="#4A3426" stroke-width="1.9" stroke-linecap="round"/>'
+    b += '<rect x="4.2" y="9.2" width="5.8" height="8" rx="2.2" fill="#8E5BBF"/>'
+    b += '<ellipse cx="12.4" cy="17.4" rx="4" ry="1.3" fill="#E8E2D6"/><rect x="8.4" y="17.4" width="8" height="4.6" fill="#E5432F"/><path d="M8.4 18.4 L16.4 21 M8.4 21 L16.4 18.4" stroke="#F2B91E" stroke-width="0.5"/><ellipse cx="12.4" cy="22" rx="4" ry="1" fill="#C0503A"/>'
+    b += f'<path d="M7.6 10.6 L{10.4 if hit else 11.2} {15.4 if hit else 11.4}" stroke="#D9A27A" stroke-width="1.5" stroke-linecap="round"/><path d="M{10.4 if hit else 11.2} {15.4 if hit else 11.4} L{13 if hit else 14.6} {16.6 if hit else 8.6}" stroke="#E8D2A0" stroke-width="0.6"/>'
+    b += '<circle cx="7.4" cy="5.8" r="3.3" fill="#D9A27A"/><path d="M4.1 6 Q 4 2 7.4 2.2 Q 10.4 2.2 10.6 4.6 Q 8.4 3.6 6.8 4.6 Q 5.6 5.8 5.4 7.4 Z" fill="#1E140C"/><circle cx="9.3" cy="5.7" r="0.55" fill="#2A1A10"/>'
+    svg(name, 18, 24, b)
+drummer('drummer_a', False); drummer('drummer_b', True)
+guitar = lambda s: f'<ellipse cx="9" cy="14.6" rx="2.6" ry="2" fill="#B5652B" transform="rotate(-25 9 14.6)"/><circle cx="9" cy="14.6" r="0.6" fill="#3A2416"/><path d="M10.4 13.4 L15 9.6" stroke="#7A4A24" stroke-width="0.9"/><path d="M8 14 L{9.6 + s} {15.8 - s}" stroke="#D9A27A" stroke-width="1.2" stroke-linecap="round"/>'
+person('guitar_a', '#2FA39A', skin='#E8C09A', hair='#8B5129', legs=0, arm=(13.4, 10.6), hat='cap', extra=guitar(0))
+person('guitar_b', '#2FA39A', skin='#E8C09A', hair='#8B5129', legs=1, arm=(13.6, 11), hat='cap', extra=guitar(0.8))
+mic = '<path d="M11.4 8.2 L11.4 22.8" stroke="#3A3F46" stroke-width="0.5"/><circle cx="11.4" cy="8" r="0.8" fill="#3A3F46"/>'
+person('singer_a', '#F2B91E', skin='#D9A27A', hair='#1E140C', legs=0, arm=(10.6, 8.8), dress=True, extra=mic)
+person('singer_b', '#F2B91E', skin='#D9A27A', hair='#1E140C', legs=0, arm=(12.4, 3.4), dress=True, extra=mic + '<circle cx="9.6" cy="7.6" r="0.6" fill="#7A2E10"/>')
+person('dancer_a', '#E96A8E', skin='#E8C09A', hair='#3A2416', legs=1, arm=(11.6, 3.4), dress=True)
+person('dancer_b', '#E96A8E', skin='#E8C09A', hair='#3A2416', legs=2, arm=(3.2, 4.2), dress=True)
+person('gazer_a', '#6E6A86', skin='#E8C09A', hair='#2E1E16', legs=0, arm=(10.4, 14.4))
+person('gazer_b', '#6E6A86', skin='#E8C09A', hair='#2E1E16', legs=0, arm=(12.8, 1.6))
+
+def astro(name, look):
+    """An astronomer at a brass telescope on a tripod."""
+    b = f'<ellipse cx="9" cy="23.2" rx="8" ry="0.8" {SH}/>'
+    b += '<path d="M14 14 L11.4 22.8 M14 14 L14.4 22.8 M14 14 L17 22.8" stroke="#6B4423" stroke-width="0.6"/>'
+    b += '<path d="M10.6 14.6 L17.6 7.6" stroke="#C9A24A" stroke-width="2" stroke-linecap="round"/><path d="M16.8 8.4 L18.2 7" stroke="#9A7A3A" stroke-width="2.4"/>'
+    b += '<path d="M5 16 L4.8 22.6 M7.2 16 L7.4 22.6" stroke="#4A3426" stroke-width="1.9" stroke-linecap="round"/>'
+    b += '<path d="M3.4 9.2 L8.8 9.2 L9.6 17.6 L2.6 17.6 Z" fill="#3E4A7A"/><circle cx="5" cy="12" r="0.4" fill="#F2B91E"/><circle cx="7" cy="14.6" r="0.4" fill="#F2B91E"/>'
+    hx = 7.2 if look else 6.4
+    b += f'<path d="M7.4 10.8 L{10.6} {12.8}" stroke="#E8C09A" stroke-width="1.4" stroke-linecap="round"/>'
+    b += f'<circle cx="{hx}" cy="{6.4 if look else 5.8}" r="3" fill="#E8C09A"/><path d="M{hx - 3} {6} Q {hx} {-0.6} {hx + 3} {6} Z" fill="#3E4A7A"/><circle cx="{hx}" cy="{1.2}" r="0.8" fill="#F2B91E"/>'
+    b += f'<path d="M{hx - 2.2} {7.6 if look else 7.2} Q {hx} {11} {hx + 2.2} {7.6 if look else 7.2} Z" fill="#E9E6E0"/>'   # a white beard
+    svg(name, 19, 24, b)
+astro('astro_a', False); astro('astro_b', True)
+
+halberd = lambda y: f'<path d="M11.6 {y} L11.6 22.8" stroke="#6B4423" stroke-width="0.7"/><path d="M11.6 {y} L13.8 {y + 1.8} L11.6 {y + 3}" fill="#9AA2AA"/><path d="M10.6 {y + 0.4} L11.6 {y - 1.6} L12.6 {y + 0.4} Z" fill="#9AA2AA"/>'
+plume = '<path d="M5 2.4 Q 7.4 -0.4 9.8 2.4 Z" fill="#3E4A7A"/><path d="M7.4 1 Q 6 -1.6 8.6 -2.4" stroke="#E5432F" stroke-width="1" fill="none"/>'
+person('guard_a', '#8E3A2A', skin='#E8C09A', hair='#3A2416', legs=0, arm=(11.6, 12.4), extra=halberd(2.6) + '<path d="M4.2 13 L10 13" stroke="#F2B91E" stroke-width="1"/>' + plume)
+person('guard_b', '#8E3A2A', skin='#E8C09A', hair='#3A2416', legs=0, arm=(11.6, 11.6), extra=halberd(1.8) + '<path d="M4.2 13 L10 13" stroke="#F2B91E" stroke-width="1"/>' + plume)
+case = lambda dy: f'<rect x="9.8" y="{14 + dy}" width="4.4" height="3.6" rx="0.6" fill="#8E3A2A"/><path d="M10.8 {14 + dy} L10.8 {13.2 + dy} L13.2 {13.2 + dy} L13.2 {14 + dy}" stroke="#3A2416" stroke-width="0.4" fill="none"/>'
+person('porter_a', '#3E4A7A', skin='#C68A5E', hair='#1E140C', legs=1, arm=(11.6, 13.8), hat='cap', extra=case(0))
+person('porter_b', '#3E4A7A', skin='#C68A5E', hair='#1E140C', legs=2, arm=(11.6, 14), hat='cap', extra=case(0.3))
+stripes2 = ''.join(f'<rect x="4.2" y="{9.8 + k * 1.8}" width="5.8" height="0.8" fill="#3E4A7A"/>' for k in range(3))
+sailcap = '<path d="M4.2 4.2 Q 7.4 1.4 10.6 4.2 Z" fill="#F7F1E7"/><rect x="4" y="3.8" width="6.8" height="0.8" fill="#3E4A7A"/>'
+person('sailor_a', '#F7F1E7', skin='#E8C09A', hair='#3A2416', legs=1, arm=(9.4, 15.4), extra=stripes2 + sailcap)
+person('sailor_b', '#F7F1E7', skin='#E8C09A', hair='#3A2416', legs=2, arm=(6.2, 15.6), extra=stripes2 + sailcap)
+
+def robot(name, step):
+    """A clockwork automaton of the arcade: a tin body with a key in its back and a little antenna."""
+    b = f'<ellipse cx="7" cy="23.2" rx="4.6" ry="0.8" {SH}/>'
+    lp = 'M5.6 16.6 L4.6 22.6 M8.4 16.6 L9.6 22.6' if step else 'M5.6 16.6 L6.4 22.6 M8.4 16.6 L7.8 22.6'
+    b += f'<path d="{lp}" stroke="#7E868E" stroke-width="1.8" stroke-linecap="square"/>'
+    b += '<rect x="3.4" y="8.6" width="7.4" height="8.4" rx="1" fill="#B8BEC4"/><rect x="5" y="10.4" width="4.2" height="2.8" rx="0.6" fill="#3E86D0"/><circle cx="6" cy="15" r="0.6" fill="#E5432F"/><circle cx="8" cy="15" r="0.6" fill="#F2B91E"/>'
+    b += '<path d="M1.6 12.8 L3.2 11.6 M1.2 11.8 L1.8 12.8" stroke="#C9A24A" stroke-width="0.9"/>'   # the winding key
+    b += f'<path d="M10.8 10 L{12.6 if step else 13} {13.4 if step else 11.4}" stroke="#9AA2AA" stroke-width="1.4"/>'
+    b += '<rect x="4" y="2.8" width="6.4" height="5.4" rx="1.2" fill="#C8CDD2"/><circle cx="6" cy="5.4" r="0.8" fill="#2B2B2E"/><circle cx="8.6" cy="5.4" r="0.8" fill="#2B2B2E"/><path d="M5.8 7.2 L8.8 7.2" stroke="#2B2B2E" stroke-width="0.4"/>'
+    b += '<path d="M7.2 2.8 L7.2 0.8" stroke="#7E868E" stroke-width="0.5"/><circle cx="7.2" cy="0.7" r="0.6" fill="#E5432F"/>'
+    svg(name, 14, 24, b)
+robot('robot_a', False); robot('robot_b', True)
+balloons = lambda dx: ''.join(f'<path d="M10.6 11.6 L{10 + o * 2.6 + dx} {3.6 - abs(o)}" stroke="#E8E2D6" stroke-width="0.25"/><ellipse cx="{10 + o * 2.6 + dx}" cy="{2 - abs(o)}" rx="1.6" ry="2" fill="{c}"/>' for o, c in ((-1, '#E5432F'), (0, '#3E86D0'), (1, '#F2B91E')))
+def balloonman(name, sway):
+    b = f'<ellipse cx="7" cy="23.2" rx="4.6" ry="0.9" {SH}/>'
+    b += '<path d="M6 16 L5.8 22.6 M8.2 16 L8.4 22.6" stroke="#4A3426" stroke-width="1.9" stroke-linecap="round"/>'
+    b += '<rect x="4.2" y="9.2" width="5.8" height="8" rx="2.2" fill="#5EA243"/><path d="M7.6 10.6 L10.6 11.6" stroke="#E8C09A" stroke-width="1.5" stroke-linecap="round"/>'
+    b += '<circle cx="7.4" cy="5.8" r="3.3" fill="#E8C09A"/><path d="M4 4.6 L10.8 4.6 L10 2.6 Q 7.4 0.6 4.8 2.6 Z" fill="#E5432F"/><circle cx="9.3" cy="5.9" r="0.55" fill="#2A1A10"/><circle cx="10.4" cy="7" r="0.7" fill="#E5803A"/>'
+    svg(name, 16, 24, '<g transform="translate(0 0)">' + b + '</g>' + f'<g transform="translate(0 3)">{balloons(sway)}</g>')
+balloonman('balloonman_a', 0); balloonman('balloonman_b', 0.8)
+
+def cat(name, sit):
+    b = f'<ellipse cx="6" cy="9.2" rx="4.4" ry="0.6" {SH}/>'
+    if sit:
+        b += '<path d="M2 8.4 Q 0 6 1.6 4" stroke="#E5A23A" stroke-width="0.9" fill="none" stroke-linecap="round"/><ellipse cx="5" cy="6.6" rx="3" ry="2.6" fill="#E5A23A"/>'
+        hx, hy = 7.4, 3.4
+    else:
+        b += '<path d="M3 5 Q 0.6 3 1.4 1.4" stroke="#E5A23A" stroke-width="0.9" fill="none" stroke-linecap="round"/><path d="M3.6 6.4 L3.2 9 M5 6.4 L5.4 9 M8 6.4 L7.6 9 M9 6.4 L9.4 9" stroke="#C9822A" stroke-width="0.9" stroke-linecap="round"/><ellipse cx="6.2" cy="5.6" rx="3.6" ry="1.8" fill="#E5A23A"/>'
+        hx, hy = 9.6, 4
+    b += f'<circle cx="{hx}" cy="{hy}" r="1.9" fill="#E5A23A"/><path d="M{hx - 1.6} {hy - 1} L{hx - 1.2} {hy - 2.8} L{hx - 0.2} {hy - 1.6} Z M{hx + 0.2} {hy - 1.6} L{hx + 1.2} {hy - 2.8} L{hx + 1.6} {hy - 1} Z" fill="#E5A23A"/>'
+    b += f'<circle cx="{hx + 0.7}" cy="{hy - 0.2}" r="0.3" fill="#1E140C"/><path d="M{hx - 3.6} {hy + 2.4} L{hx - 3.6} {hy + 2.4}" stroke="#C9822A"/>'
+    svg(name, 12, 10, b)
+cat('cat_a', True); cat('cat_b', False)
+
+def camel(name, step):
+    b = f'<ellipse cx="14" cy="21.4" rx="11" ry="1" {SH}/>'
+    lg = ((6, -1), (9, 1), (17, 1), (20, -1)) if step else ((6, 1), (9, -1), (17, -1), (20, 1))
+    b += ''.join(f'<path d="M{x} 12 L{x + d} 21" stroke="#B88A4E" stroke-width="1.6" stroke-linecap="round"/>' for x, d in lg)
+    b += '<path d="M4.4 8 Q 2 11 3 14" stroke="#B88A4E" stroke-width="0.7" fill="none"/>'
+    b += '<path d="M4 12.6 Q 4 7.6 8 8 Q 10 3 13 7.4 Q 16 2.6 19 8 Q 22.4 8.6 22.6 12.6 Z" fill="#D9A866"/>'
+    b += '<path d="M8.4 7.4 L13.6 7.2 L13.8 10 L8.4 10.2 Z" fill="#C0503A"/><path d="M8.6 8.6 L13.6 8.4" stroke="#F2B91E" stroke-width="0.5"/>'   # a saddle blanket
+    b += '<path d="M21.4 10.4 Q 24 7 23.8 3.6 L26.2 3.2 Q 27.8 3.6 27.6 5 L25.4 5.6 Q 25.4 9 22.6 12.2 Z" fill="#D9A866"/>'
+    b += '<circle cx="25.6" cy="3.9" r="0.45" fill="#1E140C"/><path d="M24.4 2.6 L24.2 1.6" stroke="#B88A4E" stroke-width="0.7"/>'
+    svg(name, 28, 22, b)
+camel('camel_a', False); camel('camel_b', True)
+
+# gulls over the harbour and the fishing village
+def gull(name, up):
+    w = 'M1 6 Q 4 1 8 5 Q 12 1 15 6' if up else 'M1 3 Q 4 7 8 5 Q 12 7 15 3'
+    svg(name, 16, 8, f'<path d="{w}" stroke="#F7F8FA" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="{w}" stroke="#9AA2AA" stroke-width="0.5" fill="none" transform="translate(0 0.9)"/><ellipse cx="8" cy="5.2" rx="1.8" ry="1" fill="#FFFFFF"/><path d="M9.6 5 L11 5.4 L9.6 5.8 Z" fill="#F2B91E"/>')
+gull('gull_up', True); gull('gull_down', False)
+
+# ---------------------------------------------------------------- moving parts of the landmarks
+def blades():
+    """The windmill's four sails (front view), turned by the game round the centre."""
+    b = ''
+    for k in range(4):
+        b += f'<g transform="rotate({k * 90} 26 26)"><path d="M26 26 L26 2" stroke="#6B4423" stroke-width="1.4"/><path d="M26.8 4 L33 5 L32.6 22 L26.8 22 Z" fill="#F3E3C3" stroke="#8B5A2B" stroke-width="0.6"/>'
+        b += ''.join(f'<path d="M26.8 {6 + i * 4} L32.8 {6.4 + i * 4}" stroke="#B5823E" stroke-width="0.4"/>' for i in range(4)) + '</g>'
+    b += '<circle cx="26" cy="26" r="2.4" fill="#5A3A1E"/><circle cx="26" cy="26" r="1" fill="#C9A24A"/>'
+    svg('blades', 52, 52, b)
+blades()
+def ferris():
+    """The Ferris wheel (front view): rim, spokes and eight gondolas; the game turns the wheel."""
+    cols = ['#E5432F', '#F2B91E', '#3E86D0', '#5EA243', '#E96A8E', '#8E5BBF', '#2FA39A', '#E5803A']
+    b = '<circle cx="28" cy="28" r="22" fill="none" stroke="#C8CDD2" stroke-width="1.6"/><circle cx="28" cy="28" r="19" fill="none" stroke="#E8E2D6" stroke-width="0.6"/>'
+    for k in range(8):
+        a = math.radians(k * 45)
+        b += f'<path d="M28 28 L{28 + math.cos(a) * 22:.2f} {28 + math.sin(a) * 22:.2f}" stroke="#C8CDD2" stroke-width="0.8"/>'
+        b += f'<circle cx="{28 + math.cos(a) * 22:.2f}" cy="{28 + math.sin(a) * 22:.2f}" r="2.6" fill="{cols[k]}" stroke="#7E868E" stroke-width="0.4"/>'
+    for k in range(16):
+        a = math.radians(k * 22.5 + 11)
+        b += f'<circle cx="{28 + math.cos(a) * 22:.2f}" cy="{28 + math.sin(a) * 22:.2f}" r="0.6" fill="#FFE59A"/>'
+    b += '<circle cx="28" cy="28" r="2.6" fill="#5A6470"/>'
+    svg('ferris', 56, 56, b)
+ferris()
+svg('beam', 60, 16, '<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#FFF6C8" stop-opacity="0.9"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></linearGradient></defs><path d="M0 7 L60 0 L60 16 L0 9 Z" fill="url(#g)"/>')
+def flame(name, k):
+    t = [(5, 0.6, 2.6, 4), (4.6, 1.4, 3, 3.6)][k]
+    b = f'<path d="M{t[0]} {t[1]} Q {t[0] + 4.4} 6 {t[0] + 2.2} 10 Q {t[0]} 11.4 {t[0] - 2.4} 10 Q {t[0] - 4} 6 {t[0]} {t[1]} Z" fill="#F2A42E"/>'
+    b += f'<path d="M{t[0]} {t[2] + 1} Q {t[0] + 2.4} 7 {t[0] + 1} 10 Q {t[0]} 10.6 {t[0] - 1.2} 10 Q {t[0] - 2.2} 7 {t[0]} {t[2] + 1} Z" fill="#FFE07A"/>'
+    svg(name, 10, 11, b)
+flame('flame_a', 0); flame('flame_b', 1)
+svg('note_a', 6, 8, '<path d="M4.4 0.6 L4.4 6" stroke="#3A2416" stroke-width="0.7"/><ellipse cx="3" cy="6.2" rx="1.8" ry="1.3" fill="#3A2416"/><path d="M4.4 0.6 Q 6 1.6 5.6 3.4" stroke="#3A2416" stroke-width="0.7" fill="none"/>')
+svg('note_b', 8, 8, '<path d="M2.4 1.4 L2.4 6.4 M6.6 0.6 L6.6 5.6" stroke="#8E3A2A" stroke-width="0.7"/><path d="M2.4 1.4 L6.6 0.6 L6.6 1.8 L2.4 2.6 Z" fill="#8E3A2A"/><ellipse cx="1.4" cy="6.6" rx="1.3" ry="1" fill="#8E3A2A"/><ellipse cx="5.6" cy="5.8" rx="1.3" ry="1" fill="#8E3A2A"/>')
+
+def train(name, rot):
+    """A little steam engine pulling two carriages, facing right."""
+    b = f'<ellipse cx="40" cy="17.4" rx="39" ry="0.9" {SH}/>'
+    for cx, col in ((2, '#3E86D0'), (26, '#2FA39A')):
+        b += f'<rect x="{cx}" y="4.4" width="22" height="9" rx="1.4" fill="{col}"/><rect x="{cx - 0.6}" y="3.4" width="23.2" height="1.6" rx="0.6" fill="#3A3F46"/>'
+        b += ''.join(f'<rect x="{cx + 2 + k * 5}" y="6.2" width="3.4" height="3.2" rx="0.4" fill="#FFE59A"/>' for k in range(4))
+        b += f'<rect x="{cx}" y="12" width="22" height="1" fill="rgba(0,0,0,0.25)"/>'
+        b += wheel(cx + 5, 15, 2.2, rot, rim='#2B2B2E', hub='#9AA2AA', spokes=4, tyre='#2B2B2E') + wheel(cx + 17, 15, 2.2, rot, rim='#2B2B2E', hub='#9AA2AA', spokes=4, tyre='#2B2B2E')
+        b += f'<path d="M{cx + 22} 11 L{cx + 24} 11" stroke="#3A3F46" stroke-width="0.9"/>'
+    e = 50
+    b += f'<rect x="{e}" y="2" width="9" height="11.4" rx="1" fill="#C0503A"/><rect x="{e + 1.4}" y="3.6" width="5" height="4" rx="0.6" fill="#FFE59A"/><rect x="{e - 0.8}" y="1" width="10.6" height="1.6" rx="0.6" fill="#2B2B2E"/>'
+    b += f'<rect x="{e + 8.6}" y="5.8" width="17" height="7.6" rx="3.6" fill="#2E2E30"/><rect x="{e + 12}" y="5.4" width="1.2" height="8" fill="#C9A24A"/><rect x="{e + 18}" y="5.4" width="1.2" height="8" fill="#C9A24A"/>'
+    b += f'<rect x="{e + 20}" y="0.6" width="3" height="5.6" fill="#2B2B2E"/><rect x="{e + 19.4}" y="0" width="4.2" height="1.2" fill="#3A3F46"/>'
+    b += f'<circle cx="{e + 25.4}" cy="9.6" r="1.4" fill="#FFE59A"/><path d="M{e + 24} 13.4 L{e + 28.6} 16.6 L{e + 24} 16.6 Z" fill="#C0503A"/>'
+    b += wheel(e + 4, 14.2, 3, rot, rim='#2B2B2E', hub='#C0503A', spokes=6) + wheel(e + 12, 14.2, 3, rot, rim='#2B2B2E', hub='#C0503A', spokes=6) + wheel(e + 20, 15, 2.2, rot, rim='#2B2B2E', hub='#C0503A', spokes=6)
+    b += f'<path d="M{e + 4} 14.2 L{e + 12 + math.cos(math.radians(rot)) * 1.6:.2f} {14.2 + math.sin(math.radians(rot)) * 1.6:.2f}" stroke="#C8CDD2" stroke-width="0.8"/>'
+    svg(name, 80, 18, b)
+train('train_a', 0); train('train_b', 30)
+def sub(name, up):
+    """A friendly yellow submarine, its tower above the water."""
+    y = 0 if up else 2.4
+    b = f'<path d="M2 {9 + y} Q 2 {5 + y} 9 {5 + y} L22 {5 + y} Q 28 {5 + y} 28 {9 + y} Q 28 {12 + y} 22 {12 + y} L8 {12 + y} Q 2 {12 + y} 2 {9 + y} Z" fill="#F2B91E"/>'
+    b += f'<rect x="11" y="{1 + y}" width="8" height="5" rx="1.6" fill="#E2A23A"/><path d="M15 {1 + y} L15 {-1.6 + y} L18 {-1.6 + y}" stroke="#7E868E" stroke-width="0.8" fill="none"/>'
+    b += ''.join(f'<circle cx="{8 + k * 5}" cy="{8.6 + y}" r="1.3" fill="#BFE3F2" stroke="#C9822A" stroke-width="0.5"/>' for k in range(4))
+    b += f'<path d="M1.2 {8 + y} L-0.4 {6.4 + y} L-0.4 {11.6 + y} L1.2 {10 + y} Z" fill="#E2A23A"/>'
+    b += f'<path d="M0 {12.6} Q 15 {11.4} 30 {12.6}" stroke="#D9EEF2" stroke-width="0.9" fill="none" opacity="0.9"/>'
+    svg(name, 30, 14, b)
+sub('sub_a', True); sub('sub_b', False)
+
+def bus(name, rot):
+    b = f'<ellipse cx="17" cy="15.2" rx="16" ry="0.9" {SH}/>'
+    b += '<rect x="1" y="1.4" width="32" height="11" rx="2.4" fill="#F2B91E"/><rect x="1" y="9" width="32" height="1.2" fill="#C9822A"/>'
+    b += ''.join(f'<rect x="{3 + k * 5.4}" y="3.2" width="4.2" height="4" rx="0.6" fill="#CFE8F4"/>' for k in range(5))
+    b += '<rect x="30.2" y="3.2" width="2.2" height="5" rx="0.6" fill="#CFE8F4"/><rect x="31.6" y="9.6" width="1.4" height="1.4" fill="#FFE59A"/>'
+    b += wheel(7, 12.6, 2.4, rot, rim='#2B2B2E', hub='#C8CDD2', spokes=4, tyre='#2B2B2E') + wheel(26, 12.6, 2.4, rot, rim='#2B2B2E', hub='#C8CDD2', spokes=4, tyre='#2B2B2E')
+    svg(name, 34, 16, b)
+bus('bus_a', 0); bus('bus_b', 45)
+def sleigh(name, step):
+    b = f'<ellipse cx="22" cy="19.4" rx="20" ry="0.9" {SH}/>'
+    lg = ((25, -1.2), (27, 1.2), (34, 1.2), (36, -1.2)) if step else ((25, 1.2), (27, -1.2), (34, -1.2), (36, 1.2))
+    b += ''.join(f'<path d="M{x} 12 L{x + d} 18.6" stroke="#5A3A1E" stroke-width="1.3" stroke-linecap="round"/>' for x, d in lg)
+    b += '<rect x="23" y="7.4" width="15" height="6" rx="2.8" fill="#8B5A2B"/><path d="M37 8.6 L40.6 4 L42.6 5.6 L40 10.4 Z" fill="#8B5A2B"/><path d="M38.6 4.6 L38.4 2.4" stroke="#5A3A1E" stroke-width="0.8"/><circle cx="41" cy="5.2" r="0.4" fill="#1E140C"/>'
+    b += '<path d="M22.6 8 Q 20 10 21 13" stroke="#5A3A1E" stroke-width="0.8" fill="none"/><path d="M30 8 L30 7" stroke="#E5432F" stroke-width="2"/>'
+    b += '<path d="M24 11 L14 12.6" stroke="#6B4423" stroke-width="0.8"/>'
+    b += '<path d="M1 16.6 Q 2 18.4 5 18.4 L18 18.4 Q 20 18.4 20.6 16" stroke="#C9A24A" stroke-width="0.9" fill="none"/>'
+    b += '<path d="M3 16.6 L3 9.6 Q 3 7 6 7 L17 7 L18 16.6 Z" fill="#C0503A"/><path d="M3 9.6 L18 9.6" stroke="#F2B91E" stroke-width="0.7"/>'
+    b += '<rect x="9" y="3" width="5" height="5" rx="1.6" fill="#3E6FA8"/><circle cx="11.6" cy="1.8" r="1.8" fill="#E8C09A"/><path d="M9.8 1.4 Q 11.6 -0.8 13.4 1.4 Z" fill="#E5432F"/>'
+    svg(name, 44, 20, b)
+sleigh('sleigh_a', False); sleigh('sleigh_b', True)
+def camelcart(name, step, rot):
+    b = f'<ellipse cx="24" cy="21.4" rx="23" ry="1" {SH}/>'
+    b += '<rect x="1" y="11" width="16" height="2.6" fill="#8B5A2B"/>' + ''.join(f'<rect x="{2 + k * 4.6}" y="{7.4 - (k % 2)}" width="4" height="3.8" rx="1.3" fill="{c}"/>' for k, c in enumerate(('#E5803A', '#5EA243', '#E5432F')))
+    b += wheel(8, 15.6, 4.6, rot, rim='#5A3A1E', hub='#A0703C', spokes=8) + '<path d="M16 12.6 L22 13" stroke="#7A4A24" stroke-width="0.9"/>'
+    b += '<rect x="13.4" y="5.6" width="4" height="5" rx="1.6" fill="#F7F1E7"/><circle cx="15.4" cy="4" r="2" fill="#C68A5E"/><path d="M13.4 3.6 Q 15.4 0.8 17.4 3.6 Z" fill="#F7F1E7"/>'
+    b += f'<g transform="translate(19 0)">{camel_body(step)}</g>'
+    svg(name, 48, 22, b)
+def camel_body(step):
+    lg = ((6, -1), (9, 1), (17, 1), (20, -1)) if step else ((6, 1), (9, -1), (17, -1), (20, 1))
+    b = ''.join(f'<path d="M{x} 12 L{x + d} 21" stroke="#B88A4E" stroke-width="1.6" stroke-linecap="round"/>' for x, d in lg)
+    b += '<path d="M4 12.6 Q 4 7.6 8 8 Q 10 3 13 7.4 Q 16 2.6 19 8 Q 22.4 8.6 22.6 12.6 Z" fill="#D9A866"/>'
+    b += '<path d="M21.4 10.4 Q 24 7 23.8 3.6 L26.2 3.2 Q 27.8 3.6 27.6 5 L25.4 5.6 Q 25.4 9 22.6 12.2 Z" fill="#D9A866"/><circle cx="25.6" cy="3.9" r="0.45" fill="#1E140C"/>'
+    return b
+camelcart('camelcart_a', False, 0); camelcart('camelcart_b', True, 22.5)
+
+# ---------------------------------------------------------------- weather
+svg('flake', 6, 6, '<path d="M3 0.4 L3 5.6 M0.7 1.7 L5.3 4.3 M0.7 4.3 L5.3 1.7" stroke="#FFFFFF" stroke-width="0.8" stroke-linecap="round"/><circle cx="3" cy="3" r="0.9" fill="#FFFFFF"/>')
+svg('drop', 3, 10, '<defs><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDEBF5" stop-opacity="0"/><stop offset="1" stop-color="#EAF3FA" stop-opacity="0.9"/></linearGradient></defs><rect x="1" y="0" width="1" height="10" rx="0.5" fill="url(#r)"/>')
+for i, (c, d) in enumerate((('#D8662A', '#A84A1E'), ('#E5A23A', '#B8822A'), ('#B8401E', '#8A2E14'))):
+    svg(f'leaf_{"abc"[i]}', 8, 6, f'<path d="M0.6 3 Q 3 -0.6 7.4 3 Q 3 6.6 0.6 3 Z" fill="{c}"/><path d="M0.6 3 L7.4 3" stroke="{d}" stroke-width="0.4"/>')
+svg('dust', 6, 6, '<circle cx="3" cy="3" r="2.4" fill="#F2DEB4" opacity="0.7"/><circle cx="3" cy="3" r="1.2" fill="#FFF1D0" opacity="0.8"/>')
+for i, c in enumerate(('#E5432F', '#3E86D0', '#F2B91E', '#8E5BBF')):
+    svg(f'balloon_{"abcd"[i]}', 8, 14, f'<path d="M4 9.6 Q 3 11.6 4.4 14" stroke="#E8E2D6" stroke-width="0.4" fill="none"/><ellipse cx="4" cy="4.6" rx="3.4" ry="4.2" fill="{c}"/><path d="M3 9 L5 9 L4 9.8 Z" fill="{c}"/><ellipse cx="2.8" cy="3" rx="0.9" ry="1.4" fill="#FFFFFF" opacity="0.5"/>')
+for i, c in enumerate(('#E5432F', '#F2B91E', '#3E86D0', '#5EA243', '#E96A8E')):
+    svg(f'confetti_{i}', 3, 2, f'<rect x="0" y="0" width="3" height="2" fill="{c}"/>')
+
 os.makedirs('critters', exist_ok=True)
 meta = {}
 for name, (w, h, pw, ph, body) in SPR.items():
