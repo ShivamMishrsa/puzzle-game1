@@ -103,7 +103,14 @@ namespace ColorGateBlast
                 case "dog": f = new[] { "dog_a", "dog_b" }; break;
                 case "cow": f = new[] { "cow_a", "cow_b" }; break;
                 case "sheep": f = new[] { "sheep_a", "sheep_b" }; break;
+                case "strong": f = new[] { "strong_a", "strong_b" }; break;
+                case "laddoo1": f = new[] { "laddoo1_a", "laddoo1_b" }; break;
+                case "laddoo2": f = new[] { "laddoo2_a", "laddoo2_b" }; break;
+                case "stall": f = new[] { "stall" }; break;
+                case "monkey": f = new[] { "monkey_a", "monkey_b" }; break;
+                case "chaser": f = new[] { "kid_a", "kid_b" }; break;
                 case "flock": BuildFlock(world, a, seed); return;
+                case "ballgame": BuildBallGame(world, a, seed); return;
                 default: return;
             }
             Villager v = new Villager();
@@ -113,7 +120,7 @@ namespace ColorGateBlast
             v.frames = new Sprite[f.Length];
             for (int i = 0; i < f.Length; i++) v.frames[i] = Critter(f[i]);
             Vector2 sz = critterSize.ContainsKey(f[0]) ? critterSize[f[0]] : new Vector2(14f, 24f);
-            float scale = a.kind == "kid" ? VillagerScale * 0.78f : VillagerScale;
+            float scale = a.kind == "kid" || a.kind == "chaser" ? VillagerScale * 0.78f : VillagerScale;
             v.img = Img(wildGroup[world], "Villager_" + a.kind, v.frames[0], CritterShade, sz * scale * U, Vector2.zero, Vector2.zero);
             v.rt = v.img.rectTransform;
             v.rt.pivot = new Vector2(0.5f, 0.04f);       // feet on the ground
@@ -145,6 +152,32 @@ namespace ColorGateBlast
             for (int i = 0; i < v.birds.Length; i++)
                 v.birds[i] = Img(skyGroup[world], "VillageBird", v.frames[0], CritterShade, new Vector2(14f, 10f) * 1.1f * U, Vector2.zero, Vector2.zero);
             v.phase = (float)v.rng.NextDouble() * 6.28f;
+            v.img = v.birds[0];
+            v.rt = v.img.rectTransform;
+            villagers.Add(v);
+        }
+
+        /// <summary>Twins playing catch: two kids facing each other and a ball flying back and forth between them.</summary>
+        private void BuildBallGame(int world, ExVActor a, int seed)
+        {
+            Villager v = new Villager();
+            v.kind = "ballgame"; v.world = world;
+            v.rng = new System.Random(7700 + seed * 13);
+            v.home = new Vector2(a.x, a.y);
+            v.range = a.range;
+            v.frames = new[] { Critter("twin_a"), Critter("twin_b"), Critter("ball") };
+            Vector2 kid = (critterSize.ContainsKey("twin_a") ? critterSize["twin_a"] : new Vector2(14f, 24f)) * VillagerScale * 0.78f;
+            Vector2 ball = (critterSize.ContainsKey("ball") ? critterSize["ball"] : new Vector2(4f, 4f)) * VillagerScale;
+            v.birds = new Image[3];
+            for (int i = 0; i < 2; i++)
+            {
+                v.birds[i] = Img(wildGroup[world], "Villager_twin", v.frames[0], CritterShade, kid * U, Vector2.zero, Vector2.zero);
+                v.birds[i].rectTransform.pivot = new Vector2(0.5f, 0.04f);
+                v.birds[i].rectTransform.anchoredPosition = (v.home + new Vector2(i == 0 ? -v.range : v.range, 0f)) * U;
+                v.birds[i].rectTransform.localScale = new Vector3(i == 0 ? 1f : -1f, 1f, 1f);   // facing each other
+            }
+            v.birds[2] = Img(wildGroup[world], "Villager_ball", v.frames[2], CritterShade, ball * U, Vector2.zero, Vector2.zero);
+            v.phase = (float)v.rng.NextDouble() * 3f;
             v.img = v.birds[0];
             v.rt = v.img.rectTransform;
             villagers.Add(v);
@@ -206,13 +239,54 @@ namespace ColorGateBlast
                 v.timer -= dt;
                 if (v.path != null)
                 {
-                    float speed = v.kind == "dog" ? 22f : v.kind == "walker3" ? 4f : v.kind == "carrier" ? 5f : 6.5f;
-                    float ft = v.kind == "dog" ? 0.12f : v.kind == "walker3" ? 0.3f : 0.22f;
-                    Roam(v, speed, dt, now, ft);
+                    float speed = v.kind == "dog" ? 22f : v.kind == "monkey" ? 15f : v.kind == "chaser" ? 13f : v.kind == "walker3" ? 4f : v.kind == "carrier" ? 5f : 6.5f;
+                    float ft = v.kind == "dog" ? 0.12f : v.kind == "monkey" ? 0.16f : v.kind == "chaser" ? 0.15f : v.kind == "walker3" ? 0.3f : 0.22f;
+                    if (v.kind == "monkey" || v.kind == "chaser") v.state = 1;   // never stops for a chat: one runs, the other chases
+                    bool moving = Roam(v, speed, dt, now, ft);
+                    if (moving && v.kind == "monkey")   // bounding hops
+                        PlaceVillager(v, v.pos + new Vector2(0f, Mathf.Abs(Mathf.Sin((now + v.phase) * Mathf.PI / 0.32f)) * 4f));
                     continue;
                 }
                 switch (v.kind)
                 {
+                    case "stall":
+                        PlaceVillager(v, v.pos);
+                        break;
+
+                    case "strong":
+                    {
+                        // squats: down, up, flex... then a breather
+                        float cyc = (now + v.phase) % 6f;
+                        bool down = cyc < 4.4f && ((cyc % 1.1f) < 0.55f);
+                        v.img.sprite = v.frames[down ? 1 : 0];
+                        PlaceVillager(v, v.pos);
+                        break;
+                    }
+
+                    case "laddoo1":
+                    case "laddoo2":
+                        // rolling laddoos between the palms, with a pause now and then to set one on the tray
+                        if (v.state == 0) { v.img.sprite = v.frames[(int)((now + v.phase) / 0.25f) % 2]; if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 0.6f, 1.2f); } }
+                        else { v.img.sprite = v.frames[0]; if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 2.5f, 4.5f); } }
+                        PlaceVillager(v, v.pos);
+                        break;
+
+                    case "ballgame":
+                    {
+                        // the ball arcs from one twin to the other and back
+                        const float flight = 1.1f;
+                        float t = (now + v.phase) / flight;
+                        int leg = (int)t % 2;
+                        float u = t - Mathf.Floor(t);
+                        Vector2 handL = v.home + new Vector2(-v.range + 2f, 16f), handR = v.home + new Vector2(v.range - 2f, 16f);
+                        Vector2 from = leg == 0 ? handL : handR, to = leg == 0 ? handR : handL;
+                        v.birds[2].rectTransform.anchoredPosition = (Vector2.Lerp(from, to, u) + new Vector2(0f, Mathf.Sin(u * Mathf.PI) * 14f)) * U;
+                        // the thrower's arm comes down after the throw; the catcher reaches up as it arrives
+                        v.birds[0].sprite = v.frames[(leg == 0 ? u < 0.25f : u > 0.7f) ? 0 : 1];
+                        v.birds[1].sprite = v.frames[(leg == 1 ? u < 0.25f : u > 0.7f) ? 0 : 1];
+                        break;
+                    }
+
                     case "flock":
                         for (int b = 0; b < v.birds.Length; b++)
                         {
