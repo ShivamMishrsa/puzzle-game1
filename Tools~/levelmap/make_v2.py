@@ -363,6 +363,12 @@ def _lanes(z, lv, side):
     gx = x0 + 81; gy = H - (vb + 18)                          # a track from the gate down to the road, over the stream
     ry = min(road, key=lambda p: abs(p[0] - gx))[1]
     _add_lane('spur', [(gx, gy), (gx, round(ry, 1))], 4.5, z)
+    if STYLE_OF.get(z) == 'railway':
+        # the station: a platform beside the line at the foot of the gate track, on whichever side has room
+        for sd in ((-1, 1, -1.4, 1.4, -1.8, 1.8) if gx > 206 else (1, -1, 1.4, -1.4, 1.8, -1.8)):
+            sx, sy = gx + sd * 40, ry - 6 - 12
+            if min(segdist(sx + dx, sy) for dx in (-28, 0, 28)) > 30 and 32 < sx < W - 32:
+                STATION[z] = (round(sx, 1), round(sy, 1)); CLEARINGS.append((sx - 34, sy - 40, sx + 34, sy + 12)); break
 for _v in CFG.get('villages', []): _lanes(_v['world'] - 1, _v['level'], _v['side'])
 print('lanes:', len(LANES))
 
@@ -419,7 +425,7 @@ rep("    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width':
     """    sq = (X(80), vb + 150)
     for j, (hx, yb) in enumerate(LOTS.get(z, [])):
         S.append(f'<ellipse cx="{hx:.1f}" cy="{yb - 12:.1f}" rx="36" ry="30" fill="{ground[0]}"/><ellipse cx="{hx:.1f}" cy="{yb - 12:.1f}" rx="30" ry="25" fill="{ground[1]}"/>')
-        PROPS.append({'k': 'yard', 'x': round(hx - 34, 1), 'y': round(yb + 16, 1), 'w': 68, 'h': 78, 'theme': theme, 'z': z})
+        PROPS.append({'k': 'yard', 'x': round(hx - 34, 1), 'y': round(yb + 16, 1), 'w': 68, 'h': 78, 'theme': theme, 'style': style, 'z': z})
         cx, cy = cottage(hx, yb, 40 + (j * 7) % 12, 28 + (j * 5) % 6, walls[(j + 3) % len(walls)], roofs[(j + 1) % len(roofs)], theme == 'snow')
         chims.append({'x': round(cx, 1), 'y': round(H - cy, 1)})
         door = (round(hx + 2, 1), round(H - yb - 6, 1))
@@ -488,6 +494,195 @@ rep("    VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width':
         actors.append({'kind': 'chaser', 'range': 0, 'path': path(*(loop[2:] + loop[:2])), **P_(*loop[2])})
     VILLAGES.append({'world': z + 1, 'x0': x0, 'vb': round(vb, 1), 'width': 160, 'height': 300, 'chimneys': chims, 'actors': actors})
 """)
+
+# ---------------------------------------------------------------- fifteen different places
+# Every village has a style (worlds.json "style"): its buildings, its landmark, what stands in the square, who works
+# there and what drives along its road. The farm village is the original one. Square coordinates (u, v): u across from
+# the village's left edge, v up from its front. Features are written to props.json for the 3D map builder.
+rep("def cottage(x, yb, w, h, wall, roof, snow):\n", "def cottage(x, yb, w, h, wall, roof, snow, b='cottage'):\n")
+rep("'wall': wall, 'roof': roof, 'snow': snow, 'z': CURZ[0]})\n", "'wall': wall, 'roof': roof, 'snow': snow, 'b': b, 'z': CURZ[0]})\n")
+rep("def village(z, lv, side, theme):\n", '''PLACE = {
+    # b: the six square buildings (back row left-to-right-ish, then the front row), None = left out for the landmark
+    'farm':        dict(b=['cottage'] * 6, lot='cottage'),
+    'fishing':     dict(b=['hut'] * 6, lot='hut', walls=['#C9A27A', '#B98E62', '#D2B48C', '#A87E56'], roofs=['#D9B45A', '#C9A24A', '#E0C070']),
+    'mountain':    dict(b=['stone', 'stone', None, 'stone', 'stone', 'stone'], lot='stone', walls=['#B8B2A6', '#A9A398', '#C4BDB0', '#9E988C'], roofs=['#5A6470', '#4E5763', '#6A5048', '#3F4A55']),
+    'snow':        dict(b=['cabin', 'cabin', 'cabin', 'igloo', 'igloo', 'igloo'], lot='igloo', walls=['#9C6A3A', '#8B5A2B', '#A8743F'], roofs=['#7A4A24', '#5E3B1E']),
+    'coffee':      dict(b=['adobe'] * 6, lot='adobe', walls=['#E8C9A0', '#E2B88A', '#F0D6B0', '#D9A877'], roofs=['#B5652B', '#A8552B', '#9A4A26']),
+    'harvest':     dict(b=['barn', 'cottage', 'cottage', 'cottage', 'cottage', 'cottage'], lot='cottage', roofs=['#8E3A2A', '#B5652B', '#7A5A3A', '#9A6A2A']),
+    'city':        dict(b=['block', 'block', 'block', 'shop', 'shop', 'shop'], lot='block', walls=['#E8DCC8', '#D9C2A6', '#C9D3DD', '#E6C9B8', '#D6D9C8'], roofs=['#7A8088', '#6A7078', '#8A6A58']),
+    'festival':    dict(b=['cottage', 'cottage', 'cottage', 'tent', 'tent', 'tent'], lot='tent', roofs=['#E5432F', '#3E86D0', '#F2B91E', '#2FA39A', '#8E5BBF']),
+    'observatory': dict(b=['stone', 'stone', None, 'stone', 'stone', 'stone'], lot='stone', walls=['#D8D2C4', '#C9C2B2', '#E2DCCD'], roofs=['#3E5A7A', '#2E4A6A', '#4A3E6A']),
+    'castle':      dict(b=['chalet', 'chalet', None, 'chalet', 'chalet', 'chalet'], lot='chalet', walls=['#F1E3C8', '#E6D2B0', '#EDE1D0'], roofs=['#8E3A2A', '#2E5A4A', '#3E4A7A']),
+    'desert':      dict(b=['adobe', 'dome', None, 'dome', 'adobe', 'dome'], lot='dome', walls=['#E2C08A', '#D9B276', '#E8CC9C', '#D2A868'], roofs=['#3E86D0', '#2FA39A', '#C0503A', '#E2B23A']),
+    'fair':        dict(b=['cottage', 'cottage', None, 'tent', 'tent', 'tent'], lot='cottage', roofs=['#E5432F', '#F2B91E', '#3E86D0', '#E96A8E']),
+    'chapel':      dict(b=['cottage', 'cottage', None, 'cottage', 'cottage', 'cottage'], lot='cottage', walls=['#F7F3EA', '#EFE8DA', '#F3EEE2'], roofs=['#3E6FA8', '#2E5A8E', '#5A7AA8', '#7A9A3A']),
+    'railway':     dict(b=['brick', 'brick', None, 'brick', 'brick', 'brick'], lot='brick', walls=['#B5583A', '#A84E34', '#C0654A', '#9E4A30'], roofs=['#4E5763', '#5A6470', '#3F4A55']),
+    'harbour':     dict(b=['cabin', 'warehouse', None, 'cabin', 'cabin', 'cabin'], lot='cabin', walls=['#3E6FA8', '#C0503A', '#E2B23A', '#2FA39A'], roofs=['#4E5763', '#3F4A55']),
+}
+STYLE_OF = {v['world'] - 1: v.get('style', 'farm') for v in CFG.get('villages', [])}
+
+def place_square(style, z, x0, vb, X, Y, P_, path, theme, chims):
+    """The square of a non-farm village: its features (for the 3D map) and its people."""
+    def feat(f, u, v, w=0, h=0, **kw):
+        PROPS.append(dict({'k': 'feat', 'f': f, 'x': round(X(u), 1), 'y': round(Y(v), 1), 'w': w, 'h': h, 'style': style, 'z': z}, **kw))
+    A = []
+    def act(kind, u, v, rng=0, flip=False, **kw): A.append(dict({'kind': kind, 'range': rng, 'flip': flip}, **P_(u, v), **kw))
+    def walk(kind, *pts): A.append({'kind': kind, 'range': 0, 'path': path(*pts), **P_(*pts[0])})
+    def smoke(u, v): chims.append({'x': round(X(u), 1), 'y': round(vb + v, 1)})
+    def oval(cu, cv, ru, rv, n=8): return [(round(cu + ru * math.cos(k * 2 * math.pi / n), 1), round(cv + rv * math.sin(k * 2 * math.pi / n), 1)) for k in range(n)]
+    # everyone strolls about the square
+    walk('walker1', (50, 100), (78, 140), (70, 205), (46, 214), (56, 150))
+    walk('walker2', (110, 96), (84, 150), (92, 214), (120, 150))
+    walk('walker4', (30, 206), (62, 216), (76, 184), (40, 168))
+    s = style
+    if s == 'fishing':
+        feat('nets', 26, 62, 30); feat('fishrack', 124, 46, 50); feat('boat', 114, 184, 30); feat('boat', 142, 202, 26, flip=True); feat('barrels', 28, 196)
+        act('netmender', 40, 60); act('netmender', 14, 64, flip=True)
+        walk('fishman', (124, 30), (100, 90), (70, 150), (100, 120))
+        act('wood', 100, 182, flip=False); act('kid', 70, 100, 10); act('cat', 60, 70, 6); act('cat', 130, 30, 5, flip=True)
+        act('gulls', 80, 240, 50)
+    elif s == 'mountain':
+        feat('windmill', 140, 236); A.append({'kind': 'blades', 'range': 26, **P_(140, 236 + 19)})
+        feat('terraces', 124, 46, 56, 40); feat('pen', 128, 185, 56, 46); feat('woodpile', 14, 80); feat('haystack', 20, 196); feat('haystack', 40, 204)
+        act('farmer', 112, 40); act('farmer', 140, 52, flip=True); act('wood', 48, 80, flip=True)
+        act('goat', 116, 178, 10); act('goat', 140, 194, 8, flip=True); act('goat', 126, 200, 6)
+        walk('walker3', (60, 150), (90, 146), (84, 180), (56, 176)); walk('carrier', (84, 62), (104, 38), (126, 38), (100, 56))
+        act('flock', 80, 250, 46)
+    elif s == 'snow':
+        feat('rink', 126, 186, 60, 44); feat('snowman', 28, 64); feat('sled', 50, 82); feat('firepit', 78, 62); feat('woodpile', 20, 196)
+        smoke(78, 64); A.append({'kind': 'flame', 'range': 0, **P_(78, 63)})
+        for k in range(3):
+            lp = oval(126, 186, 22, 13)
+            lp = lp[k * 3:] + lp[:k * 3]
+            walk('skater', *lp)
+        act('kid', 40, 86, 12); act('kid', 62, 96, 10); act('waver', 90, 66, flip=True); act('wood', 34, 196, flip=True)
+        act('dog', 56, 120, 0); act('flock', 80, 250, 40)
+    elif s == 'coffee':
+        feat('coffee', 124, 46, 56, 40); feat('patio', 128, 186, 58, 44); feat('cafe', 26, 60); feat('cafe', 52, 78); feat('sacks', 26, 198)
+        act('picker', 110, 40); act('picker', 140, 54, flip=True); act('farmer', 112, 182); act('farmer', 144, 196, flip=True)
+        act('sitter', 18, 60); act('sitter', 60, 78, flip=True)
+        walk('carrier', (40, 196), (70, 150), (100, 120), (80, 170))
+        act('chicken', 90, 40, 6); act('dog', 70, 110, 0); act('flock', 80, 240, 46)
+    elif s == 'harvest':
+        feat('pumpkins', 124, 46, 56, 40); feat('scarecrow', 140, 50); feat('orchard', 128, 186, 56, 44); feat('well', 70, 66); feat('leafpile', 30, 62)
+        feat('haystack', 20, 196); feat('haystack', 40, 204)
+        act('picker', 110, 182); act('picker', 146, 196, flip=True); act('farmer', 112, 40); act('farmer', 40, 72, flip=True)
+        act('kid', 28, 66, 6); act('chicken', 60, 40, 6); act('chicken', 80, 30, 5, flip=True)
+        act('crows', 90, 240, 46)
+    elif s == 'city':
+        feat('fountain', 70, 64); A.append({'kind': 'jet', 'range': 0, **P_(70, 68)})
+        feat('park', 124, 46, 56, 40); feat('market', 128, 186, 58, 44)
+        for u, v in ((16, 96), (152, 92), (58, 154), (112, 154), (18, 30)): feat('lamp', u, v)
+        walk('suit', (20, 100), (60, 160), (110, 210), (70, 140)); walk('suit', (150, 140), (90, 100), (40, 160), (90, 200))
+        walk('umbrella', (100, 96), (60, 120), (40, 200), (80, 180)); walk('umbrella', (30, 150), (90, 130), (120, 214), (70, 220))
+        act('sitter', 112, 40); act('sitter', 136, 40, flip=True); act('waver', 110, 172); act('waver', 146, 190, flip=True)
+        for u, v in ((56, 52), (84, 50), (62, 84), (90, 80)): act('pigeon', u, v, 6, flip=u > 70)
+        act('kid', 70, 92, 8)
+    elif s == 'festival':
+        feat('stage', 128, 192, 58, 36); feat('picnic', 124, 46, 56, 40); feat('foodstall', 28, 62); feat('gramophone', 72, 62)
+        feat('bunting', 80, 150, 140)
+        act('drummer', 118, 200); act('guitar', 134, 200); act('singer', 148, 198, flip=True)
+        A.append({'kind': 'notes', 'range': 0, **P_(134, 214)}); A.append({'kind': 'notes', 'range': 0, **P_(72, 76)})
+        for k, (u, v) in enumerate(((104, 166), (122, 160), (140, 164), (156, 158))): act('dancer', u, v, 3, flip=k % 2 == 1)
+        act('waver', 40, 60, flip=True); act('balloonman', 90, 110); act('kid', 112, 40, 8); act('kid', 136, 50, 8)
+        act('flock', 80, 250, 40)
+    elif s == 'observatory':
+        feat('observatory', 140, 236); feat('telescope', 30, 64); feat('orrery', 72, 64); feat('stones', 128, 186, 52, 40); feat('garden', 124, 46, 52, 32)
+        act('astro', 22, 64); act('gazer', 120, 176); act('gazer', 140, 198, flip=True); act('farmer', 112, 42); act('kid', 70, 96, 8)
+        walk('walker3', (60, 150), (90, 146), (84, 180), (56, 176))
+        act('flock', 80, 250, 40)
+    elif s == 'castle':
+        feat('tower', 140, 236); feat('market', 124, 46, 56, 40); feat('firepit', 72, 62); feat('sled', 30, 72); feat('snowfort', 128, 184, 52, 36)
+        smoke(72, 64); A.append({'kind': 'flame', 'range': 0, **P_(72, 63)})
+        act('guard', 128, 212); act('guard', 154, 212, flip=True); act('waver', 112, 40); act('waver', 140, 50, flip=True)
+        act('kid', 116, 184, 10); act('kid', 140, 190, 10); act('kid', 34, 80, 6); act('waver', 86, 64, flip=True)
+        act('flock', 80, 250, 40)
+    elif s == 'desert':
+        feat('clocktower', 140, 236); feat('market', 124, 46, 56, 40); feat('oasis', 128, 186, 56, 44); feat('well', 70, 66); feat('palm', 22, 60); feat('palm', 52, 210)
+        walk('camel', (30, 140), (90, 150), (96, 214), (40, 206)); walk('camel', (90, 100), (40, 120), (30, 180), (80, 170))
+        act('waver', 112, 40); act('waver', 140, 50, flip=True); act('sitter', 30, 64); act('kid', 112, 176, 8)
+        walk('carrier', (84, 62), (110, 170), (126, 172), (100, 120)); act('flock', 80, 250, 40)
+    elif s == 'fair':
+        feat('ferris', 140, 236); A.append({'kind': 'ferris', 'range': 24, **P_(140, 236 + 17)})
+        feat('carousel', 124, 46, 44); feat('market', 128, 186, 56, 44); feat('bunting', 80, 150, 140)
+        walk('robot', (30, 150), (90, 160), (86, 212), (50, 206)); walk('robot', (100, 96), (60, 110), (40, 150), (80, 130))
+        act('balloonman', 66, 70); act('waver', 112, 178); act('waver', 144, 192, flip=True)
+        act('kid', 40, 90, 10); act('kid', 90, 110, 10); act('kid', 110, 30, 8)
+        act('flock', 80, 250, 40)
+    elif s == 'chapel':
+        feat('chapel', 140, 234); feat('flowers', 124, 46, 56, 40); feat('bench', 24, 62); feat('bench', 54, 78); feat('hedges', 128, 186, 54, 40); feat('well', 76, 70)
+        for k, u in enumerate((118, 132, 146)): act('singer', u, 214 - k % 2 * 2, flip=k == 2)
+        A.append({'kind': 'notes', 'range': 0, **P_(140, 268)})
+        act('farmer', 112, 40); act('sitter', 20, 64); act('sitter', 58, 80, flip=True); act('kid', 70, 100, 8)
+        walk('walker3', (60, 150), (90, 146), (84, 180), (56, 176)); act('flock', 80, 250, 40)
+    elif s == 'railway':
+        feat('watertower', 140, 236); feat('crates', 26, 62); feat('coal', 72, 60); feat('wagon', 124, 46, 50); feat('crates', 128, 186); feat('crates', 146, 200)
+        walk('porter', (84, 30), (84, 100), (60, 150), (90, 200)); walk('porter', (100, 120), (50, 130), (40, 200), (90, 180))
+        act('wood', 86, 62, flip=True); act('guard', 112, 40); act('carrier', 140, 192, 0)
+        act('kid', 60, 96, 8); act('flock', 80, 250, 40)
+    elif s == 'harbour':
+        feat('lighthouse', 140, 238); A.append({'kind': 'beam', 'range': 0, **P_(140, 238 + 28)})
+        feat('crane', 124, 46); feat('crates', 26, 62); feat('anchor', 72, 62); feat('boat', 114, 186, 30); feat('boat', 142, 202, 26, flip=True); feat('nets', 40, 196, 26)
+        walk('sailor', (20, 100), (60, 160), (110, 210), (70, 140)); walk('sailor', (150, 140), (90, 100), (40, 160), (90, 200))
+        walk('porter', (30, 60), (100, 40), (124, 60), (60, 90)); act('netmender', 52, 192); act('kid', 70, 96, 8)
+        act('gulls', 80, 250, 50)
+    return A
+
+def village(z, lv, side, theme):
+''')
+rep("    village(v['world'] - 1, v['level'], v['side'], WORLDS[v['world'] - 1]['theme'])\n",
+    "    village(v['world'] - 1, v['level'], v['side'], WORLDS[v['world'] - 1]['theme'])\n")
+rep("    PROPS.append({'k': 'village', 'x': x0, 'y': round(H - vb, 1), 'w': 160, 'h': 300, 'theme': theme, 'z': z})\n",
+    "    style = STYLE_OF.get(z, 'farm'); PL = PLACE[style]\n"
+    "    PROPS.append({'k': 'village', 'x': x0, 'y': round(H - vb, 1), 'w': 160, 'h': 300, 'theme': theme, 'style': style, 'z': z})\n")
+rep("    walls = walls + walls; roofs = roofs + roofs\n",
+    "    if 'walls' in PL: walls = list(PL['walls']); random.shuffle(walls)\n"
+    "    if 'roofs' in PL: roofs = list(PL['roofs']); random.shuffle(roofs)\n"
+    "    walls = walls * 3; roofs = roofs * 3\n")
+rep("""        cx, cy = cottage(X(u), Y(v), w, h, walls[i], roofs[(i + 2) % len(roofs)], theme == 'snow')
+        chims.append({'x': round(cx, 1), 'y': round(H - cy, 1)})""",
+"""        bt = PL['b'][i]
+        if bt is None: continue                                  # this corner is the landmark's
+        if bt == 'barn': w, h = w * 1.25, h * 1.2
+        cx, cy = cottage(X(u), Y(v), w, h, walls[i], roofs[(i + 2) % len(roofs)], theme == 'snow', bt)
+        if bt not in ('igloo', 'tent', 'warehouse', 'barn'): chims.append({'x': round(cx, 1), 'y': round(H - cy, 1)})""")
+rep("    ]\n    sq = (X(80), vb + 150)\n",
+    "    ]\n    if style != 'farm': actors = place_square(style, z, x0, vb, X, Y, P_, path, theme, chims)\n    sq = (X(80), vb + 150)\n")
+rep("""        cx, cy = cottage(hx, yb, 40 + (j * 7) % 12, 28 + (j * 5) % 6, walls[(j + 3) % len(walls)], roofs[(j + 1) % len(roofs)], theme == 'snow')
+        chims.append({'x': round(cx, 1), 'y': round(H - cy, 1)})""",
+"""        cx, cy = cottage(hx, yb, 40 + (j * 7) % 12, 28 + (j * 5) % 6, walls[(j + 3) % len(walls)], roofs[(j + 1) % len(roofs)], theme == 'snow', PL['lot'])
+        if PL['lot'] not in ('igloo', 'tent'): chims.append({'x': round(cx, 1), 'y': round(H - cy, 1)})""")
+rep("""        kind = ('walker1', 'walker2', 'walker4', 'carrier', 'walker3', 'walker1', 'walker4')[j % 7]""",
+"""        kind = ('walker1', 'walker2', 'walker4', 'carrier', 'walker3', 'walker1', 'walker4')[j % 7]
+        kind = {'city': ('suit', 'umbrella', 'walker2', 'suit'), 'harbour': ('sailor', 'porter', 'walker2'), 'railway': ('porter', 'walker1', 'walker2'),
+                'fair': ('robot', 'walker2', 'walker4'), 'desert': ('walker1', 'camel', 'walker2'), 'fishing': ('fishman', 'walker2', 'walker4')}.get(style, (kind,))[j % {'city': 4}.get(style, 3 if style in ('harbour', 'railway', 'fair', 'desert', 'fishing') else 1)]""")
+rep("""            actors.append({'kind': 'chicken', 'range': 6, 'x': hx2, 'y': hy2})
+            actors.append({'kind': 'chicken', 'range': 5, 'flip': True, 'x': round(hx + 22, 1), 'y': round(hy2 + 2, 1)})""",
+"""            hen = {'city': 'pigeon', 'harbour': 'pigeon', 'railway': 'pigeon', 'snow': 'dog', 'castle': 'dog', 'mountain': 'goat', 'fishing': 'cat'}.get(style, 'chicken')
+            actors.append({'kind': hen, 'range': 6, 'x': hx2, 'y': hy2})
+            if hen in ('chicken', 'pigeon'): actors.append({'kind': hen, 'range': 5, 'flip': True, 'x': round(hx + 22, 1), 'y': round(hy2 + 2, 1)})""")
+# traffic by place: a steam train on the railway, more cars in the city, a sleigh in the snow
+rep("""        for kind in ('cart', 'car2' if z % 2 else 'car', 'cycle'):""",
+"""        traffic = {'railway': ('train',), 'city': ('car', 'car2', 'bus', 'cycle'), 'snow': ('sleigh', 'cycle'), 'castle': ('sleigh', 'cart'),
+                   'harbour': ('car', 'cart', 'cycle'), 'desert': ('camelcart', 'car', 'cycle'), 'fair': ('cart', 'car', 'bus')}.get(style, ('cart', 'car2' if z % 2 else 'car', 'cycle'))
+        for kind in traffic:""")
+rep("""        kinds = ['fisher'] if theme == 'snow' else ['washer', 'fisher']""",
+"""        kinds = ['fisher'] if theme == 'snow' else ['washer', 'fisher']
+        if style == 'harbour': kinds = ['sub', 'fisher']
+        if style == 'fishing': kinds = ['fisher', 'fisher']""")
+rep("    _add_lane('road', road, 6, z)\n", "    _add_lane('road', road, 6, z)\n    if STYLE_OF.get(z) == 'railway': PROPS[-1]['rail'] = True\n")
+rep("STYLE_OF = {v['world'] - 1: v.get('style', 'farm') for v in CFG.get('villages', [])}\n", "")
+rep("LANES = []\ndef _pdist(", "LANES = []\nSTATION = {}\nSTYLE_OF = {v['world'] - 1: v.get('style', 'farm') for v in CFG.get('villages', [])}\ndef _pdist(")
+# the railway station beside the line
+rep("    if style != 'farm': actors = place_square(style, z, x0, vb, X, Y, P_, path, theme, chims)\n", """    if style != 'farm': actors = place_square(style, z, x0, vb, X, Y, P_, path, theme, chims)
+    if z in STATION:
+        sx, sy = STATION[z]
+        PROPS.append({'k': 'feat', 'f': 'station', 'x': sx, 'y': sy, 'w': 56, 'h': 18, 'style': style, 'z': z})
+        actors.append({'kind': 'guard', 'range': 0, 'x': round(sx - 14, 1), 'y': round(H - sy + 4, 1)})
+        actors.append({'kind': 'porter', 'range': 0, 'path': [round(sx + 18, 1), round(H - sy + 4, 1), round(X(81) + 6, 1), round(H - sy + 4, 1), round(X(81) + 6, 1), round(vb + 30, 1), round(X(81) + 6, 1), round(H - sy + 4, 1)], 'x': round(sx + 18, 1), 'y': round(H - sy + 4, 1)})
+""")
+# the weather of every world (shown over the map by the game)
+rep("ex['villages'] = VILLAGES\n", "ex['villages'] = VILLAGES\nex['weather'] = [{'world': v['world'], 'kind': v.get('weather', 'sunny')} for v in CFG.get('villages', [])]\n")
 
 # no preview html needed from v2 (the game is the preview); keep everything else
 open("generate_level_map_v2.py", "w", encoding="utf-8", newline="\n").write(src)

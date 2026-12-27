@@ -332,91 +332,122 @@
    "world": 1,
    "level": 7,
    "side": "right",
-   "trailX": 88
+   "trailX": 88,
+   "style": "farm",
+   "weather": "sunny"
   },
   {
    "world": 2,
    "level": 19,
    "side": "left",
-   "trailX": 323
+   "trailX": 323,
+   "style": "fishing",
+   "weather": "mist"
   },
   {
    "world": 3,
    "level": 27,
    "side": "left",
-   "trailX": 323
+   "trailX": 323,
+   "style": "mountain",
+   "weather": "windy"
   },
   {
    "world": 4,
    "level": 35,
    "side": "left",
-   "trailX": 322
+   "trailX": 322,
+   "style": "snow",
+   "weather": "snow"
   },
   {
    "world": 5,
    "level": 47,
    "side": "right",
-   "trailX": 92
+   "trailX": 92,
+   "style": "coffee",
+   "weather": "heat"
   },
   {
    "world": 6,
    "level": 55,
    "side": "right",
-   "trailX": 93
+   "trailX": 93,
+   "style": "harvest",
+   "weather": "leaves"
   },
   {
    "world": 7,
    "level": 64,
    "side": "right",
-   "trailX": 100
+   "trailX": 100,
+   "style": "city",
+   "weather": "rain"
   },
   {
    "world": 8,
    "level": 79,
    "side": "right",
-   "trailX": 98
+   "trailX": 98,
+   "style": "festival",
+   "weather": "festive"
   },
   {
    "world": 9,
    "level": 88,
    "side": "right",
-   "trailX": 94
+   "trailX": 94,
+   "style": "observatory",
+   "weather": "stars"
   },
   {
    "world": 10,
    "level": 96,
    "side": "right",
-   "trailX": 92
+   "trailX": 92,
+   "style": "castle",
+   "weather": "blizzard"
   },
   {
    "world": 11,
    "level": 108,
    "side": "left",
-   "trailX": 321
+   "trailX": 321,
+   "style": "desert",
+   "weather": "dust"
   },
   {
    "world": 12,
    "level": 119,
    "side": "right",
-   "trailX": 111
+   "trailX": 111,
+   "style": "fair",
+   "weather": "leaves"
   },
   {
    "world": 13,
    "level": 128,
    "side": "right",
-   "trailX": 89
+   "trailX": 89,
+   "style": "chapel",
+   "weather": "mist"
   },
   {
    "world": 14,
    "level": 136,
    "side": "right",
-   "trailX": 88
+   "trailX": 88,
+   "style": "railway",
+   "weather": "windy"
   },
   {
    "world": 15,
    "level": 148,
    "side": "left",
-   "trailX": 324
+   "trailX": 324,
+   "style": "harbour",
+   "weather": "snow"
   }
- ]
+ ],
+ "_note_villages": "Each village has a style (farm, fishing, mountain, snow, coffee, harvest, city, festival, observatory, castle, desert, fair, chapel, railway, harbour) that picks its buildings, landmarks, villagers and road traffic, and a weather (sunny, mist, windy, snow, blizzard, heat, dust, leaves, rain, festive, stars) shown over its world."
 }
