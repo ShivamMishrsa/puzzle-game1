@@ -18,7 +18,7 @@ namespace ColorGateBlast.MapBuilder
     /// animals the game draws on top still line up. Editor only: nothing here is part of the game build.
     /// Command line: -executeMethod ColorGateBlast.MapBuilder.MapBaker.BakeCLI -worlds 1,2,3
     /// </summary>
-    public static class MapBaker
+    public static partial class MapBaker
     {
         // ------------------------------------------------------------------ data
         [Serializable] private class Config
@@ -33,9 +33,9 @@ namespace ColorGateBlast.MapBuilder
         [Serializable] private class Pt { public float x, y; }
         [Serializable] private class Prop
         {
-            public string k, light, shade, wall, roof, theme, c1, c2;
+            public string k, light, shade, wall, roof, theme, c1, c2, b, f, style;
             public float x, y, s, w, h, rx, ry, snowline, y1, y2, op;
-            public bool snow, ice, dead;
+            public bool snow, ice, dead, rail, flip;
             public int z, i0;
             public string[] c;
             public float[] pts;       // roads and streams: x, y pairs (svg)
@@ -240,6 +240,7 @@ namespace ColorGateBlast.MapBuilder
             public List<Prop> lakes = new List<Prop>();
             public List<Prop> villages = new List<Prop>();
             public List<Prop> yards = new List<Prop>();
+            public List<Prop> feats = new List<Prop>();
             public List<Vector3> ao = new List<Vector3>();   // x, y, radius: darker ground at the foot of things
         }
 
@@ -259,6 +260,7 @@ namespace ColorGateBlast.MapBuilder
                 if (p.k == "lake") ctx.lakes.Add(p);
                 else if (p.k == "village") ctx.villages.Add(p);
                 else if (p.k == "yard") ctx.yards.Add(p);
+                else if (p.k == "feat") ctx.feats.Add(p);
                 ctx.props.Add(p);
             }
 
@@ -456,13 +458,14 @@ namespace ColorGateBlast.MapBuilder
                         float k = Mathf.Sqrt(dx * dx + dy * dy);
                         if (k < 1.08f)
                         {
-                            Color dirt = (v.theme == "snow" ? Hex("#D9DFE6") : v.theme == "canyon" ? Hex("#DDB683") : Hex("#C8A877"));
+                            Color dirt = StyleDirt(v.style, v.theme);
                             Color gd = Sample("Gravel022", x / cfg.pathTile, y / cfg.pathTile);
                             dirt *= 0.75f + 0.25f * Lum(gd) / tex["Gravel022"].mean;
+                            if (Paved(v.style) && (Mathf.Repeat(x - vx, 7f) < 0.5f || Mathf.Repeat(y - vb + (Mathf.Repeat(Mathf.Floor((x - vx) / 7f), 2f) * 2.5f), 5f) < 0.5f)) dirt *= 0.86f;
                             c = Color.Lerp(c, dirt, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.08f, 0.9f, k)));
                         }
                         float gu = x - vx, gv = y - vb;
-                        if (gu > 98 && gu < 150 && gv > 30 && gv < 62)
+                        if ((string.IsNullOrEmpty(v.style) || v.style == "farm") && gu > 98 && gu < 150 && gv > 30 && gv < 62)
                         {
                             Color soil = Hex("#6E4A2A") * (0.8f + 0.25f * Lum(Sample("Ground048", x / 20f, y / 20f)) / tex["Ground048"].mean);
                             if (Mathf.Repeat(gv - 31f, 8f) < 3f) soil *= 0.75f;   // furrows
@@ -477,11 +480,18 @@ namespace ColorGateBlast.MapBuilder
                         float k = Mathf.Sqrt(dx * dx + dy * dy);
                         if (k < 1.08f)
                         {
-                            Color dirt = (yd.theme == "snow" ? Hex("#D9DFE6") : yd.theme == "canyon" ? Hex("#DDB683") : Hex("#C8A877"));
+                            Color dirt = StyleDirt(yd.style, yd.theme);
                             Color gd = Sample("Gravel022", x / cfg.pathTile, y / cfg.pathTile);
                             dirt *= 0.75f + 0.25f * Lum(gd) / tex["Gravel022"].mean;
                             c = Color.Lerp(c, dirt, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.08f, 0.85f, k)));
                         }
+                    }
+
+                    // the squares' features: ice, beans drying, lawns, flower beds, picnic blankets, a pool
+                    foreach (Prop f in ctx.feats)
+                    {
+                        if (Mathf.Abs(x - f.x) > f.w * 0.6f + 14f || Mathf.Abs(y - UpY(f.y)) > f.h * 0.6f + 14f) continue;
+                        FeatureGround(f, x, y, ref c);
                     }
 
                     // lakes: a lighter wet shore around the water
@@ -510,7 +520,12 @@ namespace ColorGateBlast.MapBuilder
                         if (lth == "snow") earth = Hex("#B0A189");
                         else if (lth == "canyon") earth = Hex("#A06E44");
                         earth *= 0.82f + 0.24f * Lum(gr) / tex["Gravel022"].mean;
-                        if (l.k == "road" && Mathf.Abs(ld - 2.8f) < 0.9f) earth *= 0.84f;
+                        if (l.k == "road" && !l.rail && Mathf.Abs(ld - 2.8f) < 0.9f) earth *= 0.84f;
+                        if (l.rail)
+                        {
+                            earth = Hex("#8E877C") * (0.8f + 0.3f * Noise(x * 1.7f, y * 1.7f));
+                            if (ld < l.hw - 1.4f && Mathf.Repeat(x, 4.6f) < 1.7f) earth = Hex("#5A3A1E") * (0.9f + 0.2f * Noise(x, y));
+                        }
                         float en = (Fbm(x / 4f + 7f, y / 4f) - 0.5f) * 2f;
                         float e = Mathf.InverseLerp(l.hw + 2.5f + en, l.hw - 1f + en, ld);
                         c = Color.Lerp(c, Color.Lerp(c, earth, 0.55f), Mathf.Clamp01(e * 2f));
@@ -841,7 +856,7 @@ namespace ColorGateBlast.MapBuilder
         // ------------------------------------------------------------------ village roads and streams
 
         /// <summary>A road, a gate track or a stream: a polyline in design units (y up) with a half width.</summary>
-        private class Lane { public string k; public List<Vector2> p = new List<Vector2>(); public float hw, x0, x1, y0, y1; public bool ice, dead; }
+        private class Lane { public string k; public List<Vector2> p = new List<Vector2>(); public float hw, x0, x1, y0, y1; public bool ice, dead, rail; }
         private static readonly List<Lane> lanes = new List<Lane>();
 
         private static void BuildLanes()
@@ -850,7 +865,7 @@ namespace ColorGateBlast.MapBuilder
             foreach (Prop pr in pf.props)
             {
                 if ((pr.k != "road" && pr.k != "creek" && pr.k != "spur") || pr.pts == null || pr.pts.Length < 4) continue;
-                Lane l = new Lane { k = pr.k, hw = pr.w, ice = pr.ice, dead = pr.dead, x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f };
+                Lane l = new Lane { k = pr.k, hw = pr.w, ice = pr.ice, dead = pr.dead, rail = pr.rail, x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f };
                 for (int i = 0; i + 1 < pr.pts.Length; i += 2)
                 {
                     Vector2 q = new Vector2(pr.pts[i], UpY(pr.pts[i + 1]));
@@ -983,6 +998,25 @@ namespace ColorGateBlast.MapBuilder
             }
         }
 
+        private static void Rails(WorldCtx ctx, Meshes m)
+        {
+            foreach (Lane l in lanes)
+            {
+                if (!l.rail || !LaneInWorld(l, ctx)) continue;
+                List<Vector2> d = Densify(l.p, 3f);
+                for (int i = 0; i < d.Count - 1; i++)
+                {
+                    Vector2 t = (d[i + 1] - d[i]), n = new Vector2(-t.y, t.x).normalized;
+                    foreach (float s in new[] { -2.4f, 2.4f })
+                    {
+                        Vector2 c = (d[i] + d[i + 1]) * 0.5f + n * s;
+                        float g = Gh(ctx, c.x, c.y);
+                        MapBox(m, Hex("#B8BEC4"), c, t, t.magnitude + 0.1f, 0.7f, g + 0.3f, g + 1.1f);
+                    }
+                }
+            }
+        }
+
         private static void BuildCreekWater(WorldCtx ctx, Transform parent)
         {
             foreach (Lane c in lanes)
@@ -1073,7 +1107,8 @@ namespace ColorGateBlast.MapBuilder
                     case "rock": Rock(ctx, m, p.x, yUp, p.s); break;
                     case "grass": Tuft(ctx, m, p.x, yUp); break;
                     case "reeds": Reeds(m, p.x, yUp); break;
-                    case "house": House(ctx, m, p); break;
+                    case "house": Building(ctx, m, p); break;
+                    case "feat": Feature(ctx, m, p); break;
                     case "village": Village(ctx, m, p); break;
                     case "bridge": Bridge(m, p); break;
                     case "peak": Peak(ctx, m, p); break;
@@ -1084,6 +1119,7 @@ namespace ColorGateBlast.MapBuilder
             Pebbles(ctx, m);
             Scatter(ctx, m);
             LaneProps(ctx, m);
+            Rails(ctx, m);
         }
 
         /// <summary>Open ground? Checked against the whole map (not just this picture), so every render agrees.</summary>
@@ -1292,6 +1328,11 @@ namespace ColorGateBlast.MapBuilder
 
         private static void Village(WorldCtx ctx, Meshes m, Prop v)
         {
+            if (!string.IsNullOrEmpty(v.style) && v.style != "farm")
+            {
+                if (StyleFence(v.style)) Fence(ctx, m, v.x, UpY(v.y));
+                return;
+            }
             float x0 = v.x, vb = UpY(v.y);
             Func<float, float, Vector3> L = (u, w) => W3(x0 + u, vb + w, Gh(ctx, x0 + u, vb + w));
             // well
