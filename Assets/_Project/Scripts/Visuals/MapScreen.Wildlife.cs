@@ -16,7 +16,8 @@ namespace ColorGateBlast
         [Serializable] private class ExLake { public float x, y, rx, ry; public bool ice, bridge; public int world; }
         [Serializable] private class ExSpot { public string kind; public float x, y, range; public int world; public bool flip; }
         [Serializable] private class ExFlyer { public string kind; public int world; public float y; public int seed; }
-        [Serializable] private class Extras { public ExLake[] lakes; public ExSpot[] spots; public ExFlyer[] flyers; public ExMascot[] mascots; public ExVillage[] villages; }
+        [Serializable] private class ExWeather { public int world; public string kind; }
+        [Serializable] private class Extras { public ExLake[] lakes; public ExSpot[] spots; public ExFlyer[] flyers; public ExMascot[] mascots; public ExVillage[] villages; public ExWeather[] weather; }
         private Extras extrasData;
 
         /// <summary>Loads map_extras.json once (lakes, animal spots, flyers, Sheru's places).</summary>
@@ -101,6 +102,7 @@ namespace ColorGateBlast
             foreach (ExFlyer f in e.flyers) BuildFlyer(f);
             BuildVillages(); // the villagers and their chimney smoke
             BuildSherus(); // after the animals, so Sheru stands in front of them
+            BuildWeather(); // over everything in each world: snow, rain, mist, falling leaves...
         }
 
         private Sprite Critter(string name)
@@ -245,6 +247,7 @@ namespace ColorGateBlast
             float now = Time.unscaledTime;
             UpdateSherus(dt);
             UpdateVillages(dt);
+            UpdateWeather(dt);
             for (int i = 0; i < actors.Count; i++)
             {
                 Actor a = actors[i];

@@ -118,7 +118,16 @@ namespace ColorGateBlast
                 case "cycle": f = new[] { "cycle_a", "cycle_b" }; break;
                 case "fisher": f = new[] { "fisher_a", "fisher_b" }; break;
                 case "washer": f = new[] { "washer_a", "washer_b" }; break;
-                case "flock": BuildFlock(world, a, seed); return;
+                case "suit": case "umbrella": case "fishman": case "porter": case "sailor": case "camel": case "robot": case "skater":
+                case "picker": case "sitter": case "netmender": case "drummer": case "guitar": case "singer": case "dancer": case "gazer":
+                case "astro": case "guard": case "balloonman": case "pigeon": case "cat": case "flame": case "sub":
+                case "bus": case "sleigh": case "camelcart": case "train":
+                    f = new[] { a.kind + "_a", a.kind + "_b" }; break;
+                case "goat": f = new[] { "goat", "goat" }; break;
+                case "blades": case "ferris": case "beam": f = new[] { a.kind }; break;
+                case "flock": case "gulls": case "crows": BuildFlock(world, a, seed); return;
+                case "jet": BuildJet(world, a, seed); return;
+                case "notes": BuildNotes(world, a, seed); return;
                 case "ballgame": BuildBallGame(world, a, seed); return;
                 default: return;
             }
@@ -129,10 +138,17 @@ namespace ColorGateBlast
             v.frames = new Sprite[f.Length];
             for (int i = 0; i < f.Length; i++) v.frames[i] = Critter(f[i]);
             Vector2 sz = critterSize.ContainsKey(f[0]) ? critterSize[f[0]] : new Vector2(14f, 24f);
-            float scale = a.kind == "kid" || a.kind == "chaser" ? VillagerScale * 0.78f : VillagerScale;
-            v.img = Img(wildGroup[world], "Villager_" + a.kind, v.frames[0], CritterShade, sz * scale * U, Vector2.zero, Vector2.zero);
+            float scale = a.kind == "kid" || a.kind == "chaser" ? VillagerScale * 0.78f : a.kind == "train" ? 0.8f : a.kind == "blades" || a.kind == "ferris" ? 1f : a.kind == "beam" ? 1.2f : VillagerScale;
+            // the windmill's sails, the Ferris wheel and the lighthouse beam stand above everything else in their world
+            RectTransform layer = a.kind == "beam" ? skyGroup[world] : wildGroup[world];
+            v.img = Img(layer, "Villager_" + a.kind, v.frames[0], a.kind == "beam" ? new Color(1f, 1f, 1f, 0.75f) : CritterShade, sz * scale * U, Vector2.zero, Vector2.zero);
             v.rt = v.img.rectTransform;
-            v.rt.pivot = new Vector2(0.5f, a.kind == "fisher" ? 0.355f : 0.04f);       // feet on the ground (the angler sits on the bank, his line hangs below)
+            Vector2 pivot = new Vector2(0.5f, 0.04f);       // feet on the ground
+            if (a.kind == "fisher") pivot.y = 0.355f;          // the angler sits on the bank, his line hangs below
+            if (a.kind == "blades" || a.kind == "ferris") pivot = new Vector2(0.5f, 0.5f);
+            if (a.kind == "beam") pivot = new Vector2(0f, 0.5f);
+            if (a.kind == "sub") pivot = new Vector2(0.5f, 0.3f);
+            v.rt.pivot = pivot;
             v.home = v.pos = new Vector2(a.x, a.y);
             v.range = a.range;
             v.dir = a.flip ? -1f : 1f;
@@ -151,7 +167,7 @@ namespace ColorGateBlast
                 v.state = 0;
                 v.timer = a.kind == "cart" ? VRand(v, 0f, 5f) : a.kind == "cycle" ? VRand(v, 2f, 9f) : VRand(v, 5f, 14f);
                 v.img.enabled = false;
-                if (v.path.Length > 3 && (a.kind == "cart" || (a.kind == "cycle" && v.rng.NextDouble() < 0.5)))
+                if (v.path.Length > 3 && (a.kind == "cart" || a.kind == "camelcart" || a.kind == "sleigh" || a.kind == "train" || (a.kind == "cycle" && v.rng.NextDouble() < 0.5)))
                 {
                     // the cart (and now and then the cyclist) is already on its way when the map opens
                     int k = 2 + v.rng.Next(v.path.Length - 3);
@@ -173,13 +189,49 @@ namespace ColorGateBlast
             v.rng = new System.Random(7300 + seed * 11);
             v.home = new Vector2(a.x, a.y);
             v.range = a.range;
-            v.frames = new[] { Critter("bird_up"), Critter("bird_down") };
-            v.birds = new Image[5];
+            bool gulls = a.kind == "gulls";
+            v.frames = gulls ? new[] { Critter("gull_up"), Critter("gull_down") } : new[] { Critter("bird_up"), Critter("bird_down") };
+            Color tint = a.kind == "crows" ? new Color(0.25f, 0.22f, 0.24f, 1f) : CritterShade;
+            v.birds = new Image[gulls ? 6 : 5];
             for (int i = 0; i < v.birds.Length; i++)
-                v.birds[i] = Img(skyGroup[world], "VillageBird", v.frames[0], CritterShade, new Vector2(14f, 10f) * 1.1f * U, Vector2.zero, Vector2.zero);
+                v.birds[i] = Img(skyGroup[world], "VillageBird", v.frames[0], tint, (gulls ? new Vector2(16f, 8f) : new Vector2(14f, 10f)) * 1.1f * U, Vector2.zero, Vector2.zero);
             v.phase = (float)v.rng.NextDouble() * 6.28f;
             v.img = v.birds[0];
             v.rt = v.img.rectTransform;
+            villagers.Add(v);
+        }
+
+        /// <summary>The city fountain: drops of water leaping up from the top bowl and falling back.</summary>
+        private void BuildJet(int world, ExVActor a, int seed)
+        {
+            Villager v = new Villager();
+            v.kind = "jet"; v.world = world;
+            v.rng = new System.Random(7900 + seed * 7);
+            v.home = new Vector2(a.x, a.y);
+            v.birds = new Image[10];
+            for (int i = 0; i < v.birds.Length; i++)
+                v.birds[i] = Img(wildGroup[world], "FountainDrop", GlowSprite(), new Color(0.85f, 0.95f, 1f, 0.9f), Vector2.one * 3.2f * U, Vector2.zero, Vector2.zero);
+            v.img = v.birds[0]; v.rt = v.img.rectTransform;
+            villagers.Add(v);
+        }
+
+        /// <summary>Music notes floating up from the festival stage, the chapel organ or the gramophone.</summary>
+        private void BuildNotes(int world, ExVActor a, int seed)
+        {
+            Villager v = new Villager();
+            v.kind = "notes"; v.world = world;
+            v.rng = new System.Random(8100 + seed * 5);
+            v.home = new Vector2(a.x, a.y);
+            v.frames = new[] { Critter("note_a"), Critter("note_b") };
+            v.birds = new Image[4];
+            for (int i = 0; i < v.birds.Length; i++)
+            {
+                Sprite sp = v.frames[i % 2];
+                Vector2 sz = critterSize.ContainsKey(i % 2 == 0 ? "note_a" : "note_b") ? critterSize[i % 2 == 0 ? "note_a" : "note_b"] : new Vector2(6f, 8f);
+                v.birds[i] = Img(skyGroup[world], "Note", sp, Color.white, sz * 1.3f * U, Vector2.zero, Vector2.zero);
+            }
+            v.phase = (float)v.rng.NextDouble() * 4f;
+            v.img = v.birds[0]; v.rt = v.img.rectTransform;
             villagers.Add(v);
         }
 
@@ -236,7 +288,7 @@ namespace ColorGateBlast
 
         private float VRand(Villager v, float lo, float hi) { return lo + (float)v.rng.NextDouble() * (hi - lo); }
 
-        private static bool IsVehicle(string k) { return k == "car" || k == "car2" || k == "cart" || k == "cycle"; }
+        private static bool IsVehicle(string k) { return k == "car" || k == "car2" || k == "cart" || k == "cycle" || k == "bus" || k == "sleigh" || k == "camelcart" || k == "train"; }
 
         /// <summary>
         /// A cart, car or bicycle on the village road: drives from one end to the other, waits out of sight, and comes back
@@ -244,8 +296,8 @@ namespace ColorGateBlast
         /// </summary>
         private void Drive(Villager v, float dt, float now)
         {
-            float speed = v.kind == "cart" ? 7f : v.kind == "cycle" ? 13f : 30f;
-            float ft = v.kind == "cart" ? 0.28f : v.kind == "cycle" ? 0.16f : 0.08f;
+            float speed = v.kind == "cart" ? 7f : v.kind == "camelcart" ? 6f : v.kind == "sleigh" ? 12f : v.kind == "cycle" ? 13f : v.kind == "train" ? 24f : v.kind == "bus" ? 22f : 30f;
+            float ft = v.kind == "cart" || v.kind == "camelcart" ? 0.28f : v.kind == "sleigh" ? 0.22f : v.kind == "cycle" ? 0.16f : 0.08f;
             if (v.state == 0)
             {
                 // out of sight (or turning round at a dead end)
@@ -265,7 +317,7 @@ namespace ColorGateBlast
                     v.fwd = -v.fwd;
                     v.target = Mathf.Clamp(v.target + v.fwd, 0, v.path.Length - 1);
                     v.state = 0;
-                    v.timer = deadEnd ? VRand(v, 1.5f, 3f) : v.kind == "cart" ? VRand(v, 3f, 8f) : VRand(v, 6f, 16f);
+                    v.timer = deadEnd ? VRand(v, 1.5f, 3f) : v.kind == "cart" || v.kind == "camelcart" ? VRand(v, 3f, 8f) : v.kind == "train" ? VRand(v, 4f, 9f) : VRand(v, 6f, 16f);
                     if (!deadEnd) v.img.enabled = false;
                     v.img.sprite = v.frames[0];
                     PlaceVillager(v, v.pos + new Vector2(0f, v.fwd > 0 ? -1.5f : 1.5f));
@@ -279,6 +331,29 @@ namespace ColorGateBlast
             // keep to one side of the road each way; a little bump now and then on the ruts
             float bump = v.kind == "cart" ? Mathf.Abs(Mathf.Sin((now + v.phase) * 3.1f)) * 0.5f : v.kind == "car" || v.kind == "car2" ? Mathf.Abs(Mathf.Sin((now + v.phase) * 9f)) * 0.2f : 0f;
             PlaceVillager(v, v.pos + new Vector2(0f, (v.fwd > 0 ? -1.5f : 1.5f) + bump));
+            if (v.kind == "train") TrainSmoke(v, dt);
+        }
+
+        /// <summary>Puffs of steam from the engine's chimney, drifting back over the carriages.</summary>
+        private void TrainSmoke(Villager v, float dt)
+        {
+            if (v.birds == null)
+            {
+                v.birds = new Image[6];
+                for (int i = 0; i < v.birds.Length; i++) v.birds[i] = Img(wildGroup[v.world], "Steam", GlowSprite(), SmokeColour, Vector2.one * 12f * U, Vector2.zero, Vector2.zero);
+            }
+            Vector2 size = v.rt.sizeDelta / U;
+            Vector2 chimney = v.pos + new Vector2(((71.5f / 80f) - 0.5f) * size.x * v.dir, size.y * 0.95f);
+            v.t += dt;
+            for (int i = 0; i < v.birds.Length; i++)
+            {
+                float u = Mathf.Repeat(v.t / 1.6f + i / (float)v.birds.Length, 1f);
+                Vector2 p = chimney + new Vector2(-v.dir * u * 26f, u * 16f + Mathf.Sin(u * 6f + i) * 1.5f);
+                v.birds[i].rectTransform.anchoredPosition = p * U;
+                v.birds[i].rectTransform.localScale = Vector3.one * (0.5f + 1.4f * u);
+                Color c = SmokeColour; c.a = SmokeColour.a * Mathf.Clamp01(u / 0.1f) * (1f - u) * (v.img.enabled ? 1f : 0f);
+                v.birds[i].color = c;
+            }
         }
 
         private void PlaceVillager(Villager v, Vector2 p)
@@ -311,9 +386,11 @@ namespace ColorGateBlast
                 if (v.path != null && IsVehicle(v.kind)) { Drive(v, dt, now); continue; }
                 if (v.path != null)
                 {
-                    float speed = v.kind == "dog" ? 22f : v.kind == "monkey" ? 15f : v.kind == "chaser" ? 13f : v.kind == "walker3" ? 4f : v.kind == "carrier" ? 5f : 6.5f;
-                    float ft = v.kind == "dog" ? 0.12f : v.kind == "monkey" ? 0.16f : v.kind == "chaser" ? 0.15f : v.kind == "walker3" ? 0.3f : 0.22f;
-                    if (v.kind == "monkey" || v.kind == "chaser") v.state = 1;   // never stops for a chat: one runs, the other chases
+                    float speed = v.kind == "dog" ? 22f : v.kind == "monkey" ? 15f : v.kind == "chaser" ? 13f : v.kind == "walker3" ? 4f : v.kind == "carrier" ? 5f
+                        : v.kind == "suit" ? 9f : v.kind == "skater" ? 11f : v.kind == "camel" ? 4f : v.kind == "robot" ? 4.5f : 6.5f;
+                    float ft = v.kind == "dog" ? 0.12f : v.kind == "monkey" ? 0.16f : v.kind == "chaser" ? 0.15f : v.kind == "walker3" ? 0.3f
+                        : v.kind == "suit" ? 0.17f : v.kind == "skater" ? 0.55f : v.kind == "camel" ? 0.34f : v.kind == "robot" ? 0.3f : 0.22f;
+                    if (v.kind == "monkey" || v.kind == "chaser" || v.kind == "skater") v.state = 1;   // never stops: one runs, the other chases; skaters glide round
                     bool moving = Roam(v, speed, dt, now, ft);
                     if (moving && v.kind == "monkey")   // bounding hops
                         PlaceVillager(v, v.pos + new Vector2(0f, Mathf.Abs(Mathf.Sin((now + v.phase) * Mathf.PI / 0.32f)) * 4f));
@@ -323,6 +400,138 @@ namespace ColorGateBlast
                 {
                     case "stall":
                         PlaceVillager(v, v.pos);
+                        break;
+
+                    case "blades":
+                        // the windmill's sails turn steadily in the mountain wind
+                        v.rt.localEulerAngles = new Vector3(0f, 0f, -(now + v.phase) * 40f);
+                        v.rt.anchoredPosition = v.pos * U;
+                        break;
+
+                    case "ferris":
+                        v.rt.localEulerAngles = new Vector3(0f, 0f, -(now + v.phase) * 12f);
+                        v.rt.anchoredPosition = v.pos * U;
+                        break;
+
+                    case "beam":
+                    {
+                        // the lighthouse beam sweeps round: long to the sides, short as it swings towards or away from us
+                        float a = (now + v.phase) * 1.4f;
+                        float sx = Mathf.Cos(a);
+                        v.rt.anchoredPosition = v.pos * U;
+                        v.rt.localScale = new Vector3(Mathf.Sign(sx) * Mathf.Max(0.08f, Mathf.Abs(sx)), 0.7f + 0.3f * Mathf.Abs(sx), 1f);
+                        v.rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(a) * 8f);
+                        v.img.color = new Color(1f, 1f, 1f, 0.35f + 0.45f * Mathf.Abs(sx));
+                        break;
+                    }
+
+                    case "flame":
+                        v.img.sprite = v.frames[(int)((now + v.phase) / 0.11f) % 2];
+                        v.rt.anchoredPosition = v.pos * U;
+                        v.rt.localScale = new Vector3(1f, 0.85f + 0.25f * Mathf.Abs(Mathf.Sin((now + v.phase) * 7.3f)), 1f);
+                        break;
+
+                    case "sub":
+                    {
+                        // the submarine bobs at the surface, then dives for a while and comes up again
+                        float cyc = (now + v.phase) % 14f;
+                        bool under = cyc > 8f && cyc < 12f;
+                        float dive = cyc < 8f ? 0f : cyc < 9f ? cyc - 8f : cyc < 11f ? 1f : cyc < 12f ? 12f - cyc : 0f;
+                        v.img.sprite = v.frames[dive > 0.5f ? 1 : 0];
+                        v.img.color = new Color(CritterShade.r, CritterShade.g, CritterShade.b, 1f - 0.75f * dive);
+                        PlaceVillager(v, v.pos + new Vector2(Mathf.Sin((now + v.phase) * 0.3f) * 8f, Mathf.Sin((now + v.phase) * 2f) * 0.4f - dive * 2f));
+                        if (under) { }
+                        break;
+                    }
+
+                    case "jet":
+                        for (int b = 0; b < v.birds.Length; b++)
+                        {
+                            float u = Mathf.Repeat(now * 0.9f + b / (float)v.birds.Length, 1f);
+                            float ang = b * 2.4f;
+                            Vector2 p = v.home + new Vector2(Mathf.Cos(ang) * u * 6f, Mathf.Sin(u * Mathf.PI) * 9f - u * 1.5f);
+                            v.birds[b].rectTransform.anchoredPosition = p * U;
+                            v.birds[b].color = new Color(0.85f, 0.95f, 1f, 0.9f * (1f - u * 0.6f));
+                        }
+                        break;
+
+                    case "notes":
+                        for (int b = 0; b < v.birds.Length; b++)
+                        {
+                            float u = Mathf.Repeat((now + v.phase) / 3.2f + b / (float)v.birds.Length, 1f);
+                            Vector2 p = v.home + new Vector2(Mathf.Sin(u * 7f + b * 2f) * 6f + (b - 1.5f) * 3f, u * 30f);
+                            v.birds[b].rectTransform.anchoredPosition = p * U;
+                            v.birds[b].rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(u * 9f + b) * 15f);
+                            v.birds[b].color = new Color(1f, 1f, 1f, Mathf.Clamp01(u / 0.15f) * (1f - u));
+                        }
+                        break;
+
+                    case "drummer":
+                        v.img.sprite = v.frames[(int)((now + v.phase) / 0.2f) % 2];
+                        PlaceVillager(v, v.pos);
+                        break;
+
+                    case "guitar":
+                    case "balloonman":
+                        v.img.sprite = v.frames[(int)((now + v.phase) / (v.kind == "guitar" ? 0.3f : 0.7f)) % 2];
+                        PlaceVillager(v, v.pos);
+                        break;
+
+                    case "dancer":
+                    {
+                        float beat = (now + v.phase) / 0.4f;
+                        v.img.sprite = v.frames[(int)beat % 2];
+                        v.dir = ((int)(beat / 4f)) % 2 == 0 ? 1f : -1f;
+                        PlaceVillager(v, v.pos + new Vector2(Mathf.Sin(beat * 0.8f) * v.range, Mathf.Abs(Mathf.Sin(beat * Mathf.PI)) * 2.2f));
+                        break;
+                    }
+
+                    case "picker":
+                    case "netmender":
+                    case "singer":
+                    case "gazer":
+                    case "astro":
+                    case "guard":
+                    case "sitter":
+                    {
+                        // work (or sing, or point at the sky...) for a while, then pause
+                        float per = v.kind == "picker" ? 0.45f : v.kind == "netmender" ? 0.5f : v.kind == "singer" ? 0.6f : 0.9f;
+                        bool still = v.kind == "gazer" || v.kind == "astro" || v.kind == "guard" || v.kind == "sitter";
+                        if (v.state == 0)
+                        {
+                            v.img.sprite = still ? v.frames[1] : v.frames[(int)((now + v.phase) / per) % 2];
+                            if (v.timer <= 0f) { v.state = 1; v.timer = still ? VRand(v, 3f, 6f) : VRand(v, 1.2f, 2.4f); }
+                        }
+                        else
+                        {
+                            v.img.sprite = v.frames[0];
+                            if (v.timer <= 0f) { v.state = 0; v.timer = still ? VRand(v, 1f, 2.2f) : VRand(v, 3f, 6f); }
+                        }
+                        PlaceVillager(v, v.pos);
+                        break;
+                    }
+
+                    case "goat":
+                        // nibbles, then picks its way a few steps along the slope
+                        if (v.state == 0) { PlaceVillager(v, v.pos); if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 1.2f, 2.5f); if (v.rng.NextDouble() < 0.5) v.dir = -v.dir; } }
+                        else
+                        {
+                            v.pos.x = Mathf.Clamp(v.pos.x + v.dir * 3.4f * dt, v.home.x - v.range, v.home.x + v.range);
+                            PlaceVillager(v, v.pos + new Vector2(0f, Mathf.Abs(Mathf.Sin((now + v.phase) * 7f)) * 0.5f));
+                            if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 2f, 5f); }
+                        }
+                        break;
+
+                    case "cat":
+                        // sits and washes, then strolls off a little way
+                        if (v.state == 0) { v.img.sprite = v.frames[0]; PlaceVillager(v, v.pos); if (v.timer <= 0f) { v.state = 1; v.timer = VRand(v, 1f, 2f); if (v.rng.NextDouble() < 0.5) v.dir = -v.dir; } }
+                        else
+                        {
+                            v.img.sprite = v.frames[1];
+                            v.pos.x = Mathf.Clamp(v.pos.x + v.dir * 6f * dt, v.home.x - v.range, v.home.x + v.range);
+                            PlaceVillager(v, v.pos);
+                            if (v.timer <= 0f) { v.state = 0; v.timer = VRand(v, 3f, 7f); }
+                        }
                         break;
 
                     case "fisher":
@@ -381,6 +590,8 @@ namespace ColorGateBlast
                     }
 
                     case "flock":
+                    case "gulls":
+                    case "crows":
                         for (int b = 0; b < v.birds.Length; b++)
                         {
                             float a = now * (0.55f + b * 0.04f) + v.phase + b * 1.25f;
@@ -472,6 +683,7 @@ namespace ColorGateBlast
                     }
 
                     case "chicken":
+                    case "pigeon":
                         // peck, peck... then a few quick steps
                         if (v.state == 0)
                         {
