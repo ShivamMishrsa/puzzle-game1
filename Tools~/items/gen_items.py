@@ -81,6 +81,30 @@ icon('t_compass', f'<circle cx="32" cy="31" r="24" fill="#C9A24A" {OUT}/><circle
      + ''.join(f'<path d="M{32 + 16 * math.cos(math.radians(a)):.1f} {31 + 16 * math.sin(math.radians(a)):.1f} L{32 + 19 * math.cos(math.radians(a)):.1f} {31 + 19 * math.sin(math.radians(a)):.1f}" stroke="#8B6A42" stroke-width="1.4"/>' for a in range(0, 360, 30))
      + '<polygon points="32,15 36,31 32,47 28,31" fill="#3E4A7A"/><polygon points="32,15 36,31 28,31" fill="#D8342A"/><circle cx="32" cy="31" r="2.4" fill="#C9A24A" stroke="#3A2416" stroke-width="1"/>')
 
+# ---------------------------------------------------------------- chests (closed and open) and the quest scroll
+def chest(name, wood, wood_dark, metal, metal_light, gem=None):
+    lock = f'<rect x="28" y="30" width="8" height="10" rx="1.6" fill="{metal}" stroke="#3A2416" stroke-width="1.6"/><circle cx="32" cy="34" r="1.5" fill="#3A2416"/>'
+    if gem: lock += f'<polygon points="32,22 35,25 32,28 29,25" fill="{gem}" stroke="#3A2416" stroke-width="1"/>'
+    base = (f'<rect x="10" y="32" width="44" height="22" rx="3" fill="{wood}" {OUT}/>'
+            f'<path d="M10 42 L54 42" stroke="{wood_dark}" stroke-width="1.6"/>'
+            f'<rect x="16" y="32" width="5" height="22" fill="{metal}" stroke="#3A2416" stroke-width="1.4"/><rect x="43" y="32" width="5" height="22" fill="{metal}" stroke="#3A2416" stroke-width="1.4"/>')
+    lid = (f'<path d="M10 32 L10 24 Q 10 12 32 12 Q 54 12 54 24 L54 32 Z" fill="{wood}" {OUT}/>'
+           f'<path d="M16 32 L16 16 M21 32 L21 13.6" stroke="{metal}" stroke-width="5"/><path d="M43 32 L43 13.6 M48 32 L48 16" stroke="{metal}" stroke-width="5"/>'
+           f'<path d="M14 20 Q 22 14 30 14" stroke="{metal_light}" stroke-width="2.2" fill="none" stroke-linecap="round"/>')
+    icon(name, base + lid + lock)
+    # open: the lid tipped back, light and coins inside
+    open_lid = (f'<path d="M10 30 L14 8 Q 32 0 50 8 L54 30 Z" fill="{wood_dark}" {OUT}/>'
+                f'<path d="M17 29 L20 7 M47 29 L44 7" stroke="{metal}" stroke-width="4.5"/>')
+    glow = '<ellipse cx="32" cy="32" rx="20" ry="6" fill="#FFF3B0"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="4" fill="#F7C94A" stroke="#B8822A" stroke-width="1.2"/>' for x, y in ((24, 31), (32, 29), (40, 31), (28, 33), (36, 33)))
+    rays = ''.join(f'<path d="M32 26 L{32 + 26 * math.cos(math.radians(a)):.1f} {26 - 22 * math.sin(math.radians(a)):.1f}" stroke="#FFE680" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>' for a in (30, 60, 90, 120, 150))
+    icon(name + '_open', open_lid + rays + glow + base + lock.replace('y="30"', 'y="34"').replace('cy="34"', 'cy="38"'))
+chest('chest_bronze', '#A0673A', '#7A4A26', '#C27A3E', '#F0B47A')
+chest('chest_silver', '#7A5A44', '#5A4030', '#B8C2CC', '#F4F8FB', '#3EC6D8')
+chest('chest_gold', '#6E3E5E', '#4E2A42', '#F2B91E', '#FFF1A8', '#E5432F')
+icon('quest', f'<rect x="14" y="10" width="36" height="44" rx="3" fill="#F7EBCF" {OUT}/><path d="M14 14 Q 8 14 8 10 Q 8 6 14 6 L50 6 Q 56 6 56 10 Q 56 14 50 14" fill="#E8D3A6" {OUT}/>'
+     '<path d="M20 22 L44 22 M20 30 L44 30 M20 38 L36 38" stroke="#B8936A" stroke-width="2.4" stroke-linecap="round"/>'
+     f'<circle cx="44" cy="46" r="9" fill="#E5432F" {OUT}/><path d="M40 46 L43 49 L48 43" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+
 os.makedirs('svg', exist_ok=True)
 for name, body in ICONS.items():
     open(f'svg/{name}.svg', 'w', encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">{body}</svg>')
