@@ -11,7 +11,7 @@ namespace ColorGateBlast.EditorTools
         private void OnPreprocessTexture()
         {
             string p = assetPath.Replace('\\', '/');
-            if (p.Contains("/Resources/MapCritters/") || p.Contains("/Resources/Story/"))
+            if (p.Contains("/Resources/MapCritters/") || p.Contains("/Resources/Story/") || p.Contains("/Resources/Items/"))
             {
                 // small animal / story sprites with soft transparent edges: kept uncompressed so the edges stay clean
                 TextureImporter ci = (TextureImporter)assetImporter;
