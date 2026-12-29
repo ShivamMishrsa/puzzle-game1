@@ -17,7 +17,9 @@ namespace ColorGateBlast
         /// <summary>Out-of-moves popup: +5 moves and resume.</summary>
         Revive,
         /// <summary>Pliers booster: snip one chosen piece off the tray.</summary>
-        Pliers
+        Pliers,
+        /// <summary>Shop: a short video for free coins (3 a day).</summary>
+        ShopCoins
     }
 
     /// <summary>

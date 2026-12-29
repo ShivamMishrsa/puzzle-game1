@@ -11,7 +11,7 @@ namespace ColorGateBlast
     /// </summary>
     public static class Economy
     {
-        public enum Kind { Currency, Key, Treasure }
+        public enum Kind { Currency, Key, Treasure, Booster }
 
         public sealed class ItemDef
         {
@@ -45,6 +45,10 @@ namespace ColorGateBlast
             T(13, "pipe", "Organ Pipe", "From the chapel organ of Organ Loft."),
             T(14, "ticket", "Golden Ticket", "A ride on the steam train of Locomotive Yard."),
             T(15, "compass", "Brass Compass", "Guides the ships home to Submarine Dock."),
+            new ItemDef("booster_hint", "Hint Gear", Kind.Booster, 0, "Shows the best move in a puzzle, no ad needed."),
+            new ItemDef("booster_pliers", "Pliers", Kind.Booster, 0, "Snips one piece off the tray, no ad needed."),
+            new ItemDef("booster_slot", "Extra Slot", Kind.Booster, 0, "+1 conveyor slot when it's full, no ad needed."),
+            new ItemDef("booster_revive", "Revive Kit", Kind.Booster, 0, "A second chance when you lose, no ad needed."),
         };
 
         private static ItemDef T(int world, string id, string name, string desc) { return new ItemDef("t_" + id, name, Kind.Treasure, world, desc); }
@@ -127,6 +131,7 @@ namespace ColorGateBlast
         {
             int before = SaveGame.PaidStars(level);
             Reward r = before <= 0 ? FirstWin(level, stars) : stars > before ? MoreStars(level, stars, before) : Replay(level);
+            if (Rebuild.Done(Town(level))) r.Add(Coin, Rebuild.RebuiltBonusCoins);   // a rebuilt town pays a little extra
             Pay(r, false);
             SaveGame.SetPaidStars(level, stars, false);
             SaveGame.Save();
