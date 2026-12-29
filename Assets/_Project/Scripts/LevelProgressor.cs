@@ -155,6 +155,8 @@ namespace ColorGateBlast
             ui.PliersClicked += OnPliersClicked;
             grid.PliersUsed += delegate { ui.SetPliersArmed(false); ui.ShowToast("Snip!"); OnPowerSnipped(); };
             ui.PowerClicked += OnPowerClicked;
+            ui.Map.QuestsRequested += delegate { if (ui.Quests != null) ui.Quests.Show(); };
+            ui.Map.ChestsRequested += delegate { if (ui.Quests != null) ui.Quests.Show(2); };
             ui.Map.HeroesRequested += delegate { if (ui.Heroes != null) ui.Heroes.Show(); };
             hint.Init(grid, track, monument);
             hint.Message += ui.ShowToast;
@@ -584,6 +586,7 @@ namespace ColorGateBlast
             if (ui == null || ui.Map == null || levels == null || levels.Length == 0) return;
             if (ui.Map.SplashShowing) return;
             if (ui.Story != null && ui.Story.IsOpen) { ui.Story.Skip(); return; }
+            if (ui.Quests != null && ui.Quests.IsOpen) { ui.Quests.Hide(); return; }
             if (ui.Heroes != null && ui.Heroes.IsOpen) { ui.Heroes.Hide(); return; }
             if (ui.Bag != null && ui.Bag.IsOpen) { ui.Bag.Hide(); return; }
             if (ui.Map.IsOpen && ui.Map.CloseTopOverlay()) return;
@@ -657,11 +660,15 @@ namespace ColorGateBlast
         /// <summary>QA hook: shows the quit card (the web build never asks, so screenshots need this).</summary>
         public void QaAskQuit(string unused) { if (ui != null && ui.Map != null && ui.Map.IsOpen) ui.Map.AskQuit(); }
         /// <summary>QA hook: logs "QASAVE {json}" (the save) and whether the bag is open.</summary>
-        public void QaSave(string unused) { Debug.Log("QASAVE {\"bag\":" + (ui != null && ui.Bag != null ? ui.Bag.QaInfo() : "null") + ",\"heroes\":" + Heroes.QaInfo() + ",\"power\":" + QaPowerInfo() + ",\"heroScreen\":" + (ui != null && ui.Heroes != null ? ui.Heroes.QaInfo() : "null") + ",\"level\":" + SaveGame.PlayerLevel + ",\"save\":" + SaveGame.Json() + "}"); }
+        public void QaSave(string unused) { Debug.Log("QASAVE {\"bag\":" + (ui != null && ui.Bag != null ? ui.Bag.QaInfo() : "null") + ",\"heroes\":" + Heroes.QaInfo() + ",\"power\":" + QaPowerInfo() + ",\"quests\":" + Quests.QaInfo() + ",\"questScreen\":" + (ui != null && ui.Quests != null ? ui.Quests.QaInfo() : "null") + ",\"heroScreen\":" + (ui != null && ui.Heroes != null ? ui.Heroes.QaInfo() : "null") + ",\"level\":" + SaveGame.PlayerLevel + ",\"save\":" + SaveGame.Json() + "}"); }
         /// <summary>QA hook: opens the bag (as the map's Bag button does).</summary>
         public void QaBag(string unused) { if (ui != null && ui.Bag != null) ui.Bag.Show(); }
         /// <summary>QA hook: open the Heroes screen.</summary>
         public void QaHeroes(string unused) { if (ui != null && ui.Heroes != null) ui.Heroes.Show(); }
+        /// <summary>QA hook: open the Quests screen ("" = its own pick, or a tab number).</summary>
+        public void QaQuests(string t) { int n; if (ui != null && ui.Quests != null) ui.Quests.Show(int.TryParse(t, out n) ? n : -1); }
+        /// <summary>QA hook: "cmd,arg" on the Quests screen (tab,N / town,N / claim,id / open,bronze / skip).</summary>
+        public void QaQuest(string arg) { string[] a = (arg ?? "").Split(','); if (ui != null && ui.Quests != null) ui.Quests.QaDo(a[0], a.Length > 1 ? a[1] : ""); }
 
         private void Update()
         {
@@ -729,14 +736,17 @@ namespace ColorGateBlast
             int par = def.parMoves;
             int stars = movesUsed <= par ? 3 : (movesUsed <= par + (def.moveLimit - par) / 2 ? 2 : 1);
 
+            int questsBefore = Quests.ReadyCount;
             MapScreen.SetStars(def.levelID, stars);
             lastReward = Economy.PayWin(def.levelID, stars);   // coins, a key, the town's treasure, experience
+            Quests.OnWin(def.levelID, stars, movesLeft, powerUsesLeft < powerUsesTotal);
             winExtra = "";
             if (def.levelID == Progress.DailyLevel() && Progress.CompleteDaily())
             {
                 Economy.PayDaily(lastReward);
                 winExtra += "\nDAILY CHALLENGE DONE!  +" + Economy.DailyCoins + " coins +" + Economy.DailyGems + " gems  -  streak " + Progress.Streak + (Progress.Streak == 1 ? " day" : " days");
             }
+            if (Quests.ReadyCount > questsBefore) winExtra += "\nQUEST COMPLETE! Claim your reward in Quests on the map.";
             List<string> ach = Progress.NewlyUnlocked();
             if (ach.Count > 0) winExtra += "\nACHIEVEMENT" + (ach.Count > 1 ? "S" : "") + ": " + string.Join(", ", ach.ToArray());
             int town = StoryData.WorldOf(def.levelID);

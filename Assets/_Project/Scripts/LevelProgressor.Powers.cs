@@ -41,6 +41,7 @@ namespace ColorGateBlast
             RefreshPower();
             ui.PulsePower();
             ui.ShowToast(message);
+            Quests.OnPower(def.levelID);
             if (sound != null) sound.Play(Sfx.Overdrive, 1.1f, 0.8f);
         }
 
@@ -116,6 +117,7 @@ namespace ColorGateBlast
             powerUsesLeft = Mathf.Max(0, powerUsesLeft - 1);
             RefreshPower();
             ui.PulsePower();
+            Quests.OnPower(def.levelID);
         }
 
         /// <summary>Luna's Moon Shield: instead of losing to moves, time or a full conveyor, the puzzle goes on.</summary>
