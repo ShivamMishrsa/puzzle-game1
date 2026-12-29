@@ -143,7 +143,8 @@ namespace ColorGateBlast
             if (into != null) { foreach (ItemStack s in d.items) into.Add(s.id, s.n); }
         }
 
-        private static void Pay(Reward r, bool save)
+        /// <summary>Pays any reward (a quest, a chest) into the save.</summary>
+        public static void Pay(Reward r, bool save)
         {
             foreach (ItemStack s in r.items) SaveGame.Add(s.id, s.n, false);
             SaveGame.AddXp(r.xp, false);

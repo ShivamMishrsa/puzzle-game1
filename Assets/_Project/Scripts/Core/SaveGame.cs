@@ -26,6 +26,10 @@ namespace ColorGateBlast
         public int saves;
         public string migratedFrom = "";
         public int[] heroLv = new int[0];      // per hero (StoryData.Heroes order): power level, 0 = not unlocked yet
+        public List<ItemStack> stats = new List<ItemStack>();   // counters for quests ("win", "power"...; "d_" ones are today's)
+        public List<string> claimed = new List<string>();      // quest rewards already taken (daily ones carry the day)
+        public int statDay;                                    // the day the "d_" counters belong to
+        public int chestRolls;                                 // chests opened so far (seeds what the next one holds)
     }
 
     /// <summary>
@@ -125,6 +129,43 @@ namespace ColorGateBlast
             if (save) Save();
         }
 
+        // ------------------------------------------------------------------ quest counters
+
+        /// <summary>A counter ("win", "power", "chest"...). Names starting with "d_" count today only.</summary>
+        public static int Stat(string id)
+        {
+            NewDay();
+            foreach (ItemStack s in Data.stats) if (s.id == id) return s.n;
+            return 0;
+        }
+
+        public static void AddStat(string id, int n, bool save = true)
+        {
+            NewDay();
+            ItemStack f = null;
+            foreach (ItemStack s in data.stats) if (s.id == id) { f = s; break; }
+            if (f == null) { f = new ItemStack(id, 0); data.stats.Add(f); }
+            f.n += n;
+            if (save) Save();
+        }
+
+        /// <summary>Counts an event for all time and for today ("win" and "d_win").</summary>
+        public static void Count2(string id, int n = 1, bool save = true) { AddStat(id, n, false); AddStat("d_" + id, n, save); }
+
+        public static bool Claimed(string questId) { return Data.claimed.Contains(questId); }
+        public static void SetClaimed(string questId, bool save = true) { if (!Data.claimed.Contains(questId)) Data.claimed.Add(questId); if (save) Save(); }
+
+        /// <summary>A new day: today's counters start again and yesterday's daily claims are forgotten.</summary>
+        private static void NewDay()
+        {
+            SaveData d = Data;
+            int today = Progress.Today;
+            if (d.statDay == today) return;
+            d.statDay = today;
+            d.stats.RemoveAll(delegate (ItemStack s) { return s.id.StartsWith("d_"); });
+            d.claimed.RemoveAll(delegate (string q) { return q.StartsWith("day:"); });
+        }
+
         // ------------------------------------------------------------------ load / save
 
         public static void Save()
@@ -169,6 +210,8 @@ namespace ColorGateBlast
         private static void EnsureArrays()
         {
             if (data.items == null) data.items = new List<ItemStack>();
+            if (data.stats == null) data.stats = new List<ItemStack>();
+            if (data.claimed == null) data.claimed = new List<string>();
             if (data.paidStars == null || data.paidStars.Length < Levels + 1)
             {
                 int[] p = new int[Levels + 1];

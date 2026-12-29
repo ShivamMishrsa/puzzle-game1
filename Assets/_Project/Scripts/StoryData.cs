@@ -254,6 +254,9 @@ namespace ColorGateBlast
         private static string Catch() { return CurrentHero.catchphrase; }
 
         public static string TownName(int world) { return Towns[Mathf.Clamp(world - 1, 0, Towns.Length - 1)].name; }
+        /// <summary>The townsperson who asks for help in a town (they give its side quests).</summary>
+        public static string TownSpeaker(int world) { return Towns[Mathf.Clamp(world - 1, 0, Towns.Length - 1)].speaker; }
+        public static StoryFace TownFace(int world) { return Towns[Mathf.Clamp(world - 1, 0, Towns.Length - 1)].face; }
 
         private static string Fill(string s) { return s.Replace("{hero}", CurrentHero.name); }
 
