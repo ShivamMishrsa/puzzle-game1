@@ -105,6 +105,42 @@ icon('quest', f'<rect x="14" y="10" width="36" height="44" rx="3" fill="#F7EBCF"
      '<path d="M20 22 L44 22 M20 30 L44 30 M20 38 L36 38" stroke="#B8936A" stroke-width="2.4" stroke-linecap="round"/>'
      f'<circle cx="44" cy="46" r="9" fill="#E5432F" {OUT}/><path d="M40 46 L43 49 L48 43" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
 
+# ---------------------------------------------------------------- shop boosters, the hammer, the daily gift
+icon('booster_hint', cog(32, 31, 22, 9, '#C9A24A', '#FFF3B0') + '<path d="M32 22 Q 24 22 24 30 Q 24 35 28 37 L28 41 L36 41 L36 37 Q 40 35 40 30 Q 40 22 32 22 Z" fill="#FFE07A" stroke="#3A2416" stroke-width="1.6"/><rect x="28" y="42" width="8" height="3" rx="1" fill="#7E868E"/>')
+icon('booster_pliers', f'<path d="M30 30 L14 52 Q 10 56 14 58 Q 18 60 21 56 L34 36 Z" fill="#D8342A" {OUT}/><path d="M34 30 L50 52 Q 54 56 50 58 Q 46 60 43 56 L30 36 Z" fill="#E5803A" {OUT}/>'
+     f'<path d="M28 32 L22 8 Q 26 4 30 8 L33 30 Z" fill="#B8C2CC" {OUT}/><path d="M36 32 L42 8 Q 38 4 34 8 L31 30 Z" fill="#9AA6B2" {OUT}/><circle cx="32" cy="32" r="4" fill="#7E868E" stroke="#3A2416" stroke-width="1.6"/>')
+icon('booster_slot', f'<rect x="8" y="22" width="48" height="22" rx="6" fill="#5A6470" {OUT}/>' + ''.join(f'<rect x="{12 + k * 11}" y="27" width="8" height="12" rx="2" fill="#9AA6B2"/>' for k in range(4))
+     + f'<circle cx="46" cy="18" r="11" fill="#3FB34F" {OUT}/><path d="M46 12 L46 24 M40 18 L52 18" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>')
+icon('booster_revive', f'<path d="M32 54 Q 8 38 8 22 Q 8 10 20 10 Q 28 10 32 18 Q 36 10 44 10 Q 56 10 56 22 Q 56 38 32 54 Z" fill="#E5432F" {OUT}/><path d="M16 20 Q 18 15 23 14" stroke="#FFB0A6" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+     '<path d="M32 22 L32 40 M23 31 L41 31" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>')
+icon('hammer', f'<path d="M30 26 L36 26 L38 58 L28 58 Z" fill="#A0673A" {OUT}/><rect x="12" y="10" width="40" height="16" rx="3" fill="#8E98A4" {OUT}/><rect x="12" y="10" width="8" height="16" rx="2" fill="#B8C2CC" stroke="#3A2416" stroke-width="1.6"/><path d="M24 14 L46 14" stroke="#D8DEE4" stroke-width="2" stroke-linecap="round"/>')
+icon('gift', f'<rect x="10" y="26" width="44" height="28" rx="3" fill="#E5432F" {OUT}/><rect x="8" y="18" width="48" height="10" rx="3" fill="#F2645A" {OUT}/><rect x="28" y="18" width="8" height="36" fill="#F2C23A" stroke="#3A2416" stroke-width="1.6"/>'
+     f'<path d="M32 18 Q 20 4 14 12 Q 12 18 32 18 Q 52 18 50 12 Q 44 4 32 18 Z" fill="#F2C23A" {OUT}/>')
+
+# ---------------------------------------------------------------- town landmarks (rebuilt with treasures)
+def bld(name, body):
+    icon('lm_' + name, body)
+WALL, ROOF, WOOD = '#F3E3C3', '#D8542F', '#A0673A'
+bld('house', f'<rect x="14" y="28" width="36" height="26" fill="{WALL}" {OUT}/><polygon points="8,30 32,10 56,30" fill="{ROOF}" {OUT}/><rect x="28" y="38" width="9" height="16" fill="{WOOD}" stroke="#3A2416" stroke-width="1.4"/><rect x="17" y="34" width="8" height="8" fill="#8FC8E0" stroke="#3A2416" stroke-width="1.4"/><rect x="40" y="34" width="7" height="8" fill="#8FC8E0" stroke="#3A2416" stroke-width="1.4"/><rect x="42" y="12" width="6" height="12" fill="#8B5A2B" stroke="#3A2416" stroke-width="1.4"/>')
+bld('shop', f'<rect x="10" y="26" width="44" height="28" fill="{WALL}" {OUT}/><rect x="8" y="12" width="48" height="8" fill="#6E3E1E" {OUT}/>'
+    + ''.join(f'<path d="M{8 + k * 8} 20 L{16 + k * 8} 20 L{16 + k * 8} 26 Q {12 + k * 8} 31 {8 + k * 8} 26 Z" fill="{"#E5432F" if k % 2 == 0 else "#FFFFFF"}" stroke="#3A2416" stroke-width="1.2"/>' for k in range(6))
+    + f'<rect x="15" y="34" width="16" height="12" fill="#8FC8E0" stroke="#3A2416" stroke-width="1.4"/><rect x="37" y="34" width="11" height="20" fill="{WOOD}" stroke="#3A2416" stroke-width="1.4"/>')
+bld('clocktower', f'<rect x="22" y="18" width="20" height="38" fill="#C9B48A" {OUT}/><polygon points="18,20 32,4 46,20" fill="#3E4A7A" {OUT}/><circle cx="32" cy="28" r="7" fill="#FFFFFF" stroke="#3A2416" stroke-width="1.6"/><path d="M32 28 L32 23.5 M32 28 L35 29.5" stroke="#3A2416" stroke-width="1.6" stroke-linecap="round"/><rect x="28" y="44" width="8" height="12" fill="{WOOD}" stroke="#3A2416" stroke-width="1.4"/>')
+bld('well', f'<rect x="16" y="36" width="32" height="18" rx="2" fill="#A8A8A0" {OUT}/><path d="M16 42 L48 42 M24 36 L24 54 M40 36 L40 54" stroke="#7E7E76" stroke-width="1.4"/><path d="M20 36 L20 16 M44 36 L44 16" stroke="#8B5A2B" stroke-width="3.4"/>'
+    f'<polygon points="14,18 32,6 50,18" fill="{ROOF}" {OUT}/><path d="M20 22 L44 22" stroke="#8B5A2B" stroke-width="2.4"/><path d="M32 22 L32 30" stroke="#3A2416" stroke-width="1.4"/><rect x="28" y="30" width="8" height="6" fill="{WOOD}" stroke="#3A2416" stroke-width="1.2"/>')
+bld('bridge', f'<path d="M4 40 Q 32 14 60 40 L60 48 L4 48 Z" fill="#B88A5A" {OUT}/><path d="M14 48 Q 32 28 50 48 Z" fill="#8FC8E0" stroke="#3A2416" stroke-width="1.6"/><path d="M4 32 Q 32 6 60 32" stroke="#6E3E1E" stroke-width="2.6" fill="none"/>'
+    + ''.join(f'<path d="M{x} {y} L{x} {y + 8}" stroke="#6E3E1E" stroke-width="2"/>' for x, y in ((12, 26), (22, 19), (32, 17), (42, 19), (52, 26))) + '<path d="M2 54 Q 32 50 62 54" stroke="#3E86D0" stroke-width="2.4" fill="none"/>')
+bld('windmill', f'<polygon points="24,56 28,24 36,24 40,56" fill="{WALL}" {OUT}/><polygon points="26,26 32,16 38,26" fill="{ROOF}" {OUT}/><rect x="29" y="44" width="6" height="12" fill="{WOOD}" stroke="#3A2416" stroke-width="1.2"/>'
+    + ''.join(f'<g transform="rotate({a} 32 20)"><rect x="30" y="0" width="4" height="20" fill="#8B5A2B" stroke="#3A2416" stroke-width="1.2"/><rect x="34" y="2" width="7" height="15" fill="#F7F1E7" stroke="#3A2416" stroke-width="1.2"/></g>' for a in (20, 110, 200, 290)) + '<circle cx="32" cy="20" r="2.6" fill="#3A2416"/>')
+bld('lighthouse', f'<polygon points="24,56 27,18 37,18 40,56" fill="#FFFFFF" {OUT}/><polygon points="25.5,38 38.5,38 39.3,46 24.7,46" fill="#E5432F"/><polygon points="26.6,24 37.4,24 37.9,30 26.1,30" fill="#E5432F"/>'
+    f'<rect x="25" y="10" width="14" height="8" fill="#FFE07A" stroke="#3A2416" stroke-width="1.6"/><polygon points="23,10 32,2 41,10" fill="#E5432F" {OUT}/><path d="M41 13 L58 8 L58 18 Z M23 13 L6 8 L6 18 Z" fill="#FFF3B0" opacity="0.8"/>')
+bld('barn', f'<rect x="10" y="28" width="44" height="26" fill="#C0392B" {OUT}/><polygon points="6,30 18,14 46,14 58,30" fill="#8E2A20" {OUT}/><rect x="24" y="34" width="16" height="20" fill="#F3E3C3" stroke="#3A2416" stroke-width="1.6"/><path d="M24 34 L40 54 M40 34 L24 54" stroke="#C0392B" stroke-width="2"/><rect x="28" y="18" width="8" height="7" fill="#F3E3C3" stroke="#3A2416" stroke-width="1.4"/>')
+bld('fountain', f'<ellipse cx="32" cy="50" rx="24" ry="7" fill="#A8A8A0" {OUT}/><ellipse cx="32" cy="48" rx="19" ry="4.5" fill="#8FC8E0"/><rect x="29" y="26" width="6" height="22" fill="#C9C9C0" stroke="#3A2416" stroke-width="1.6"/><ellipse cx="32" cy="27" rx="11" ry="3.5" fill="#C9C9C0" stroke="#3A2416" stroke-width="1.6"/>'
+    '<path d="M32 24 Q 32 8 32 8 M32 12 Q 22 14 21 26 M32 12 Q 42 14 43 26" stroke="#5FB4E0" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="32" cy="8" r="2.4" fill="#8FD4F2"/>')
+bld('stall', f'<rect x="10" y="34" width="44" height="18" fill="{WOOD}" {OUT}/><path d="M14 34 L14 18 M50 34 L50 18" stroke="#6E3E1E" stroke-width="3"/>'
+    + ''.join(f'<path d="M{8 + k * 12} 18 L{20 + k * 12} 18 L{20 + k * 12} 22 Q {14 + k * 12} 28 {8 + k * 12} 22 Z" fill="{"#3FB34F" if k % 2 == 0 else "#FFFFFF"}" stroke="#3A2416" stroke-width="1.2"/>' for k in range(4))
+    + f'<path d="M6 18 L32 8 L58 18 Z" fill="#3FB34F" {OUT}/>' + ''.join(f'<circle cx="{x}" cy="31" r="4" fill="{c}" stroke="#3A2416" stroke-width="1.2"/>' for x, c in ((20, '#F2C23A'), (30, '#E5432F'), (40, '#E5803A'))))
+
 os.makedirs('svg', exist_ok=True)
 for name, body in ICONS.items():
     open(f'svg/{name}.svg', 'w', encoding='utf-8').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">{body}</svg>')
