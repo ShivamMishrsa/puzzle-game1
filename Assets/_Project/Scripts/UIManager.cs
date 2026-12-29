@@ -63,6 +63,7 @@ namespace ColorGateBlast
         public WinScreen Win { get; private set; }
         /// <summary>The story: comic panels and the hero picker (on top of everything).</summary>
         public StoryScreen Story { get; private set; }
+        public BagScreen Bag { get; private set; }
         public event Action MapClicked;
         private float toastUntil;
         private float lastToastTime = -10f;
@@ -230,10 +231,10 @@ namespace ColorGateBlast
         }
 
         /// <summary>The animated win screen (stars, the bomb defused, coins). <paramref name="reward"/> is extra news shown small.</summary>
-        public void ShowWin(int stars, int movesUsed, int par, bool hasNext, string reward, int level = 1, bool boss = false)
+        public void ShowWin(int stars, int movesUsed, int par, bool hasNext, string reward, int level = 1, bool boss = false, Economy.Reward paid = null)
         {
             losePanel.SetActive(false);
-            Win.Show(stars, movesUsed, par, hasNext, reward, level, boss);
+            Win.Show(stars, movesUsed, par, hasNext, reward, level, boss, paid);
         }
 
         /// <summary>Lose overlay. reviveLabel empty = no rescue button.</summary>
@@ -446,6 +447,8 @@ namespace ColorGateBlast
             Briefing.Build(root, font);
             Story = canvasGo.AddComponent<StoryScreen>();
             Story.Build(root, font);
+            Bag = canvasGo.AddComponent<BagScreen>();
+            Bag.Build(root, font);
             EnsureEventSystem();
         }
 

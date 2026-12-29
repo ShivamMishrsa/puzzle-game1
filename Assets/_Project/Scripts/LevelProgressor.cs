@@ -115,6 +115,8 @@ namespace ColorGateBlast
 
         private void Start()
         {
+            // the save loads (and converts any older progress) before anything can change a level's stars
+            SaveGame.Data.ToString();
             ApplyUrlOverrides();
             if (cam == null) cam = Camera.main;
             rig = GetComponent<WorkshopCameraRig>(); if (rig == null) rig = gameObject.AddComponent<WorkshopCameraRig>();
@@ -147,6 +149,7 @@ namespace ColorGateBlast
             ui.Map.TownStoryRequested += delegate (int w) { if (ui.Story != null && !ui.Story.IsOpen) ui.Story.Play(StoryData.TownStory(w), null); };
             ui.Map.HeroChangeRequested += delegate { if (ui.Story != null && !ui.Story.IsOpen) ui.Story.ShowHeroPicker(true, OpenMap); };
             ui.Map.GuideRequested += OpenGuide;
+            ui.Map.BagRequested += delegate { if (ui.Bag != null) ui.Bag.Show(); };
             ui.ExtraSlotClicked += OnExtraSlotClicked;
             ui.ReviveClicked += OnReviveClicked;
             ui.PliersClicked += OnPliersClicked;
@@ -396,6 +399,7 @@ namespace ColorGateBlast
 
         private bool justFailed;
         private string winExtra = "";
+        private Economy.Reward lastReward;
 
         // ------------------------------------------------------------------ the story
 
@@ -577,6 +581,7 @@ namespace ColorGateBlast
             if (ui == null || ui.Map == null || levels == null || levels.Length == 0) return;
             if (ui.Map.SplashShowing) return;
             if (ui.Story != null && ui.Story.IsOpen) { ui.Story.Skip(); return; }
+            if (ui.Bag != null && ui.Bag.IsOpen) { ui.Bag.Hide(); return; }
             if (ui.Map.IsOpen && ui.Map.CloseTopOverlay()) return;
             if (ui.Briefing != null && ui.Briefing.IsOpen)
             {
@@ -647,6 +652,10 @@ namespace ColorGateBlast
         public void QaChangeHero(string unused) { if (ui != null && ui.Story != null && !ui.Story.IsOpen) ui.Story.ShowHeroPicker(true, OpenMap); }
         /// <summary>QA hook: shows the quit card (the web build never asks, so screenshots need this).</summary>
         public void QaAskQuit(string unused) { if (ui != null && ui.Map != null && ui.Map.IsOpen) ui.Map.AskQuit(); }
+        /// <summary>QA hook: logs "QASAVE {json}" (the save) and whether the bag is open.</summary>
+        public void QaSave(string unused) { Debug.Log("QASAVE {\"bag\":" + (ui != null && ui.Bag != null ? ui.Bag.QaInfo() : "null") + ",\"level\":" + SaveGame.PlayerLevel + ",\"save\":" + SaveGame.Json() + "}"); }
+        /// <summary>QA hook: opens the bag (as the map's Bag button does).</summary>
+        public void QaBag(string unused) { if (ui != null && ui.Bag != null) ui.Bag.Show(); }
 
         private void Update()
         {
@@ -715,9 +724,13 @@ namespace ColorGateBlast
             int stars = movesUsed <= par ? 3 : (movesUsed <= par + (def.moveLimit - par) / 2 ? 2 : 1);
 
             MapScreen.SetStars(def.levelID, stars);
+            lastReward = Economy.PayWin(def.levelID, stars);   // coins, a key, the town's treasure, experience
             winExtra = "";
             if (def.levelID == Progress.DailyLevel() && Progress.CompleteDaily())
-                winExtra += "\nDAILY CHALLENGE DONE!  +" + Progress.DailyReward + " coins  -  streak " + Progress.Streak + (Progress.Streak == 1 ? " day" : " days");
+            {
+                Economy.PayDaily(lastReward);
+                winExtra += "\nDAILY CHALLENGE DONE!  +" + Economy.DailyCoins + " coins +" + Economy.DailyGems + " gems  -  streak " + Progress.Streak + (Progress.Streak == 1 ? " day" : " days");
+            }
             List<string> ach = Progress.NewlyUnlocked();
             if (ach.Count > 0) winExtra += "\nACHIEVEMENT" + (ach.Count > 1 ? "S" : "") + ": " + string.Join(", ", ach.ToArray());
             int town = StoryData.WorldOf(def.levelID);
@@ -760,7 +773,7 @@ namespace ColorGateBlast
                 reward += "\nTrophy shelf: " + trophies + " chapter trophies";
             }
             reward = (reward ?? "") + winExtra;
-            ui.ShowWin(stars, movesUsed, def.parMoves, levelIndex + 1 < levels.Length, reward.TrimStart('\n'), def.levelID, def.tier == LevelTier.ChapterBoss);
+            ui.ShowWin(stars, movesUsed, def.parMoves, levelIndex + 1 < levels.Length, reward.TrimStart('\n'), def.levelID, def.tier == LevelTier.ChapterBoss, lastReward);
             // a town saved: after a moment on the win screen, the big celebration starts by itself
             if (pendingSavedWorld > 0 && StoryOn) StartCoroutine(CelebrateSoon());
         }
