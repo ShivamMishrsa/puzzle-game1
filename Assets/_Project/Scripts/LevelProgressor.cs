@@ -14,7 +14,7 @@ namespace ColorGateBlast
     /// Also owns level loading, camera framing, the workshop bench, combo streaks and the rewarded-ad rescue actions.
     /// </summary>
     [DefaultExecutionOrder(-100)]
-    public sealed class LevelProgressor : MonoBehaviour
+    public sealed partial class LevelProgressor : MonoBehaviour
     {
         private const string LevelPref = "cgb_level";
         private const string SeenPref = "cgb_seen_mech";
@@ -147,13 +147,15 @@ namespace ColorGateBlast
             ui.Briefing.Closed += OnBriefingClosed;
             ui.Briefing.BackToMapClicked += LeaveLevelCardToMap;
             ui.Map.TownStoryRequested += delegate (int w) { if (ui.Story != null && !ui.Story.IsOpen) ui.Story.Play(StoryData.TownStory(w), null); };
-            ui.Map.HeroChangeRequested += delegate { if (ui.Story != null && !ui.Story.IsOpen) ui.Story.ShowHeroPicker(true, OpenMap); };
+            ui.Map.HeroChangeRequested += delegate { if (ui.Heroes != null) ui.Heroes.Show(); };
             ui.Map.GuideRequested += OpenGuide;
             ui.Map.BagRequested += delegate { if (ui.Bag != null) ui.Bag.Show(); };
             ui.ExtraSlotClicked += OnExtraSlotClicked;
             ui.ReviveClicked += OnReviveClicked;
             ui.PliersClicked += OnPliersClicked;
-            grid.PliersUsed += delegate { ui.SetPliersArmed(false); ui.ShowToast("Snip!"); };
+            grid.PliersUsed += delegate { ui.SetPliersArmed(false); ui.ShowToast("Snip!"); OnPowerSnipped(); };
+            ui.PowerClicked += OnPowerClicked;
+            ui.Map.HeroesRequested += delegate { if (ui.Heroes != null) ui.Heroes.Show(); };
             hint.Init(grid, track, monument);
             hint.Message += ui.ShowToast;
 
@@ -272,7 +274,7 @@ namespace ColorGateBlast
         {
             int n;
             if (levels == null || !int.TryParse(levelNumber, out n)) return;
-            for (int i = 0; i < levels.Length; i++) if (levels[i].LevelNumber == n) { StartLevel(i); return; }
+            for (int i = 0; i < levels.Length; i++) if (levels[i].LevelNumber == n) { if (ui.Map != null) ui.Map.Hide(); StartLevel(i); return; }
         }
 
         private float nextIdleToast;
@@ -381,6 +383,7 @@ namespace ColorGateBlast
             RefreshTrackUi();
             ui.SetHintAvailable(true);
             ui.SetRotateHint(def.showRotateHint);
+            SetupPower();
 
             grid.InputEnabled = true;
             state = GameState.Playing;
@@ -581,6 +584,7 @@ namespace ColorGateBlast
             if (ui == null || ui.Map == null || levels == null || levels.Length == 0) return;
             if (ui.Map.SplashShowing) return;
             if (ui.Story != null && ui.Story.IsOpen) { ui.Story.Skip(); return; }
+            if (ui.Heroes != null && ui.Heroes.IsOpen) { ui.Heroes.Hide(); return; }
             if (ui.Bag != null && ui.Bag.IsOpen) { ui.Bag.Hide(); return; }
             if (ui.Map.IsOpen && ui.Map.CloseTopOverlay()) return;
             if (ui.Briefing != null && ui.Briefing.IsOpen)
@@ -653,9 +657,11 @@ namespace ColorGateBlast
         /// <summary>QA hook: shows the quit card (the web build never asks, so screenshots need this).</summary>
         public void QaAskQuit(string unused) { if (ui != null && ui.Map != null && ui.Map.IsOpen) ui.Map.AskQuit(); }
         /// <summary>QA hook: logs "QASAVE {json}" (the save) and whether the bag is open.</summary>
-        public void QaSave(string unused) { Debug.Log("QASAVE {\"bag\":" + (ui != null && ui.Bag != null ? ui.Bag.QaInfo() : "null") + ",\"level\":" + SaveGame.PlayerLevel + ",\"save\":" + SaveGame.Json() + "}"); }
+        public void QaSave(string unused) { Debug.Log("QASAVE {\"bag\":" + (ui != null && ui.Bag != null ? ui.Bag.QaInfo() : "null") + ",\"heroes\":" + Heroes.QaInfo() + ",\"power\":" + QaPowerInfo() + ",\"heroScreen\":" + (ui != null && ui.Heroes != null ? ui.Heroes.QaInfo() : "null") + ",\"level\":" + SaveGame.PlayerLevel + ",\"save\":" + SaveGame.Json() + "}"); }
         /// <summary>QA hook: opens the bag (as the map's Bag button does).</summary>
         public void QaBag(string unused) { if (ui != null && ui.Bag != null) ui.Bag.Show(); }
+        /// <summary>QA hook: open the Heroes screen.</summary>
+        public void QaHeroes(string unused) { if (ui != null && ui.Heroes != null) ui.Heroes.Show(); }
 
         private void Update()
         {
@@ -780,6 +786,7 @@ namespace ColorGateBlast
 
         private void Lose(LoseKind kind)
         {
+            if (TryShield(kind)) return;   // Luna's Moon Shield
             state = GameState.Lost;
             loseKind = kind;
             Progress.RecordFail(def.levelID); // a failed try unlocks the "first moves" pictures for this level
@@ -856,6 +863,7 @@ namespace ColorGateBlast
             {
                 grid.PliersArmed = false;
                 ui.SetPliersArmed(false);
+                pliersFromPower = false;
                 return;
             }
             adBusy = true;
@@ -865,6 +873,7 @@ namespace ColorGateBlast
                 if (!earned || state != GameState.Playing) return;
                 grid.PliersArmed = true;
                 ui.SetPliersArmed(true);
+                pliersFromPower = false;
                 ui.ShowToast("Tap any piece to snip it off");
             });
         }

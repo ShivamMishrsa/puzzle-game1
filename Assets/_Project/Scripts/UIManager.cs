@@ -24,6 +24,8 @@ namespace ColorGateBlast
         public event Action ReviveClicked;
         public event Action PliersClicked;
         public event Action HelpClicked;
+        /// <summary>The hero's power medallion (above the boosters) was tapped.</summary>
+        public event Action PowerClicked;
 
         [SerializeField] private Text levelText;
         [SerializeField] private GameObject bannerRoot;
@@ -56,6 +58,11 @@ namespace ColorGateBlast
 
         private Text timerText;
         private Image clockRing;
+        private Button powerButton;
+        private GameObject powerRoot;
+        private Image powerDisc, powerFace, powerGlow;
+        private Text powerLabel, powerUses;
+        private float powerPulseUntil;
         private Outline movesWarning;
         public MapScreen Map { get; private set; }
         public BriefingScreen Briefing { get; private set; }
@@ -64,6 +71,8 @@ namespace ColorGateBlast
         /// <summary>The story: comic panels and the hero picker (on top of everything).</summary>
         public StoryScreen Story { get; private set; }
         public BagScreen Bag { get; private set; }
+        /// <summary>The heroes: pick, unlock and power up.</summary>
+        public HeroScreen Heroes { get; private set; }
         public event Action MapClicked;
         private float toastUntil;
         private float lastToastTime = -10f;
@@ -108,6 +117,12 @@ namespace ColorGateBlast
                 Color wc = movesWarning.effectColor;
                 wc.a = 0.35f + 0.55f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f));
                 movesWarning.effectColor = wc;
+            }
+            if (powerRoot != null && powerRoot.activeSelf)
+            {
+                float k = Mathf.Clamp01((powerPulseUntil - Time.unscaledTime) / 0.6f);
+                powerRoot.transform.localScale = Vector3.one * (1f + 0.18f * Mathf.Sin(k * Mathf.PI));
+                powerGlow.color = new Color(1f, 0.85f, 0.3f, 0.75f * k);
             }
             if (toastText != null && toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil)
                 toastText.gameObject.SetActive(false);
@@ -207,6 +222,81 @@ namespace ColorGateBlast
         }
 
         public void SetHintAvailable(bool interactable) { hintButton.interactable = interactable; }
+
+        /// <summary>The hero power medallion: the hero's face on their colour, the power ("+3 MOVES") and the uses left.
+        /// <paramref name="hero"/> &lt; 0 hides it.</summary>
+        public void SetPower(int hero, string label, int usesLeft, int usesTotal)
+        {
+            if (powerButton == null) return;
+            bool on = hero >= 0 && hero < StoryData.Heroes.Length;
+            powerRoot.SetActive(on);
+            if (!on) return;
+            StoryData.Hero h = StoryData.Heroes[hero];
+            powerFace.sprite = Resources.Load<Sprite>("Story/" + h.sprite);
+            powerFace.enabled = powerFace.sprite != null;
+            bool left = usesLeft > 0;
+            powerDisc.color = left ? h.colour : new Color(0.45f, 0.45f, 0.5f);
+            powerFace.color = left ? Color.white : new Color(0.55f, 0.55f, 0.6f, 0.9f);
+            powerLabel.text = label;
+            powerUses.text = usesLeft.ToString();
+            powerUses.transform.parent.GetComponent<Image>().color = left ? new Color(0.9f, 0.2f, 0.25f) : new Color(0.4f, 0.4f, 0.45f);
+        }
+
+        /// <summary>A short glow and bounce on the power medallion (the power fired).</summary>
+        public void PulsePower() { powerPulseUntil = Time.unscaledTime + 0.6f; }
+
+        public bool PowerVisible { get { return powerRoot != null && powerRoot.activeSelf; } }
+
+        private void BuildPowerButton(RectTransform root, Font font)
+        {
+            GameObject go = new GameObject("PowerButton", typeof(RectTransform));
+            go.transform.SetParent(root, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f); rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(-170f, 300f); rt.sizeDelta = new Vector2(150f, 150f);
+            GameObject gl = new GameObject("Glow", typeof(RectTransform));
+            gl.transform.SetParent(rt, false);
+            RectTransform glr = gl.GetComponent<RectTransform>();
+            glr.anchorMin = glr.anchorMax = new Vector2(0.5f, 0.5f); glr.sizeDelta = new Vector2(190f, 190f);
+            powerGlow = gl.AddComponent<Image>(); powerGlow.sprite = HudSkin.Disc; powerGlow.color = new Color(1f, 0.85f, 0.3f, 0f); powerGlow.raycastTarget = false;
+            GameObject rg = new GameObject("Rim", typeof(RectTransform));
+            rg.transform.SetParent(rt, false);
+            RectTransform rgr = rg.GetComponent<RectTransform>();
+            rgr.anchorMin = Vector2.zero; rgr.anchorMax = Vector2.one; rgr.offsetMin = Vector2.zero; rgr.offsetMax = Vector2.zero;
+            Image rim = rg.AddComponent<Image>();
+            rim.sprite = HudSkin.Medallion;
+            Button b = rg.AddComponent<Button>();
+            b.targetGraphic = rim;
+            b.onClick.AddListener(delegate { if (PowerClicked != null) PowerClicked(); });
+            GameObject d = new GameObject("Disc", typeof(RectTransform));
+            d.transform.SetParent(rt, false);
+            RectTransform dr = d.GetComponent<RectTransform>();
+            dr.anchorMin = dr.anchorMax = new Vector2(0.5f, 0.5f); dr.sizeDelta = new Vector2(118f, 118f);
+            powerDisc = d.AddComponent<Image>(); powerDisc.sprite = HudSkin.Disc; powerDisc.raycastTarget = false;
+            GameObject f = new GameObject("Face", typeof(RectTransform));
+            f.transform.SetParent(rt, false);
+            RectTransform fr = f.GetComponent<RectTransform>();
+            fr.anchorMin = fr.anchorMax = new Vector2(0.5f, 0.5f); fr.sizeDelta = new Vector2(124f, 124f); fr.anchoredPosition = new Vector2(0f, 3f);
+            powerFace = f.AddComponent<Image>(); powerFace.preserveAspect = true; powerFace.raycastTarget = false;
+            // the power, on a small plate under the medallion
+            GameObject pl = new GameObject("LabelPlate", typeof(RectTransform));
+            pl.transform.SetParent(rt, false);
+            RectTransform plr = pl.GetComponent<RectTransform>();
+            plr.anchorMin = plr.anchorMax = new Vector2(0.5f, 0f); plr.sizeDelta = new Vector2(176f, 44f); plr.anchoredPosition = new Vector2(0f, 2f);
+            Image pli = pl.AddComponent<Image>(); pli.sprite = HudSkin.Plate; pli.type = Image.Type.Sliced; pli.color = new Color(0.16f, 0.12f, 0.1f, 0.92f); pli.raycastTarget = false;
+            powerLabel = MakeText(plr, "Label", font, 26, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(176f, 44f));
+            powerLabel.color = new Color(1f, 0.9f, 0.6f);
+            // uses left
+            GameObject bd = new GameObject("UsesBadge", typeof(RectTransform));
+            bd.transform.SetParent(rt, false);
+            RectTransform bdr = bd.GetComponent<RectTransform>();
+            bdr.anchorMin = bdr.anchorMax = new Vector2(1f, 1f); bdr.sizeDelta = new Vector2(50f, 50f); bdr.anchoredPosition = new Vector2(-14f, -14f);
+            Image bdi = bd.AddComponent<Image>(); bdi.sprite = HudSkin.Disc; bdi.color = new Color(0.9f, 0.2f, 0.25f); bdi.raycastTarget = false;
+            powerUses = MakeText(bdr, "Uses", font, 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(50f, 50f));
+            powerButton = b;
+            powerRoot = go;
+            go.SetActive(false);
+        }
 
         /// <summary>The "+1 Track Slot" rescue button only appears when the conveyor is at capacity.</summary>
         public void SetExtraSlotVisible(bool visible) { extraSlotButton.gameObject.SetActive(visible); }
@@ -379,6 +469,7 @@ namespace ColorGateBlast
 
             pliersButton = MakeMedallion(root, "PliersButton", HudSkin.Pliers, new Vector2(1f, 0f), new Vector2(-270, 112), out pliersImage);
             hintButton = MakeMedallion(root, "HintButton", HudSkin.Gear, new Vector2(1f, 0f), new Vector2(-100, 112), out hintImage);
+            BuildPowerButton(root, font);
 
             // --- rescue: +1 track slot (only while at capacity) ---
             extraSlotButton = MakeButton(root, "ExtraSlotButton", font, null, new Color(1f, 0.82f, 0.4f), "+1 TRACK SLOT", 36, new Vector2(0.5f, 0f), new Vector2(0, 262), new Vector2(560, 100));
@@ -449,6 +540,8 @@ namespace ColorGateBlast
             Story.Build(root, font);
             Bag = canvasGo.AddComponent<BagScreen>();
             Bag.Build(root, font);
+            Heroes = canvasGo.AddComponent<HeroScreen>();
+            Heroes.Build(root, font);
             EnsureEventSystem();
         }
 
