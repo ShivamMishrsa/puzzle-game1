@@ -408,7 +408,7 @@ namespace ColorGateBlast
             Image lvBadge = Img(top, "AvatarLevel", HudSkin.Disc, new Color(0.3f, 0.35f, 0.7f), new Vector2(40f, 40f), new Vector2(0f, 0.5f), new Vector2(76f, -62f));
             avatarLevel = Label(lvBadge.rectTransform, "1", 24, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f), false);
             Color chipCol = new Color(0.42f, 0.24f, 0.12f);
-            Chip(top, "CoinChip", chipCol, new Vector2(0f, 0.5f), new Vector2(330f, 0f), new Vector2(300f, 84f), out coinsText, delegate { if (Toast != null) Toast("Coins: 10 per star, 50 per chapter boss, +" + Progress.DailyReward + " per daily challenge!"); }, true);
+            Chip(top, "CoinChip", chipCol, new Vector2(0f, 0.5f), new Vector2(330f, 0f), new Vector2(300f, 84f), out coinsText, delegate { if (BagRequested != null) BagRequested(); }, true);
             Img(top, "CoinIcon", HudSkin.Disc, new Color(1f, 0.8f, 0.2f), new Vector2(50f, 50f), new Vector2(0f, 0.5f), new Vector2(205f, 0f));
             Chip(top, "StarChip", chipCol, new Vector2(0f, 0.5f), new Vector2(610f, 0f), new Vector2(200f, 84f), out starsText, null, false);
             Img(top, "StarIcon", HudSkin.Star, new Color(1f, 0.84f, 0.2f), new Vector2(54f, 54f), new Vector2(0f, 0.5f), new Vector2(536f, 0f));
@@ -467,8 +467,14 @@ namespace ColorGateBlast
             Img(playButton.GetComponent<Image>().rectTransform, "PlayTri", HudSkin.Star, new Color(1f, 1f, 1f, 0f), Vector2.one, new Vector2(0f, 0.5f), Vector2.zero);
         }
 
+        /// <summary>The Bag button (and a tap on the coins): opens the inventory.</summary>
+        public event Action BagRequested;
+        private Text bagDot;
+
         private void BuildSideButtons()
         {
+            bagDot = SideBadge("Bag", new Color(0.2f, 0.62f, 0.55f), new Vector2(0f, 1f), new Vector2(80f, -560f), "0", delegate { if (BagRequested != null) BagRequested(); });
+            SaveGame.Changed += delegate { if (mapRoot != null && mapRoot.gameObject.activeSelf) Refresh(); };
             dailyDot = SideBadge("Daily", new Color(0.55f, 0.4f, 0.95f), new Vector2(0f, 1f), new Vector2(80f, -240f), "!", OpenDaily);
             streakDot = SideBadge("Streak", new Color(1f, 0.6f, 0.25f), new Vector2(0f, 1f), new Vector2(80f, -400f), "0", delegate
             {
@@ -665,7 +671,8 @@ namespace ColorGateBlast
             }
             RefreshLevelMap();
             starsText.text = stars.ToString();
-            coinsText.text = (stars * 10 + trophies * 50 + Progress.BonusCoins).ToString("N0");
+            coinsText.text = SaveGame.Coins.ToString("N0");
+            if (bagDot != null) { int keys = SaveGame.Count(Economy.KeyBronze) + SaveGame.Count(Economy.KeySilver) + SaveGame.Count(Economy.KeyGold); bagDot.text = keys > 99 ? "99+" : keys.ToString(); }
             if (dailyDot != null) dailyDot.text = Progress.DailyDoneToday ? "OK" : "!";
             if (streakDot != null) streakDot.text = Progress.Streak.ToString();
             trophyText.text = trophies + " / 15";
