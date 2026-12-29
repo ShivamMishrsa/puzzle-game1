@@ -181,6 +181,7 @@ namespace ColorGateBlast
             if (a[0] == "pick") { if (SaveGame.HeroLevel(y) <= 0) SaveGame.SetHeroLevel(y, 1); Heroes.Select(y); return; }
             if (a[0] == "coins") { SaveGame.Add(Economy.Coin, y); return; }
             if (a[0] == "gems") { SaveGame.Add(Economy.Gem, y); return; }
+            if (Economy.Get(a[0]) != null) { SaveGame.Add(a[0], y); return; }   // any item id, e.g. "t_wheat,20"
             if (int.TryParse(a[0], out x)) SaveGame.SetHeroLevel(x, y);
         }
 

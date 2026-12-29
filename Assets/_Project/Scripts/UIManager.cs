@@ -75,6 +75,10 @@ namespace ColorGateBlast
         public HeroScreen Heroes { get; private set; }
         /// <summary>Daily missions, town side quests and chests.</summary>
         public QuestScreen Quests { get; private set; }
+        /// <summary>The shop: boosters, keys, gems, the daily gift.</summary>
+        public ShopScreen Shop { get; private set; }
+        /// <summary>Rebuilding the towns' landmarks.</summary>
+        public TownScreen Town { get; private set; }
         public event Action MapClicked;
         private float toastUntil;
         private float lastToastTime = -10f;
@@ -224,6 +228,36 @@ namespace ColorGateBlast
         }
 
         public void SetHintAvailable(bool interactable) { hintButton.interactable = interactable; }
+
+        /// <summary>Boosters bought in the shop: their buttons show how many are owned (green) instead of the ad badge.</summary>
+        public void SetBoosters(int hints, int pliers, int slots, int revives)
+        {
+            OwnedBadge(hintButton, "PadlockBadge", hints);
+            OwnedBadge(pliersButton, "PadlockBadge", pliers);
+            OwnedBadge(extraSlotButton, "AdBadge", slots);
+            OwnedBadge(reviveButton, "AdBadge", revives);
+        }
+
+        private void OwnedBadge(Button button, string badgeName, int n)
+        {
+            if (button == null) return;
+            Transform badge = button.transform.Find(badgeName);
+            if (badge == null) return;
+            Transform countT = badge.Find("Owned");
+            Text count;
+            if (countT == null)
+            {
+                count = MakeText((RectTransform)badge, "Owned", toastText.font, 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, ((RectTransform)badge).sizeDelta);
+                countT = count.transform;
+            }
+            else count = countT.GetComponent<Text>();
+            bool own = n > 0;
+            count.gameObject.SetActive(own);
+            count.text = badgeName == "AdBadge" ? "x" + n : n.ToString();
+            Image bg = badge.GetComponent<Image>();
+            if (bg != null) bg.color = own ? new Color(0.25f, 0.7f, 0.3f) : (badgeName == "AdBadge" ? new Color(1f, 0.5f, 0.2f, 1f) : new Color(0.16f, 0.17f, 0.2f));
+            foreach (Transform c in badge) if (c != countT) c.gameObject.SetActive(!own);   // the padlock / "AD" text
+        }
 
         /// <summary>The hero power medallion: the hero's face on their colour, the power ("+3 MOVES") and the uses left.
         /// <paramref name="hero"/> &lt; 0 hides it.</summary>
@@ -546,6 +580,10 @@ namespace ColorGateBlast
             Heroes.Build(root, font);
             Quests = canvasGo.AddComponent<QuestScreen>();
             Quests.Build(root, font);
+            Shop = canvasGo.AddComponent<ShopScreen>();
+            Shop.Build(root, font);
+            Town = canvasGo.AddComponent<TownScreen>();
+            Town.Build(root, font);
             EnsureEventSystem();
         }
 

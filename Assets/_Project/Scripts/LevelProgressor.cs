@@ -157,6 +157,10 @@ namespace ColorGateBlast
             ui.PowerClicked += OnPowerClicked;
             ui.Map.QuestsRequested += delegate { if (ui.Quests != null) ui.Quests.Show(); };
             ui.Map.ChestsRequested += delegate { if (ui.Quests != null) ui.Quests.Show(2); };
+            ui.Map.ShopRequested += delegate { if (ui.Shop != null) ui.Shop.Show(); };
+            ui.Map.TownRequested += delegate (int w) { if (ui.Town != null) ui.Town.Show(w); };
+            ui.Shop.AdRequested += delegate (System.Action<bool> done) { if (ads == null || adBusy) { done(false); return; } adBusy = true; ads.ShowRewarded(RewardPlacement.ShopCoins, delegate (bool ok) { adBusy = false; done(ok); }); };
+            SaveGame.Changed += delegate { if (ui != null) RefreshBoosters(); };
             ui.Map.HeroesRequested += delegate { if (ui.Heroes != null) ui.Heroes.Show(); };
             hint.Init(grid, track, monument);
             hint.Message += ui.ShowToast;
@@ -386,6 +390,8 @@ namespace ColorGateBlast
             ui.SetHintAvailable(true);
             ui.SetRotateHint(def.showRotateHint);
             SetupPower();
+            pliersFromBooster = false;
+            RefreshBoosters();
 
             grid.InputEnabled = true;
             state = GameState.Playing;
@@ -586,6 +592,8 @@ namespace ColorGateBlast
             if (ui == null || ui.Map == null || levels == null || levels.Length == 0) return;
             if (ui.Map.SplashShowing) return;
             if (ui.Story != null && ui.Story.IsOpen) { ui.Story.Skip(); return; }
+            if (ui.Shop != null && ui.Shop.IsOpen) { ui.Shop.Hide(); return; }
+            if (ui.Town != null && ui.Town.IsOpen) { ui.Town.Hide(); return; }
             if (ui.Quests != null && ui.Quests.IsOpen) { ui.Quests.Hide(); return; }
             if (ui.Heroes != null && ui.Heroes.IsOpen) { ui.Heroes.Hide(); return; }
             if (ui.Bag != null && ui.Bag.IsOpen) { ui.Bag.Hide(); return; }
@@ -660,7 +668,7 @@ namespace ColorGateBlast
         /// <summary>QA hook: shows the quit card (the web build never asks, so screenshots need this).</summary>
         public void QaAskQuit(string unused) { if (ui != null && ui.Map != null && ui.Map.IsOpen) ui.Map.AskQuit(); }
         /// <summary>QA hook: logs "QASAVE {json}" (the save) and whether the bag is open.</summary>
-        public void QaSave(string unused) { Debug.Log("QASAVE {\"bag\":" + (ui != null && ui.Bag != null ? ui.Bag.QaInfo() : "null") + ",\"heroes\":" + Heroes.QaInfo() + ",\"power\":" + QaPowerInfo() + ",\"quests\":" + Quests.QaInfo() + ",\"questScreen\":" + (ui != null && ui.Quests != null ? ui.Quests.QaInfo() : "null") + ",\"heroScreen\":" + (ui != null && ui.Heroes != null ? ui.Heroes.QaInfo() : "null") + ",\"level\":" + SaveGame.PlayerLevel + ",\"save\":" + SaveGame.Json() + "}"); }
+        public void QaSave(string unused) { Debug.Log("QASAVE {\"bag\":" + (ui != null && ui.Bag != null ? ui.Bag.QaInfo() : "null") + ",\"heroes\":" + Heroes.QaInfo() + ",\"power\":" + QaPowerInfo() + ",\"store\":" + QaStoreInfo() + ",\"quests\":" + Quests.QaInfo() + ",\"questScreen\":" + (ui != null && ui.Quests != null ? ui.Quests.QaInfo() : "null") + ",\"heroScreen\":" + (ui != null && ui.Heroes != null ? ui.Heroes.QaInfo() : "null") + ",\"level\":" + SaveGame.PlayerLevel + ",\"save\":" + SaveGame.Json() + "}"); }
         /// <summary>QA hook: opens the bag (as the map's Bag button does).</summary>
         public void QaBag(string unused) { if (ui != null && ui.Bag != null) ui.Bag.Show(); }
         /// <summary>QA hook: open the Heroes screen.</summary>
@@ -857,6 +865,7 @@ namespace ColorGateBlast
         {
             if (state != GameState.Playing || adBusy || ads == null) return;
             hint.MovesLeft = movesLeft;
+            if (UseOwned(Shop.BoosterHint, "Hint Gear")) { hint.RequestHint(); return; }
             adBusy = true;
             ads.ShowRewarded(RewardPlacement.Hint, delegate (bool earned)
             {
@@ -874,6 +883,16 @@ namespace ColorGateBlast
                 grid.PliersArmed = false;
                 ui.SetPliersArmed(false);
                 pliersFromPower = false;
+                if (pliersFromBooster) { pliersFromBooster = false; SaveGame.Add(Shop.BoosterPliers, 1); RefreshBoosters(); }   // put back, not used
+                return;
+            }
+            if (UseOwned(Shop.BoosterPliers, "Pliers"))
+            {
+                grid.PliersArmed = true;
+                ui.SetPliersArmed(true);
+                pliersFromPower = false;
+                pliersFromBooster = true;
+                ui.ShowToast("Tap any piece to snip it off");
                 return;
             }
             adBusy = true;
@@ -884,6 +903,7 @@ namespace ColorGateBlast
                 grid.PliersArmed = true;
                 ui.SetPliersArmed(true);
                 pliersFromPower = false;
+                pliersFromBooster = false;
                 ui.ShowToast("Tap any piece to snip it off");
             });
         }
@@ -891,6 +911,7 @@ namespace ColorGateBlast
         private void OnExtraSlotClicked()
         {
             if (state != GameState.Playing || adBusy || ads == null) return;
+            if (UseOwned(Shop.BoosterSlot, "Extra Slot")) { track.AddSlot(); RefreshTrackUi(); return; }
             adBusy = true;
             ads.ShowRewarded(RewardPlacement.ExtraTrackSlot, delegate (bool earned)
             {
@@ -905,11 +926,19 @@ namespace ColorGateBlast
         private void OnReviveClicked()
         {
             if (state != GameState.Lost || adBusy || ads == null) return;
+            if (UseOwned(Shop.BoosterRevive, "Revive Kit")) { DoRevive(); return; }
             adBusy = true;
             ads.ShowRewarded(RewardPlacement.Revive, delegate (bool earned)
             {
                 adBusy = false;
                 if (!earned || state != GameState.Lost) return;
+                DoRevive();
+            });
+        }
+
+        private void DoRevive()
+        {
+            {
                 if (loseKind == LoseKind.OutOfMoves)
                 {
                     movesLeft += 5;
@@ -931,7 +960,7 @@ namespace ColorGateBlast
                 grid.InputEnabled = true;
                 checkTimer = 0f;
                 RefreshTrackUi();
-            });
+            }
         }
     }
 }
