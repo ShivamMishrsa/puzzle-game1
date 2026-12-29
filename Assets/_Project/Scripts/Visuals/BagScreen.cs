@@ -177,7 +177,7 @@ namespace ColorGateBlast
             if (s == null) infoText.text = "Win puzzles to fill your bag. Tap anything to learn more.";
             else if (s.kind == Economy.Kind.Treasure && SaveGame.Count(s.id) == 0 && !Reached(s.world))
                 infoText.text = "??? - a treasure of World " + s.world + ". Reach that town to find it!";
-            else infoText.text = s.name.ToUpper() + ": " + s.desc + (s.kind == Economy.Kind.Key ? " (Chests and gates are coming soon.)" : s.kind == Economy.Kind.Treasure ? " Used for town quests (coming soon)." : "");
+            else infoText.text = s.name.ToUpper() + ": " + s.desc + (s.kind == Economy.Kind.Key ? " Open chests with it in Quests > Chests." : s.kind == Economy.Kind.Treasure ? " Townsfolk ask for it in their quests (Quests > Towns)." : "");
         }
 
         /// <summary>QA hook: what the bag shows.</summary>

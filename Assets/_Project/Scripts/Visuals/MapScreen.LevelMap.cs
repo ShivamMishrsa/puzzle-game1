@@ -260,6 +260,10 @@ namespace ColorGateBlast
                 n.chestShadow.type = Image.Type.Sliced;
                 Image body = Img(n.chest, "ChestTag", ChestSprite(), Color.white, n.chest.sizeDelta, new Vector2(0.5f, 0.5f), Vector2.zero);
                 body.type = Image.Type.Sliced;
+                body.raycastTarget = true;   // a tap opens the chests (Quests > Chests)
+                Button cb = n.chest.gameObject.AddComponent<Button>();   // on the tag itself, so a tap on its text counts too
+                cb.targetGraphic = body;
+                cb.onClick.AddListener(delegate { if (ChestsRequested != null) ChestsRequested(); });
                 n.chestText = Label(n.chest, "Chest", 33, Hex("#FFE7B0"), new Vector2(0.5f, 0.5f), Vector2.zero, n.chest.sizeDelta, false);
                 // a drawn tick (the UI font has no check-mark glyph)
                 n.check = NewRect(n.chest, "Tick");

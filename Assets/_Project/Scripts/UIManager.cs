@@ -73,6 +73,8 @@ namespace ColorGateBlast
         public BagScreen Bag { get; private set; }
         /// <summary>The heroes: pick, unlock and power up.</summary>
         public HeroScreen Heroes { get; private set; }
+        /// <summary>Daily missions, town side quests and chests.</summary>
+        public QuestScreen Quests { get; private set; }
         public event Action MapClicked;
         private float toastUntil;
         private float lastToastTime = -10f;
@@ -542,6 +544,8 @@ namespace ColorGateBlast
             Bag.Build(root, font);
             Heroes = canvasGo.AddComponent<HeroScreen>();
             Heroes.Build(root, font);
+            Quests = canvasGo.AddComponent<QuestScreen>();
+            Quests.Build(root, font);
             EnsureEventSystem();
         }
 
