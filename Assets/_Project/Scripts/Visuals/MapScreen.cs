@@ -405,6 +405,10 @@ namespace ColorGateBlast
             avatarBuddy = av;
             avatarHero = Img(avRing.rectTransform, "HeroFace", null, Color.white, new Vector2(104f, 104f), new Vector2(0.5f, 0.5f), new Vector2(0f, 2f));
             avatarHero.gameObject.SetActive(false);
+            avRing.raycastTarget = true;
+            Button avBtn = avRing.gameObject.AddComponent<Button>();
+            avBtn.targetGraphic = avRing;
+            avBtn.onClick.AddListener(delegate { if (HeroesRequested != null) HeroesRequested(); });
             Image lvBadge = Img(top, "AvatarLevel", HudSkin.Disc, new Color(0.3f, 0.35f, 0.7f), new Vector2(40f, 40f), new Vector2(0f, 0.5f), new Vector2(76f, -62f));
             avatarLevel = Label(lvBadge.rectTransform, "1", 24, Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f), false);
             Color chipCol = new Color(0.42f, 0.24f, 0.12f);
@@ -470,10 +474,14 @@ namespace ColorGateBlast
         /// <summary>The Bag button (and a tap on the coins): opens the inventory.</summary>
         public event Action BagRequested;
         private Text bagDot;
+        /// <summary>The Heroes button (and a tap on the avatar): pick, unlock and power up heroes.</summary>
+        public event Action HeroesRequested;
+        private Text heroDot;
 
         private void BuildSideButtons()
         {
             bagDot = SideBadge("Bag", new Color(0.2f, 0.62f, 0.55f), new Vector2(0f, 1f), new Vector2(80f, -560f), "0", delegate { if (BagRequested != null) BagRequested(); });
+            heroDot = SideBadge("Heroes", new Color(0.95f, 0.55f, 0.2f), new Vector2(0f, 1f), new Vector2(80f, -720f), "1", delegate { if (HeroesRequested != null) HeroesRequested(); });
             SaveGame.Changed += delegate { if (mapRoot != null && mapRoot.gameObject.activeSelf) Refresh(); };
             dailyDot = SideBadge("Daily", new Color(0.55f, 0.4f, 0.95f), new Vector2(0f, 1f), new Vector2(80f, -240f), "!", OpenDaily);
             streakDot = SideBadge("Streak", new Color(1f, 0.6f, 0.25f), new Vector2(0f, 1f), new Vector2(80f, -400f), "0", delegate
@@ -673,6 +681,7 @@ namespace ColorGateBlast
             starsText.text = stars.ToString();
             coinsText.text = SaveGame.Coins.ToString("N0");
             if (bagDot != null) { int keys = SaveGame.Count(Economy.KeyBronze) + SaveGame.Count(Economy.KeySilver) + SaveGame.Count(Economy.KeyGold); bagDot.text = keys > 99 ? "99+" : keys.ToString(); }
+            if (heroDot != null) { int up = 0; for (int h = 0; h < Heroes.Count; h++) if (Heroes.CanUpgrade(h) || Heroes.CanUnlock(h)) up++; heroDot.text = up > 0 ? "+" : Heroes.OwnedCount.ToString(); heroDot.transform.parent.GetComponent<Image>().color = up > 0 ? new Color(0.25f, 0.75f, 0.3f) : new Color(0.4f, 0.3f, 0.7f); }
             if (dailyDot != null) dailyDot.text = Progress.DailyDoneToday ? "OK" : "!";
             if (streakDot != null) streakDot.text = Progress.Streak.ToString();
             trophyText.text = trophies + " / 15";
