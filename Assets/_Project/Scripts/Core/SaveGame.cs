@@ -25,6 +25,7 @@ namespace ColorGateBlast
         public int[] paidStars = new int[0];   // per level number: the stars whose reward has been paid (0 = never won)
         public int saves;
         public string migratedFrom = "";
+        public int[] heroLv = new int[0];      // per hero (StoryData.Heroes order): power level, 0 = not unlocked yet
     }
 
     /// <summary>
@@ -107,6 +108,23 @@ namespace ColorGateBlast
             if (save) Save();
         }
 
+        // ------------------------------------------------------------------ heroes
+
+        /// <summary>A hero's power level (0 = not unlocked).</summary>
+        public static int HeroLevel(int hero)
+        {
+            int[] h = Data.heroLv;
+            return hero >= 0 && hero < h.Length ? h[hero] : 0;
+        }
+
+        public static void SetHeroLevel(int hero, int level, bool save = true)
+        {
+            EnsureArrays();
+            if (hero < 0 || hero >= data.heroLv.Length) return;
+            data.heroLv[hero] = Mathf.Max(0, level);
+            if (save) Save();
+        }
+
         // ------------------------------------------------------------------ load / save
 
         public static void Save()
@@ -156,6 +174,13 @@ namespace ColorGateBlast
                 int[] p = new int[Levels + 1];
                 if (data.paidStars != null) Array.Copy(data.paidStars, p, Mathf.Min(data.paidStars.Length, p.Length));
                 data.paidStars = p;
+            }
+            int heroes = StoryData.Heroes.Length;
+            if (data.heroLv == null || data.heroLv.Length < heroes)
+            {
+                int[] h = new int[heroes];
+                if (data.heroLv != null) Array.Copy(data.heroLv, h, data.heroLv.Length);
+                data.heroLv = h;
             }
         }
 
