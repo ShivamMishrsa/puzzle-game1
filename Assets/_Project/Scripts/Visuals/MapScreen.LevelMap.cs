@@ -46,7 +46,8 @@ namespace ColorGateBlast
         private readonly LevelNode[] mapNodes = new LevelNode[TotalLevels + 1];
         private float layerScale = 1f, lastViewWidth = -1f;
         private Coroutine focusRoutine;
-        private Image[] signBadge, signBadgeBomb;
+        private Image[] signBadge, signBadgeBomb, signBuild;
+        private Text[] signBuildText;
         private RectTransform[] signPlank;
         private Text[] signBadgeText;
         /// <summary>Towns still under the Baron's grey spell (not reached yet) get a grey haze that fades in at their lower edge.</summary>
@@ -90,6 +91,7 @@ namespace ColorGateBlast
             topLayer = Stretch(NewRect(mapLayer, "Top"));
 
             int nw = mapData.worlds.Length;
+            signBuild = new Image[nw]; signBuildText = new Text[nw];
             signBadge = new Image[nw]; signBadgeBomb = new Image[nw]; signBadgeText = new Text[nw]; signPlank = new RectTransform[nw];
             worldBg = new Image[nw];
             worldGroup = new RectTransform[nw];
@@ -196,6 +198,18 @@ namespace ColorGateBlast
             Image bomb = Img(badge.rectTransform, "Bomb", Resources.Load<Sprite>("Story/bomb"), Color.white, new Vector2(20f, 20f) * U, new Vector2(0f, 0.5f), new Vector2(12f * U, 1f * U));
             Text count = Label(badge.rectTransform, "0/10", 39, Color.white, new Vector2(0.5f, 0.5f), new Vector2(9f * U, 0f), new Vector2(46f, 22f) * U, false);
             signBadge[wi] = badge; signBadgeBomb[wi] = bomb; signBadgeText[wi] = count;
+            // rebuilding: how many of the town's 5 landmarks stand again (a tap opens the Rebuild screen)
+            Image pill = MapImg(g, "BuildBadge" + mw.index, PillSprite(), Hex("#7A4A26"), new Vector2(64f, 22f) * U, new Vector2(bx, top - ph - 35f) * U);   // under the bomb counter
+            pill.type = Image.Type.Sliced;
+            pill.raycastTarget = true;
+            Button pb = pill.gameObject.AddComponent<Button>();
+            pb.targetGraphic = pill;
+            pb.onClick.AddListener(delegate { if (TownRequested != null) TownRequested(town); });
+            Image ham = Img(pill.rectTransform, "Hammer", Resources.Load<Sprite>("Items/hammer"), Color.white, new Vector2(20f, 20f) * U, new Vector2(0f, 0.5f), new Vector2(12f * U, 1f * U));
+            ham.raycastTarget = false;
+            Text bt = Label(pill.rectTransform, "0/5", 39, Color.white, new Vector2(0.5f, 0.5f), new Vector2(9f * U, 0f), new Vector2(46f, 22f) * U, false);
+            bt.raycastTarget = false;
+            signBuild[wi] = pill; signBuildText[wi] = bt;
             signPlank[wi] = plank.rectTransform;
         }
 
@@ -378,6 +392,15 @@ namespace ColorGateBlast
                 signBadgeBomb[w].gameObject.SetActive(!saved);
                 signBadgeText[w].rectTransform.anchoredPosition = new Vector2(saved ? 0f : 9f * U, 0f);
                 signBadge[w].color = saved ? Hex("#2E9E52") : Hex("#2B3036");
+                if (signBuild[w] != null)
+                {
+                    bool reached = Quests.Reached(town);
+                    signBuild[w].gameObject.SetActive(reached);
+                    int b = Rebuild.BuiltCount(town);
+                    signBuildText[w].text = b + "/" + Rebuild.PerTown;
+                    bool canBuild = Rebuild.Next(town) >= 0 && Rebuild.CanBuild(town, Rebuild.Next(town));
+                    signBuild[w].color = b >= Rebuild.PerTown ? Hex("#2E9E52") : canBuild ? Hex("#D9822B") : Hex("#7A4A26");
+                }
             }
             PlaceYouPin(0f);
         }

@@ -464,7 +464,7 @@ namespace ColorGateBlast
             RectTransform br = bar.rectTransform;
             NavTab(br, "Map", 0, true, null);
             NavTab(br, "Daily", 1, false, OpenDaily);
-            NavTab(br, "Shop", 2, false, delegate { if (Toast != null) Toast("The shop is coming soon!"); });
+            NavTab(br, "Shop", 2, false, delegate { if (ShopRequested != null) ShopRequested(); });
             NavTab(br, "Awards", 3, false, ShowAchievements);
             playButton = MakeButton(mapRoot, "PLAY", 60, new Color(0.3f, 0.82f, 0.36f), new Vector2(0.5f, 0f), new Vector2(0f, 215f), new Vector2(760f, 130f), delegate { OnNode(current); });
             playText = playButton.GetComponentInChildren<Text>();
@@ -482,10 +482,16 @@ namespace ColorGateBlast
         private Text questDot;
         /// <summary>A tap on a town's chest tag on the map: Quests > Chests.</summary>
         public event Action ChestsRequested;
+        /// <summary>The Shop tab.</summary>
+        public event Action ShopRequested;
+        /// <summary>The Town button or a sign's hammer badge: rebuild a town (0 = the latest reached).</summary>
+        public event Action<int> TownRequested;
+        private Text townDot;
 
         private void BuildSideButtons()
         {
             bagDot = SideBadge("Bag", new Color(0.2f, 0.62f, 0.55f), new Vector2(0f, 1f), new Vector2(80f, -560f), "0", delegate { if (BagRequested != null) BagRequested(); });
+            townDot = SideBadge("Town", new Color(0.6f, 0.38f, 0.2f), new Vector2(0f, 1f), new Vector2(80f, -1040f), "0", delegate { if (TownRequested != null) TownRequested(0); });
             questDot = SideBadge("Quests", new Color(0.27f, 0.47f, 0.88f), new Vector2(0f, 1f), new Vector2(80f, -880f), "0", delegate { if (QuestsRequested != null) QuestsRequested(); });
             heroDot = SideBadge("Heroes", new Color(0.95f, 0.55f, 0.2f), new Vector2(0f, 1f), new Vector2(80f, -720f), "1", delegate { if (HeroesRequested != null) HeroesRequested(); });
             SaveGame.Changed += delegate { if (mapRoot != null && mapRoot.gameObject.activeSelf) Refresh(); };
@@ -687,6 +693,7 @@ namespace ColorGateBlast
             starsText.text = stars.ToString();
             coinsText.text = SaveGame.Coins.ToString("N0");
             if (bagDot != null) { int keys = SaveGame.Count(Economy.KeyBronze) + SaveGame.Count(Economy.KeySilver) + SaveGame.Count(Economy.KeyGold); bagDot.text = keys > 99 ? "99+" : keys.ToString(); }
+            if (townDot != null) { int tr = Rebuild.ReadyCount; townDot.text = tr > 0 ? tr.ToString() : "-"; townDot.transform.parent.GetComponent<Image>().color = tr > 0 ? new Color(0.25f, 0.75f, 0.3f) : new Color(0.4f, 0.3f, 0.7f); }
             if (questDot != null) { int qr = Quests.ReadyCount; questDot.text = qr > 0 ? qr.ToString() : "-"; questDot.transform.parent.GetComponent<Image>().color = qr > 0 ? new Color(1f, 0.3f, 0.35f) : new Color(0.4f, 0.3f, 0.7f); }
             if (heroDot != null) { int up = 0; for (int h = 0; h < Heroes.Count; h++) if (Heroes.CanUpgrade(h) || Heroes.CanUnlock(h)) up++; heroDot.text = up > 0 ? "+" : Heroes.OwnedCount.ToString(); heroDot.transform.parent.GetComponent<Image>().color = up > 0 ? new Color(0.25f, 0.75f, 0.3f) : new Color(0.4f, 0.3f, 0.7f); }
             if (dailyDot != null) dailyDot.text = Progress.DailyDoneToday ? "OK" : "!";

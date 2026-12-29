@@ -60,6 +60,19 @@ namespace ColorGateBlast
             return false;
         }
 
+        /// <summary>Where a town's village sits in its world picture: the height of its centre, 0 = bottom of the world, 1 = top.</summary>
+        public bool VillageHeight01(int world, out float v)
+        {
+            v = 0.5f;
+            if (extrasData == null || extrasData.villages == null || mapData == null || mapData.worlds == null) return false;
+            MapWorld mw = null;
+            foreach (MapWorld w in mapData.worlds) if (w.index == world) mw = w;
+            if (mw == null || mw.bandHeight <= 0f) return false;
+            foreach (ExVillage x in extrasData.villages)
+                if (x.world == world) { v = Mathf.Clamp01((x.vb + x.height * 0.5f - mw.bandBottom) / mw.bandHeight); return true; }
+            return false;
+        }
+
         private void BuildVillages()
         {
             if (extrasData == null || extrasData.villages == null) return;
